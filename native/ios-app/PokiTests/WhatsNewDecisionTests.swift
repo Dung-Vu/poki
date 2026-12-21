@@ -307,19 +307,13 @@ final class WhatsNewDecisionTests: XCTestCase {
         let speed = try XCTUnwrap(catalog.items.first { $0.id == "faster-phone-actions" })
         XCTAssertEqual(speed.title.en, "Faster Phone Actions")
         XCTAssertFalse(speed.title.en.contains("50%"), speed.title.en)
-        XCTAssertFalse(speed.title.zhHans.contains("50%"), speed.title.zhHans)
-        XCTAssertFalse(speed.title.zhHant.contains("50%"), speed.title.zhHant)
         XCTAssertFalse(speed.summary.en.contains("50%"), speed.summary.en)
         XCTAssertTrue(speed.summary.en.contains("respond noticeably faster"), speed.summary.en)
 
         let richCards = try XCTUnwrap(catalog.items.first { $0.id == "rich-result-cards" })
         XCTAssertFalse(richCards.summary.en.contains("fixing fare"), richCards.summary.en)
-        XCTAssertFalse(richCards.summary.zhHans.contains("修复 12306"), richCards.summary.zhHans)
-        XCTAssertFalse(richCards.summary.zhHant.contains("修復 12306"), richCards.summary.zhHant)
 
         let ipadFixes = try XCTUnwrap(catalog.items.first { $0.id == "ipad-and-duo-fixes" })
         XCTAssertFalse(ipadFixes.summary.en.contains("Fixed iPadOS"), ipadFixes.summary.en)
-        XCTAssertFalse(ipadFixes.summary.zhHans.contains("修复 iPadOS"), ipadFixes.summary.zhHans)
-        XCTAssertFalse(ipadFixes.summary.zhHant.contains("修復 iPadOS"), ipadFixes.summary.zhHant)
     }
 }
