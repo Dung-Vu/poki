@@ -49,6 +49,11 @@ enum ConnectionCheck {
     }
 
     static let deadline: Double = 10
+    static let customDeadline: Double = 30
+
+    static func deadline(for provider: ModelProvider) -> Double {
+        provider == .custom ? customDeadline : deadline
+    }
 
     /// One request with `key` (a custom endpoint may have none) to the provider's chat model, or for a
     /// custom endpoint to `customURL` and `modelID`. The first of the answer and the deadline wins.
@@ -88,9 +93,10 @@ enum ConnectionCheck {
         let probeSessionID = UUID().uuidString
         options.sessionId = PiLoop.sessionCacheKey(for: provider, model: model, sessionID: probeSessionID)
         options.headers = openCodeSessionHeaders(model: model, sessionId: probeSessionID, headers: options.headers)
+        let limit = Self.deadline(for: provider)
         options.maxTokens = model.api == .googleGenerativeAI && model.reasoning ? 256 : 16
         options.maxRetries = 0
-        options.timeoutMs = Int(deadline * 1000) + 5000
+        options.timeoutMs = Int(limit * 1000) + 5000
         options.signal = cancel
         options.httpClient = probe
         let context = Context(messages: [.user(UserMessage(content: .text("Reply with OK.")))])
@@ -112,7 +118,7 @@ enum ConnectionCheck {
                 }
             }
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(deadline))
+                try? await Task.sleep(for: .seconds(limit))
                 if first.finish(.late) { cancel.cancel(); work.cancel() }
             }
         }

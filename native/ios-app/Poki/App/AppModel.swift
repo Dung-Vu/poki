@@ -3316,6 +3316,7 @@ final class AppModel {
             case relay(RelayAddress)
             case pairingData(Data)
             case pairingURL(URL, sha256: String)
+            case agyBridge(AgyBridgeLink)
         }
         let id = UUID()
         let kind: Kind
@@ -3336,9 +3337,12 @@ final class AppModel {
 
     private func ask(_ kind: LinkAsk.Kind, host: String) {
         linkAsk = LinkAsk(kind: kind, host: host)
-        if case .relay = kind {
+        switch kind {
+        case .relay:
             log.add("app", "a link asks to change the relay to \(host), waiting for the owner")
-        } else {
+        case .agyBridge:
+            log.add("app", "a link asks to connect AGY Bridge at \(host), waiting for the owner")
+        case .pairingData, .pairingURL:
             log.add("app", "a link asks to replace the pairing file, waiting for the owner")
         }
     }
@@ -3350,9 +3354,12 @@ final class AppModel {
         linkAsk = nil
         guard allow else {
             log.add("app", "the owner declined the link")
-            if case .relay = ask.kind { return }
-            pairingNote = AppLocalization.text(LocalizedStringResource("The pairing link was not used."))
-            return
+            switch ask.kind {
+            case .relay, .agyBridge: return
+            case .pairingData, .pairingURL:
+                pairingNote = AppLocalization.text(LocalizedStringResource("The pairing link was not used."))
+                return
+            }
         }
         switch ask.kind {
         case .relay(let address):
@@ -3361,6 +3368,18 @@ final class AppModel {
             do { try importPairingFile(data, how: "received by link") } catch { pairingNote = AppLocalization.text(LocalizedStringResource("Invalid Pairing File. \(error.localizedDescription)")) }
         case .pairingURL(let from, let sha256):
             fetchPairingFile(from: from, expected: sha256)
+        case .agyBridge(let link):
+            applyAgyBridgeLink(link, how: "allowed by the owner")
+        }
+    }
+
+    private func applyAgyBridgeLink(_ link: AgyBridgeLink, how: String) {
+        do {
+            let saved = try AgyBridgeLink.apply(link)
+            log.add("model", "AGY Bridge (\(link.hostSummary), model \(link.model)) set by link, \(how)")
+            Task { _ = try? await ModelCatalog.refresh(custom: saved.id) }
+        } catch {
+            log.add("model", "AGY Bridge link could not save key (\(error.localizedDescription))")
         }
     }
 
@@ -3437,6 +3456,18 @@ final class AppModel {
                 pairingNote = AppLocalization.text(LocalizedStringResource("The pairing link carried no file."))
             }
             return .showSetup(.pairing)
+        case "agy-bridge":
+            guard let link = AgyBridgeLink(url: url) else {
+                log.add("model", "AGY Bridge link was invalid or incomplete")
+                return .ignored
+            }
+            if scanned {
+                applyAgyBridgeLink(link, how: "scanned")
+                return .continueRouting
+            }
+            guard canAskAboutLink() else { return .ignored }
+            ask(.agyBridge(link), host: link.hostSummary)
+            return .continueRouting
         case "setup" where item("step") != nil:
             // The Live Activity's link to a setup step (pairing).
             guard let step = item("step").flatMap(SetupStep.init(rawValue:)) else { return .continueRouting }
