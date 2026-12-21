@@ -3324,6 +3324,8 @@ final class AppModel {
         let host: String
     }
     private(set) var linkAsk: LinkAsk?
+    private(set) var agyBridgeBanner: String?
+    private var agyBridgeBannerTask: Task<Void, Never>?
 
     /// While one link waits for the owner, another is turned away, not queued and not put in its place:
     /// the alert on screen keeps the request it shows, so Allow never applies a link the owner did not see.
@@ -3377,9 +3379,21 @@ final class AppModel {
         do {
             let saved = try AgyBridgeLink.apply(link)
             log.add("model", "AGY Bridge (\(link.hostSummary), model \(link.model)) set by link, \(how)")
+            showAgyBridgeBanner("Connected \(link.name) (\(link.model))")
             Task { _ = try? await ModelCatalog.refresh(custom: saved.id) }
         } catch {
             log.add("model", "AGY Bridge link could not save key (\(error.localizedDescription))")
+            showAgyBridgeBanner("Could not save AGY Bridge key")
+        }
+    }
+
+    private func showAgyBridgeBanner(_ message: String) {
+        agyBridgeBannerTask?.cancel()
+        agyBridgeBanner = message
+        agyBridgeBannerTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled else { return }
+            agyBridgeBanner = nil
         }
     }
 
@@ -3459,11 +3473,15 @@ final class AppModel {
         case "agy-bridge":
             guard let link = AgyBridgeLink(url: url) else {
                 log.add("model", "AGY Bridge link was invalid or incomplete")
+                showAgyBridgeBanner("AGY Bridge link was invalid or incomplete")
                 return .ignored
             }
             if scanned {
                 applyAgyBridgeLink(link, how: "scanned")
                 return .continueRouting
+            }
+            if let pending = linkAsk, case .agyBridge = pending.kind {
+                linkAsk = nil
             }
             guard canAskAboutLink() else { return .ignored }
             ask(.agyBridge(link), host: link.hostSummary)

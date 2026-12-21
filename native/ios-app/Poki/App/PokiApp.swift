@@ -358,6 +358,7 @@ struct RootView: View {
             return .handled
         })
         .modifier(AutomationNotices())
+        .modifier(LinkAskAlert(active: detailsOpen && !showsSidebar))
     }
 
     var body: some View {
@@ -417,7 +418,7 @@ struct RootView: View {
             scheduleWhatsNewIfDue()
         }))
         // The welcome is an overlay in this window, so one alert serves it and the app.
-        .modifier(LinkAskAlert())
+        .modifier(LinkAskAlert(active: !(detailsOpen && !showsSidebar)))
         .modifier(MacPairingStatusBanner())
         .onGeometryChange(for: CGFloat?.self) { geometry in
             let width = geometry.size.width

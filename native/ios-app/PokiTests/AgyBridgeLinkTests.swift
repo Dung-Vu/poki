@@ -72,4 +72,19 @@ final class AgyBridgeLinkTests: XCTestCase {
         XCTAssertEqual(ConnectionCheck.deadline(for: .custom), 30)
         XCTAssertEqual(ConnectionCheck.deadline(for: .gemini), 10)
     }
+
+    func testPreferredDiscoveredModelAndDiscoveryErrorMapping() {
+        XCTAssertEqual(
+            CustomProviders.preferredDiscoveredModel(from: ["gemini-4-neon-high", "gemini-4-hydrogen-low", "gemini-4-carbon-low"]),
+            "gemini-4-hydrogen-low"
+        )
+        XCTAssertEqual(CustomProviders.preferredDiscoveredModel(from: ["custom-model-a"]), "custom-model-a")
+        XCTAssertNil(CustomProviders.preferredDiscoveredModel(from: []))
+        XCTAssertEqual(CustomProviders.connectionResult(for: .authentication), .badKey(reason: nil))
+        XCTAssertEqual(CustomProviders.connectionResult(for: .unsupported), .noEndpoint)
+        XCTAssertEqual(
+            CustomProviders.connectionResult(for: .transport(.reachability)),
+            .customTransport(.reachability)
+        )
+    }
 }

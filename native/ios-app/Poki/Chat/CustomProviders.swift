@@ -174,13 +174,57 @@ enum CustomProviders {
         ModelKeys.saved += 1
     }
 
+    /// Picks a fast default model when testing a brand-new custom endpoint whose model list was just discovered.
+    static func preferredDiscoveredModel(from models: [String]) -> String? {
+        if let fastAgy = models.first(where: { $0 == AgyBridgeLink.defaultModel }) {
+            return fastAgy
+        }
+        return models.first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    }
+
+    static func connectionResult(for error: ModelCatalog.DiscoveryError) -> ConnectionCheck.Result {
+        switch error {
+        case .authentication:
+            return .badKey(reason: nil)
+        case .permission, .rateLimited:
+            return .notAllowed(reason: error.message)
+        case .unsupported:
+            return .noEndpoint
+        case .transport(let issue):
+            return .customTransport(issue)
+        case .network, .invalidAddress:
+            return .unreachable(reason: error.message)
+        case .server, .malformed, .signIn:
+            return .failed(status: nil, reason: error.message)
+        }
+    }
+
     @MainActor
     static func testConnection(to endpoint: CustomEndpoint, key: String, draft: CustomProvider, storage: PokiStorage = .live) async -> (result: ConnectionCheck.Result, api: CustomAPIStyle) {
-        let model = draft.model.trimmingCharacters(in: .whitespacesAndNewlines)
+        var model = draft.model.trimmingCharacters(in: .whitespacesAndNewlines)
+        if model.isEmpty {
+            do {
+                let discovered = try await ModelCatalog.fetchCustom(address: endpoint.normalized, key: key.isEmpty ? nil : key)
+                guard let picked = preferredDiscoveredModel(from: discovered) else {
+                    return (.failed(status: nil, reason: ModelCatalog.DiscoveryError.malformed.message), endpoint.api)
+                }
+                model = picked
+            } catch let error as ModelCatalog.DiscoveryError {
+                return (connectionResult(for: error), endpoint.api)
+            } catch {
+                return (.unreachable(reason: error.localizedDescription), endpoint.api)
+            }
+        }
         let run = await ConnectionCheck.runCustom(url: endpoint.normalized, key: key, modelID: model,
                                                   api: endpoint.api, reasoning: draft.reasoning)
-        guard !Task.isCancelled, run.result.passed, endpoint.api == .automatic, let saved = provider(draft.id, storage: storage),
-              saved.model == model, saved.reasoning == draft.reasoning else { return run }
+        guard !Task.isCancelled, run.result.passed, let saved = provider(draft.id, storage: storage),
+              saved.reasoning == draft.reasoning else { return run }
+        if saved.model.isEmpty {
+            var updated = saved
+            updated.model = model
+            _ = upsert(updated, storage: storage)
+        }
+        guard endpoint.api == .automatic, (saved.model.isEmpty || saved.model == model) else { return run }
         let keyData = try? (Keychain.read(keyAccount(saved.id), storage: storage) ?? Data())
         let savedKey = keyData.flatMap { String(data: $0, encoding: .utf8) }
         guard savedKey?.trimmingCharacters(in: .whitespacesAndNewlines) == key.trimmingCharacters(in: .whitespacesAndNewlines) else { return run }
