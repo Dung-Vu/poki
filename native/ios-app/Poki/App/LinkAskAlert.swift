@@ -81,12 +81,12 @@ struct LinkAskAlert: ViewModifier {
             }
             .overlay(alignment: .top) {
                 if active, let banner = model.agyBridgeBanner {
-                    Label(banner, systemImage: "checkmark.circle.fill")
+                    Label(banner.message, systemImage: banner.succeeded ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                         .font(.allo(.subheadline))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
-                        .background(Color(.systemGreen), in: Capsule())
+                        .background(Color(banner.succeeded ? .systemGreen : .systemRed), in: Capsule())
                         .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
                         .padding(.top, 12)
                         .padding(.horizontal, 16)
