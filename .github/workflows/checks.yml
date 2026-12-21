@@ -34,3 +34,6 @@ jobs:
           cargo metadata --locked --format-version 1 --manifest-path desktop/Cargo.toml > /dev/null
           native/launcher/fetch-idevice.sh
           cargo metadata --locked --format-version 1 --manifest-path native/launcher/Cargo.toml > /dev/null
+      - name: Poki Setup core and CLI compile
+        # cargo metadata does not read include_str! inputs; compiling catches a file the crates embed.
+        run: cargo check --locked -p poki-setup-core -p poki-setup-cli --manifest-path desktop/Cargo.toml
