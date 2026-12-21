@@ -3,17 +3,9 @@ import SwiftUI
 /// Localized release-note text held inside the single What's New catalog so every release edits one file.
 struct WhatsNewText: Equatable {
     let en: String
-    let zhHans: String
-    let zhHant: String
 
     func resolved(for language: String = AppLocalization.language) -> String {
-        if language.hasPrefix("zh-Hant") || language.hasPrefix("zh-HK") || language.hasPrefix("zh-TW") {
-            return zhHant
-        }
-        if language.hasPrefix("zh") {
-            return zhHans
-        }
-        return en
+        en
     }
 }
 
@@ -41,140 +33,100 @@ enum WhatsNewCatalog {
                 id: "chatgpt-sign-in",
                 symbol: "person.crop.circle",
                 title: WhatsNewText(
-                    en: "Sign In with ChatGPT",
-                    zhHans: "ChatGPT 账号直接登录",
-                    zhHant: "ChatGPT 帳號直接登入"
+                    en: "Sign In with ChatGPT"
                 ),
                 summary: WhatsNewText(
-                    en: "Use your ChatGPT account for chat and live voice, no API key needed.",
-                    zhHans: "免配密钥，直接用 ChatGPT 账号开启文字对话与实时语音。",
-                    zhHant: "免配金鑰，直接用 ChatGPT 帳號開啟文字對話與即時語音。"
+                    en: "Use your ChatGPT account for chat and live voice, no API key needed."
                 )
             ),
             WhatsNewItem(
                 id: "faster-phone-actions",
                 symbol: "bolt",
                 title: WhatsNewText(
-                    en: "Faster Phone Actions",
-                    zhHans: "操作全面提速",
-                    zhHant: "操作全面提速"
+                    en: "Faster Phone Actions"
                 ),
                 summary: WhatsNewText(
-                    en: "Taps, swipes, and app launches respond noticeably faster, with accurate scrolling and cleanly formatted replies.",
-                    zhHans: "点按、滑动、开应用全面提速，长列表翻屏不重不漏，回复分段更清晰。",
-                    zhHant: "點按、滑動、開 App 全面提速，長列表翻頁不重不漏，回覆分段更清晰。"
+                    en: "Taps, swipes, and app launches respond noticeably faster, with accurate scrolling and cleanly formatted replies."
                 )
             ),
             WhatsNewItem(
                 id: "watch-and-ask",
                 symbol: "play.rectangle",
                 title: WhatsNewText(
-                    en: "Ask While Watching Videos",
-                    zhHans: "边看视频边问 Poki",
-                    zhHant: "邊看影片邊問 Poki"
+                    en: "Ask While Watching Videos"
                 ),
                 summary: WhatsNewText(
-                    en: "On iOS 27+, share your screen so live voice hears other apps and answers as you watch.",
-                    zhHans: "iOS 27 起开启屏幕共享，实时语音可同步听见视频声音，边看边问。",
-                    zhHant: "iOS 27 起開啟螢幕共享，即時語音可同步聽見影片聲音，邊看邊問。"
+                    en: "On iOS 27+, share your screen so live voice hears other apps and answers as you watch."
                 )
             ),
             WhatsNewItem(
                 id: "smarter-live-voice",
                 symbol: "waveform",
                 title: WhatsNewText(
-                    en: "Smarter, Smoother Live Voice",
-                    zhHans: "实时语音全面升级",
-                    zhHant: "即時語音全面升級"
+                    en: "Smarter, Smoother Live Voice"
                 ),
                 summary: WhatsNewText(
-                    en: "Instant recording with faster replies. Say \"stop\" to cancel tasks, or \"quiet\" to pause voice.",
-                    zhHans: "按住即录反应更快，支持随时说「停」取消任务，或说「安静」仅暂停播报。",
-                    zhHant: "按住即錄反應更快，支援隨時說「停」取消任務，或說「安靜」僅暫停播報。"
+                    en: "Instant recording with faster replies. Say \"stop\" to cancel tasks, or \"quiet\" to pause voice."
                 )
             ),
             WhatsNewItem(
                 id: "rich-result-cards",
                 symbol: "rectangle.grid.1x2",
                 title: WhatsNewText(
-                    en: "Rich Native Result Cards",
-                    zhHans: "多 App 实景结果卡片",
-                    zhHant: "多 App 實景結果卡片"
+                    en: "Rich Native Result Cards"
                 ),
                 summary: WhatsNewText(
-                    en: "Browse Trip.com, Taobao, Dianping, Uber Eats, and 12306 results in clean visual cards.",
-                    zhHans: "携程、淘宝、大众点评、Uber Eats 与 12306 结果均以实景卡片清晰呈现。",
-                    zhHant: "攜程、淘寶、大眾點評、Uber Eats 與 12306 結果皆以實景卡片清晰呈現。"
+                    en: "Browse Trip.com, Taobao, Dianping, Uber Eats, and 12306 results in clean visual cards."
                 )
             ),
             WhatsNewItem(
                 id: "memory-and-skills",
                 symbol: "bookmark",
                 title: WhatsNewText(
-                    en: "See Reused Memories and Skills",
-                    zhHans: "任务卡片展示记忆与技能",
-                    zhHant: "任務卡片展示記憶與技能"
+                    en: "See Reused Memories and Skills"
                 ),
                 summary: WhatsNewText(
-                    en: "Task cards show which memories and skills Poki used, learning accurately from successful runs.",
-                    zhHans: "任务卡片直标复用记忆与技能，越用越懂你的常用习惯。",
-                    zhHant: "任務卡片直標複用記憶與技能，越用越懂你的常用習慣。"
+                    en: "Task cards show which memories and skills Poki used, learning accurately from successful runs."
                 )
             ),
             WhatsNewItem(
                 id: "quick-app-picker",
                 symbol: "at",
                 title: WhatsNewText(
-                    en: "Quickly Mention and Pick Apps",
-                    zhHans: "输入框快捷选 App",
-                    zhHant: "輸入框快捷選 App"
+                    en: "Quickly Mention and Pick Apps"
                 ),
                 summary: WhatsNewText(
-                    en: "Type \"@\" to mention an app, or tap \"+\" to pick from your frequent apps.",
-                    zhHans: "输入「@」联想指定，或点「+」快速挑选常用 App。",
-                    zhHant: "輸入「@」聯想指定，或點「+」快速挑選常用 App。"
+                    en: "Type \"@\" to mention an app, or tap \"+\" to pick from your frequent apps."
                 )
             ),
             WhatsNewItem(
                 id: "refreshed-setup-menu",
                 symbol: "slider.horizontal.3",
                 title: WhatsNewText(
-                    en: "Refreshed Setup and Avatar Menu",
-                    zhHans: "全新引导与头像菜单",
-                    zhHant: "全新引導與頭像選單"
+                    en: "Refreshed Setup and Avatar Menu"
                 ),
                 summary: WhatsNewText(
-                    en: "Cleaner onboarding, plus a native avatar menu to switch models, approvals, and outfits.",
-                    zhHans: "首次配置更直观，点首页小熊即可快切模型、确认方式与装扮。",
-                    zhHant: "首次設定更直覺，點首頁小熊即可快切模型、確認方式與裝扮。"
+                    en: "Cleaner onboarding, plus a native avatar menu to switch models, approvals, and outfits."
                 )
             ),
             WhatsNewItem(
                 id: "ipad-and-duo-fixes",
                 symbol: "checkmark.shield",
                 title: WhatsNewText(
-                    en: "Better on iPad and More Screens",
-                    zhHans: "iPad 与多屏体验优化",
-                    zhHant: "iPad 與多螢幕體驗最佳化"
+                    en: "Better on iPad and More Screens"
                 ),
                 summary: WhatsNewText(
-                    en: "Reliable floating approvals on iPad, selectable browser tips, and full iPhone Duo support.",
-                    zhHans: "iPad 悬浮确认体验更稳，说明文字支持复制，完整适配 iPhone Duo。",
-                    zhHant: "iPad 懸浮確認體驗更穩，說明文字支援複製，完整適配 iPhone Duo。"
+                    en: "Reliable floating approvals on iPad, selectable browser tips, and full iPhone Duo support."
                 )
             ),
             WhatsNewItem(
                 id: "mic-and-home-stability",
                 symbol: "mic",
                 title: WhatsNewText(
-                    en: "Smoother Everyday Experience",
-                    zhHans: "日常体验更流畅",
-                    zhHant: "日常體驗更流暢"
+                    en: "Smoother Everyday Experience"
                 ),
                 summary: WhatsNewText(
-                    en: "Instant microphone release after voice sessions and smoother scrolling on Home.",
-                    zhHans: "通话结束即刻归还麦克风，不抢其他应用音频，首页滑动更顺滑。",
-                    zhHant: "通話結束即刻歸還麥克風，不搶其他 App 音訊，首頁滑動更順滑。"
+                    en: "Instant microphone release after voice sessions and smoother scrolling on Home."
                 )
             ),
         ]
@@ -326,7 +278,6 @@ struct WhatsNewView: View {
     @State private var appeared = false
 
     private var dark: Bool { scheme == .dark }
-    private var isChinese: Bool { AppLocalization.language.hasPrefix("zh") }
 
     private static let primaryInk = Color(light: 0x11191C, dark: 0xF2F4F7)
     private static let secondaryInk = Color(light: 0x5F676C, dark: 0x9BA5B4)
@@ -443,7 +394,7 @@ struct WhatsNewView: View {
             VStack(spacing: 6) {
                 let effectiveTitleSize = min(titleSize, 40)
                 Text(verbatim: AppLocalization.text(LocalizedStringResource("What’s New")))
-                    .font(.system(size: effectiveTitleSize, weight: isChinese ? .semibold : .bold))
+                    .font(.system(size: effectiveTitleSize, weight: .bold))
                     .tracking(-0.02 * effectiveTitleSize)
                     .foregroundStyle(Self.primaryInk)
                     .multilineTextAlignment(.center)

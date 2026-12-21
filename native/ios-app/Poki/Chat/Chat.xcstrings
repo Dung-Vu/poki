@@ -8,18 +8,6 @@
             "state": "translated",
             "value": "Newest Messages"
           }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最新消息"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最新訊息"
-          }
         }
       }
     }

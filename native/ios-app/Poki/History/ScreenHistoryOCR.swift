@@ -18,7 +18,7 @@ enum ScreenHistoryOCR {
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
             request.usesLanguageCorrection = false
-            request.recognitionLanguages = ["zh-Hans", "en-US"]
+            request.recognitionLanguages = ["vi-VT", "en-US"]
             do {
                 try VNImageRequestHandler(cgImage: pixels).perform([request])
             } catch { return nil }

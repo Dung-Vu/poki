@@ -3059,7 +3059,7 @@ CGPoint PKWorkspaceLauncherPoint(NSDictionary<NSString *, NSArray<NSValue *> *> 
         if (!picture.CGImage || !CGRectIsNull(self.viewport)) return nil;
         VNRecognizeTextRequest *request = [VNRecognizeTextRequest new];
         request.recognitionLevel = VNRequestTextRecognitionLevelAccurate;
-        request.recognitionLanguages = @[@"zh-Hans", @"zh-Hant", @"en-US"];
+        request.recognitionLanguages = @[@"vi-VT", @"en-US"];
         request.usesLanguageCorrection = NO;
         VNImageRequestHandler *recognizer = [[VNImageRequestHandler alloc] initWithCGImage:picture.CGImage options:@{}];
         if (![recognizer performRequests:@[request] error:NULL]) return nil;
