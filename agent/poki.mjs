@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ModelRuntime, SettingsManager } from '@earendil-works/pi-coding-agent';
 import { PokiClient } from './poki-client.mjs';
-import { modelConfig, safeModelError } from './model-config.mjs';
+import { geminiApiKey, modelConfig, safeModelError } from './model-config.mjs';
 
 const entries = { task: 'cli.mjs', imessage: 'imessage.mjs', telegram: 'telegram.mjs' };
 const taskOptions = {
@@ -15,16 +15,16 @@ const taskOptions = {
   'step-timeout': { type: 'string' }, help: { type: 'boolean', short: 'h' },
 };
 const help = `Usage: poki "task" [--device <UUID>] [--state <directory>] [--model <model>]
-            [--auth chatgpt|api-key] [--service-tier <tier>] [--context <text>]
+            [--auth chatgpt|api-key|gemini] [--service-tier <tier>] [--context <text>]
             [--step-timeout <seconds>]
-       poki login [--auth chatgpt|api-key]
+       poki login [--auth chatgpt|api-key|gemini]
        poki status
        poki update
        poki imessage --config <private JSON file> [--check]
        poki telegram --config <private JSON file> [--check]
 With one connected physical phone, --device is optional. Use --device for a simulator.
 Tasks accept /stop and corrections on stdin. Step timeout defaults to 60 seconds.
-API keys belong only in OPENAI_API_KEY, never in command arguments.`;
+API keys belong only in OPENAI_API_KEY, GEMINI_API_KEY, or GOOGLE_API_KEY, never in command arguments.`;
 
 function parse(args, options, allowPositionals = false) {
   try { return parseArgs({ args, options, allowPositionals }); }
@@ -54,7 +54,7 @@ async function withMCP(action) {
 
 async function login(args) {
   const { values } = parse(args, { auth: { type: 'string' }, help: { type: 'boolean', short: 'h' } });
-  if (values.help) { console.log('Usage: poki login [--auth chatgpt|api-key]\nChatGPT uses your existing sign-in. API access uses OPENAI_API_KEY from the environment.'); return; }
+  if (values.help) { console.log('Usage: poki login [--auth chatgpt|api-key|gemini]\nChatGPT uses your existing sign-in. API access uses OPENAI_API_KEY, GEMINI_API_KEY, or GOOGLE_API_KEY from the environment.'); return; }
   const abort = new AbortController();
   let input;
   const stop = () => abort.abort();
@@ -71,14 +71,21 @@ async function login(args) {
   };
   process.once('SIGINT', stop);
   try {
-    const auth = values.auth ?? await ask({ type: 'select', message: 'Choose Poki access (type chatgpt or api-key):', options: [
+    const auth = values.auth ?? await ask({ type: 'select', message: 'Choose Poki access (type chatgpt, api-key, or gemini):', options: [
       { id: 'chatgpt', label: 'ChatGPT sign-in' }, { id: 'api-key', label: 'OpenAI API key from environment' },
+      { id: 'gemini', label: 'Google Gemini API key from environment' },
     ] });
-    if (!['chatgpt', 'api-key'].includes(auth)) throw new Error('Choose chatgpt or api-key. Run poki login --help.');
+    if (!['chatgpt', 'api-key', 'gemini'].includes(auth)) throw new Error('Choose chatgpt, api-key, or gemini. Run poki login --help.');
     if (auth === 'api-key') {
       console.log('Set OPENAI_API_KEY and POKI_AGENT_AUTH=api-key in your environment. Poki does not accept or store API keys.');
       if (!process.env.OPENAI_API_KEY?.trim()) { process.exitCode = 1; return; }
       console.log('API key is present in the environment (not sent or validated).');
+      return;
+    }
+    if (auth === 'gemini') {
+      console.log('Set GEMINI_API_KEY (or GOOGLE_API_KEY) and POKI_AGENT_AUTH=gemini in your environment. Poki does not accept or store API keys.');
+      if (!geminiApiKey()) { process.exitCode = 1; return; }
+      console.log('Gemini API key is present in the environment (not sent or validated).');
       return;
     }
     const modelRuntime = await runtime();
@@ -106,8 +113,12 @@ async function status(args) {
   const { values } = parse(args, { help: { type: 'boolean', short: 'h' } });
   if (values.help) { console.log('Usage: poki status\nShow access method, model, service tier, MCP service and connected devices. No credentials are printed.'); return; }
   const config = modelConfig();
-  const ready = config.auth === 'api-key' ? Boolean(process.env.OPENAI_API_KEY?.trim()) : Boolean(await chatGPTProvider(await runtime()));
-  console.log(`Access: ${config.auth} (${ready ? 'configured' : 'not configured; run poki login'})\nModel: ${config.model}\nService tier: ${config.serviceTier}`);
+  const ready = config.auth === 'api-key' ? Boolean(process.env.OPENAI_API_KEY?.trim())
+    : config.auth === 'gemini' ? Boolean(geminiApiKey())
+    : Boolean(await chatGPTProvider(await runtime()));
+  const missingHint = config.auth === 'gemini' ? 'not configured; set GEMINI_API_KEY' : 'not configured; run poki login';
+  const tierLine = config.serviceTier ? `\nService tier: ${config.serviceTier}` : '';
+  console.log(`Access: ${config.auth} (${ready ? 'configured' : missingHint})\nModel: ${config.model}${tierLine}`);
   try {
     await withMCP(async call => {
       const { update } = await call('poki_mcp_status');

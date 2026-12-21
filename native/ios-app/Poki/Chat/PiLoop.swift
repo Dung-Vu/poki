@@ -830,33 +830,34 @@ final class PiLoop {
     }
 
     /// The provider's message for the owner. ChatGPT errors can contain the upstream response body.
-    private static func words(_ message: String, provider: ModelProvider) -> String {
+    static func words(_ message: String, provider: ModelProvider) -> String {
+        let safeMessage = GeminiVoiceFailure.redact(message)
         if provider.signsIn {
-            if ConnectionCheck.statusIn(message) == 401 || message.contains(ChatGPTAccount.signInAgain) {
+            if ConnectionCheck.statusIn(safeMessage) == 401 || safeMessage.contains(ChatGPTAccount.signInAgain) {
                 return ChatGPTAccount.signInAgain
             }
-            if let status = ConnectionCheck.statusIn(message) {
+            if let status = ConnectionCheck.statusIn(safeMessage) {
                 let summary = ChatGPTAccount.HTTPFailure(statusCode: status).localizedDescription
                 return AppLocalization.text(LocalizedStringResource("\(provider.name), \(summary)"))
             }
-            if let match = message.firstMatch(of: #/\(URLError (-\d+)\)/#), let code = Int(match.1) {
+            if let match = safeMessage.firstMatch(of: #/\(URLError (-\d+)\)/#), let code = Int(match.1) {
                 let summary = ChatGPTAccount.NetworkFailure(code: code).localizedDescription
                 return AppLocalization.text(LocalizedStringResource("\(provider.name), \(summary)"))
             }
             return AppLocalization.text(LocalizedStringResource("\(provider.name), \(AppLocalization.text("the request failed."))"))
         }
-        if message.contains("No API key") || message.contains("missingApiKey") || message.isEmpty && !ModelKeys.hasKey(provider) {
+        if safeMessage.contains("No API key") || safeMessage.contains("missingApiKey") || safeMessage.isEmpty && !ModelKeys.hasKey(provider) {
             return AppLocalization.text(LocalizedStringResource("Add your \(provider.name) key. Open Settings, then Models."))
         }
         // The provider's stream ended on an error event with nothing in it (the library prints the
         // missing fields as "undefined"): said plainly, with what is left of it when there is any.
-        if message.contains("Error Code undefined") || message.hasSuffix(": undefined") {
-            let rest = message.replacingOccurrences(of: "Error Code undefined:", with: "").replacingOccurrences(of: "undefined", with: "")
+        if safeMessage.contains("Error Code undefined") || safeMessage.hasSuffix(": undefined") {
+            let rest = safeMessage.replacingOccurrences(of: "Error Code undefined:", with: "").replacingOccurrences(of: "undefined", with: "")
                 .trimmingCharacters(in: CharacterSet(charactersIn: " :"))
             let said = AppLocalization.text(LocalizedStringResource("\(provider.name) ended the answer with an error and gave no reason. This is usually brief on their side. Tap Try Again."))
             return rest.isEmpty ? said : said + " (" + rest + ")"
         }
-        return AppLocalization.text(LocalizedStringResource("\(provider.name), \(message.isEmpty ? AppLocalization.text("the request failed.") : message)"))
+        return AppLocalization.text(LocalizedStringResource("\(provider.name), \(safeMessage.isEmpty ? AppLocalization.text("the request failed.") : safeMessage)"))
     }
 }
 

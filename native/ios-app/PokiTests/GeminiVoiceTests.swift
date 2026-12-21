@@ -3372,4 +3372,72 @@ final class GeminiVoiceTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(firstGap, 0.35, "first busy retry should back off (~450ms), saw \(firstGap)s")
         XCTAssertGreaterThanOrEqual(secondGap, 0.35, "second busy retry should back off (~600ms), saw \(secondGap)s")
     }
+
+    func testGeminiThinkingMatrixCatalogFilteringVoiceSettingsAndSpokenLanguage() async throws {
+        // 1. Vendor-prefixed and Gemini 2.5/3.x/4.x thinking levels stay valid across direct & proxy models.
+        let thinkingForProxy = { (id: String, reasoning: Bool) in
+            VoiceLocalExecutor.preferredThinkingLevel(
+                for: ModelProvider.customModel(
+                    id,
+                    baseUrl: "https://example.invalid/v1",
+                    api: CustomAPIStyle.chatCompletions.piAPI,
+                    reasoning: reasoning
+                )
+            )
+        }
+        XCTAssertEqual(thinkingForProxy("google/gemini-4-hydrogen", true), .minimal)
+        XCTAssertEqual(thinkingForProxy("google/gemini-4-carbon", true), .minimal)
+        XCTAssertEqual(thinkingForProxy("google/gemini-3.8-flash", true), .low)
+        XCTAssertEqual(thinkingForProxy("google/gemini-4-argon", true), .low)
+        XCTAssertEqual(thinkingForProxy("gemini-2.5-flash", true), .minimal)
+        XCTAssertEqual(thinkingForProxy("gemini-3-flash-preview", true), .minimal)
+        XCTAssertEqual(thinkingForProxy("gemini-3.1-flash-lite-preview", true), .minimal)
+        XCTAssertEqual(thinkingForProxy("gemini-2.5-pro", true), .low)
+        XCTAssertEqual(thinkingForProxy("gemini-3-pro-preview", true), .low)
+        XCTAssertEqual(thinkingForProxy("gemini-3.1-pro-preview", true), .low)
+        XCTAssertEqual(thinkingForProxy("gemini-2.0-flash", false), .off)
+
+        // 2. Gemini chat catalog discovery filters out non-generateContent models (embed/predict/live-only).
+        let catalogItems: [[String: Any]] = [
+            ["name": "models/gemini-4-hydrogen", "supportedGenerationMethods": ["generateContent", "countTokens"]],
+            ["name": "models/gemini-4-live", "supportedGenerationMethods": ["bidiGenerateContent"]],
+            ["name": "models/gemini-4-utility", "supportedGenerationMethods": ["predict"]],
+            ["name": "models/gemini-4-embed", "supportedGenerationMethods": ["embedContent"]],
+            ["name": "models/gemini-4-legacy-no-methods"],
+        ]
+        let chatIDs = ModelCatalog.listedIDs(catalogItems, .gemini)
+        XCTAssertTrue(chatIDs.contains("gemini-4-hydrogen"))
+        XCTAssertTrue(chatIDs.contains("gemini-4-legacy-no-methods"))
+        XCTAssertFalse(chatIDs.contains("gemini-4-live"))
+        XCTAssertFalse(chatIDs.contains("gemini-4-utility"))
+        XCTAssertFalse(chatIDs.contains("gemini-4-embed"))
+
+        // 3. Voice settings destination respects Gemini when Gemini is the active provider alongside OpenAI.
+        try ModelKeys.save("AIza-voice-dest", for: .gemini, storage: storage)
+        XCTAssertEqual(ModelSettingsView.voiceSettingsProvider(in: storage), .gemini)
+        try ModelKeys.save("sk-voice-dest", for: .openai, storage: storage)
+        storage.defaults.set(ModelProvider.gemini.rawValue, forKey: "chat.provider")
+        XCTAssertEqual(ModelSettingsView.voiceSettingsProvider(in: storage), .gemini)
+        storage.defaults.set(ModelProvider.openai.rawValue, forKey: "chat.provider")
+        XCTAssertEqual(ModelSettingsView.voiceSettingsProvider(in: storage), .openai)
+
+        // 4. Gemini Live and delegated executor follow non-bundled device spoken language (e.g. Vietnamese)
+        //    when Poki is set to System language, while still honoring explicit in-app language overrides.
+        XCTAssertEqual(
+            VoiceDirect.preferredSpokenLanguage(preference: AppLocalization.system, appLanguage: "en", preferredLanguages: ["vi-VN", "en-VN"]),
+            "vi"
+        )
+        XCTAssertEqual(
+            VoiceDirect.preferredSpokenLanguage(preference: "en", appLanguage: "en", preferredLanguages: ["vi-VN", "en-VN"]),
+            "en"
+        )
+        XCTAssertEqual(
+            VoiceDirect.preferredSpokenLanguage(preference: AppLocalization.system, appLanguage: "zh-Hans", preferredLanguages: ["zh-Hans-CN"]),
+            "zh-Hans"
+        )
+        let viLive = VoiceDirect.geminiInstructions(language: "vi")
+        let viExecutor = VoiceDirect.localExecutorInstructions(language: "vi")
+        XCTAssertTrue(viLive.contains("Speak Vietnamese."), viLive)
+        XCTAssertTrue(viExecutor.contains("Speak Vietnamese,"), viExecutor)
+    }
 }

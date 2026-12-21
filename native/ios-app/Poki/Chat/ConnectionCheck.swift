@@ -70,17 +70,29 @@ enum ConnectionCheck {
         var options = SimpleStreamOptions()
         options.apiKey = key.isEmpty && provider == .custom ? "none" : key
         if provider == .custom, model.reasoning { options.reasoning = .low }
+        if model.api == .googleGenerativeAI {
+            let thinking = VoiceLocalExecutor.preferredThinkingLevel(for: model)
+            options.reasoning = FastVoiceActions.apiThinkingLevel(from: thinking)
+            let googleOpts = PiLoop.RequestOptions(
+                thinkingLevel: thinking,
+                maxToolResultImages: 1,
+                googleMediaResolution: nil,
+                includeThoughts: false
+            )
+            options.onPayload = { payload in
+                PiLoop.applyGoogleRequestOptions(payload, options: googleOpts)
+            }
+        }
         // A connection check runs before a conversation exists. Match the chat loop's session
         // cache-key policy so strict custom endpoints fail or pass here the same way as real chat.
         let probeSessionID = UUID().uuidString
         options.sessionId = PiLoop.sessionCacheKey(for: provider, model: model, sessionID: probeSessionID)
         options.headers = openCodeSessionHeaders(model: model, sessionId: probeSessionID, headers: options.headers)
-        options.maxTokens = 16
+        options.maxTokens = model.api == .googleGenerativeAI && model.reasoning ? 256 : 16
         options.maxRetries = 0
         options.timeoutMs = Int(deadline * 1000) + 5000
         options.signal = cancel
-        // pi's Google adapter takes no HTTP client of its own; its answer is read from pi's message alone.
-        if model.api != .googleGenerativeAI { options.httpClient = probe }
+        options.httpClient = probe
         let context = Context(messages: [.user(UserMessage(content: .text("Reply with OK.")))])
         let request = options
 
@@ -88,7 +100,12 @@ enum ConnectionCheck {
             let first = FirstAnswer(done)
             let work = Task { @MainActor in
                 do {
-                    let reply = try await completeSimple(model: model, context: context, options: request)
+                    let reply: AssistantMessage
+                    if model.api == .googleGenerativeAI {
+                        reply = try await completeGeminiWithRetry(model: model, context: context, options: request)
+                    } else {
+                        reply = try await completeSimple(model: model, context: context, options: request)
+                    }
                     first.finish(.reply(reply))
                 } catch {
                     first.finish(.thrown(error.localizedDescription))
@@ -168,7 +185,7 @@ enum ConnectionCheck {
         let lower = ((json?["message"] as? String) ?? body).lowercased() + " " + ((json?["code"] as? String) ?? "").lowercased()
             + " " + ((json?["type"] as? String) ?? "").lowercased() + " " + ((json?["status"] as? String) ?? "").lowercased()
 
-        let keyWords = ["invalid_api_key", "invalid api key", "incorrect api key", "api key not valid", "invalid x-api-key", "authentication_error", "unauthenticated", "api_key_invalid"]
+        let keyWords = ["invalid_api_key", "invalid api key", "incorrect api key", "api key not valid", "api key expired", "api_key_expired", "invalid x-api-key", "authentication_error", "unauthenticated", "api_key_invalid"]
         if status == 401 || keyWords.contains(where: lower.contains) { return .badKey(reason: reason) }
         let modelWords = ["model_not_found", "does not exist", "not found", "unknown model", "invalid model", "no such model", "not_found_error"]
         let namesModel = lower.contains("model") && modelWords.contains(where: lower.contains)
@@ -201,6 +218,11 @@ enum ConnectionCheck {
     private static func shortReason(_ json: [String: Any]?, _ body: String, key: String) -> String? {
         var text = (json?["message"] as? String) ?? (json == nil ? body : "")
         if key.count >= 6 { text = text.replacingOccurrences(of: key, with: "[redacted]") }
+        text = text.replacingOccurrences(
+            of: #"(?i)([?&](?:api[_-]?key|key)=)[^&\s"'<>]+"#,
+            with: "$1[redacted]",
+            options: .regularExpression
+        )
         text = text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces)
         if text.hasPrefix("<") { return nil }  // an HTML error page says nothing useful here
         guard !text.isEmpty else { return nil }

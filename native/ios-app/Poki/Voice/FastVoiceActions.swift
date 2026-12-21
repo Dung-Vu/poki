@@ -904,17 +904,23 @@ final class FastVoiceActions {
         }
     }
 
+    private nonisolated static func isVoiceOnlyModelID(_ id: String) -> Bool {
+        let lower = id.lowercased()
+        return lower.contains("realtime")
+            || lower.contains("native-audio")
+            || lower.hasSuffix("-audio")
+            || lower.hasSuffix("-live")
+            || lower.contains("-live-")
+            || lower.hasPrefix("live-")
+    }
+
     /// Resolves the active chat/voice model configured in Poki for fast streaming actions.
     static func resolveFastModel(in storage: PokiStorage = .live) -> FastVoiceModelSelection? {
         guard ModelKeys.hasUsableKey(in: storage) else { return nil }
         let provider = ModelKeys.selectedProvider(in: storage)
         var modelID = ModelKeys.selectedModel(in: storage)
-        let lower = modelID.lowercased()
-        if lower.contains("realtime") || lower.contains("native-audio") || lower.hasSuffix("-audio") {
-            if let fallback = provider.models(in: storage).first(where: {
-                let candidate = $0.id.lowercased()
-                return !candidate.contains("realtime") && !candidate.contains("audio")
-            }) {
+        if isVoiceOnlyModelID(modelID) {
+            if let fallback = provider.models(in: storage).first(where: { !isVoiceOnlyModelID($0.id) && !$0.id.lowercased().contains("audio") }) {
                 modelID = fallback.id
             }
         }
@@ -937,11 +943,16 @@ final class FastVoiceActions {
             || slug.hasPrefix("gpt-5-nano") || slug.hasPrefix("gpt-4o-mini") {
             return .off
         }
-        if slug.hasPrefix("gemini-4-hydrogen") || slug.hasPrefix("gemini-4-carbon")
-            || slug.hasPrefix("gemini-3.5-flash") || slug.hasPrefix("gemini-2.5-flash") {
-            return .minimal
-        }
         return VoiceLocalExecutor.preferredThinkingLevel(for: model)
+    }
+
+    /// Output token budget for Fast Voice turns. Gemini thinking models count internal thinking
+    /// tokens toward `maxOutputTokens`, so 160 tokens can starve action lines on `.minimal` / `.low`.
+    nonisolated static func fastMaxTokens(for selection: FastVoiceModelSelection) -> Int {
+        let isGemini = selection.model.api == .googleGenerativeAI
+            || selection.model.id.lowercased().contains("gemini")
+        guard isGemini, let reasoning = selection.apiReasoning else { return 160 }
+        return reasoning == .minimal ? 512 : 2_048
     }
 
     /// Applies fast no-thinking payload normalization for OpenAI / Codex Responses models, sticky
@@ -2191,7 +2202,7 @@ final class FastVoiceActions {
         var options = SimpleStreamOptions()
         options.apiKey = apiKey
         options.reasoning = selection.apiReasoning
-        options.maxTokens = 160
+        options.maxTokens = Self.fastMaxTokens(for: selection)
         options.maxRetries = 1
         options.timeoutMs = 20_000
         options.signal = cancel

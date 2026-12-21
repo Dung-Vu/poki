@@ -2311,4 +2311,38 @@ final class FastVoiceActionsTests: XCTestCase {
         XCTAssertTrue(compactUnknown.contains("screenshot: 402 px wide; screen size unknown"))
         XCTAssertTrue(compactUnknown.contains("read: failed (no runner)"))
     }
+
+    @MainActor
+    func testFastVoiceGeminiModelResolutionThinkingLevelsAndOutputTokenBudget() throws {
+        let isolated = try IsolatedTestStorage(prefix: "poki-fastvoice-gemini")
+        defer { try? isolated.tearDown() }
+        let storage = isolated.storage
+
+        try ModelKeys.save("AIza-fastvoice-test", for: .gemini, storage: storage)
+        storage.defaults.set(ModelProvider.gemini.rawValue, forKey: "chat.provider")
+        storage.defaults.set("gemini-4-live", forKey: "chat.model.gemini")
+
+        // Live-only Gemini model must fall back to a fast Gemini chat model for Fast Voice actions.
+        let resolved = try XCTUnwrap(FastVoiceActions.resolveFastModel(in: storage))
+        XCTAssertEqual(resolved.provider, .gemini)
+        XCTAssertEqual(resolved.model.id, "gemini-4-hydrogen")
+        XCTAssertEqual(resolved.thinkingLevel, .minimal)
+        XCTAssertEqual(resolved.apiReasoning, .minimal)
+        XCTAssertEqual(FastVoiceActions.fastMaxTokens(for: resolved), 512)
+
+        // Vendor-prefixed and Gemini 2.5/3.x/4.x models get valid thinking levels and token budgets.
+        let openRouter38 = Self.makeStubModel(id: "google/gemini-3.8-flash", reasoning: true)
+        XCTAssertEqual(FastVoiceActions.fastThinkingLevel(for: openRouter38), .low)
+        let selection38 = FastVoiceModelSelection(provider: .openrouter, model: openRouter38, thinkingLevel: .low, apiReasoning: .low)
+        XCTAssertEqual(FastVoiceActions.fastMaxTokens(for: selection38), 2_048)
+
+        XCTAssertEqual(FastVoiceActions.fastThinkingLevel(for: Self.makeStubModel(id: "gemini-3-flash-preview", reasoning: true)), .minimal)
+        XCTAssertEqual(FastVoiceActions.fastThinkingLevel(for: Self.makeStubModel(id: "gemini-2.5-pro", reasoning: true)), .low)
+        XCTAssertEqual(FastVoiceActions.fastThinkingLevel(for: Self.makeStubModel(id: "gemini-3.1-pro-preview", reasoning: true)), .low)
+
+        // Non-Gemini fast models keep the tight 160-token Fast Voice cap.
+        let terra = Self.makeStubModel(id: "gpt-6.1-terra", reasoning: false)
+        let terraSelection = FastVoiceModelSelection(provider: .openai, model: terra, thinkingLevel: .off, apiReasoning: nil)
+        XCTAssertEqual(FastVoiceActions.fastMaxTokens(for: terraSelection), 160)
+    }
 }

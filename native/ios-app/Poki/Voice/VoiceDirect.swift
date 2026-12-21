@@ -332,9 +332,35 @@ enum VoiceDirect {
         ]
     }
 
-    static func geminiInstructions(macTools: MacForwardSessionSnapshot = .unpaired) -> String {
+    /// Spoken language for Gemini Live and its delegated local executor. Respects an explicit in-app
+    /// language choice; when set to System on a device whose preferred language isn't bundled in Poki's
+    /// UI localizations (for example `vi-VN`), follows the device's spoken language instead of English.
+    static func preferredSpokenLanguage(
+        preference: String = AppLocalization.shared.preference,
+        appLanguage: String = AppLocalization.language,
+        preferredLanguages: [String] = Locale.preferredLanguages
+    ) -> String {
+        guard preference == AppLocalization.system else { return appLanguage }
+        guard let first = preferredLanguages.first else { return appLanguage }
+        let code = first
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+            .split(whereSeparator: { $0 == "-" || $0 == "_" })
+            .first
+            .map(String.init) ?? ""
+        guard code.count >= 2, code.count <= 3, code.allSatisfy(\.isASCII), code.allSatisfy(\.isLetter) else {
+            return appLanguage
+        }
+        if code == "zh" || code == "en" { return appLanguage }
+        return code
+    }
+
+    static func geminiInstructions(
+        macTools: MacForwardSessionSnapshot = .unpaired,
+        language: String = preferredSpokenLanguage()
+    ) -> String {
         let backendCapabilities = tools(live: true, macTools: macTools).compactMap { $0["name"] as? String } + [cancelCurrentTask]
-        let prompt = VoiceBehaviorSpec.shared.build(role: .liveVoice, language: AppLocalization.language, tools: backendCapabilities, host: .phone)
+        let prompt = VoiceBehaviorSpec.shared.build(role: .liveVoice, language: language, tools: backendCapabilities, host: .phone)
         let macDelegationNote = macTools.isConfigured
             ? "\n- Also delegate paired Mac requests through \(delegatePhoneTask) and report only verified results or failures."
             : ""
@@ -359,10 +385,13 @@ enum VoiceDirect {
         }
     }
 
-    static func localExecutorInstructions(macTools: MacForwardSessionSnapshot = .unpaired) -> String {
+    static func localExecutorInstructions(
+        macTools: MacForwardSessionSnapshot = .unpaired,
+        language: String = preferredSpokenLanguage()
+    ) -> String {
         let activeTools = tools(live: false, macTools: macTools)
         let exposedNames = activeTools.compactMap { $0["name"] as? String }
-        let prompt = VoiceBehaviorSpec.shared.build(role: .codexExecutor, language: AppLocalization.language, tools: exposedNames, host: .phone)
+        let prompt = VoiceBehaviorSpec.shared.build(role: .codexExecutor, language: language, tools: exposedNames, host: .phone)
         let executionNote = """
 
 

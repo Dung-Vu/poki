@@ -19,8 +19,13 @@ private func forwardGeminiError(prefix: Data, overflow: Data,
 
 struct GeminiRetryTransport: ProviderHTTPClient {
     let underlying: any ProviderHTTPClient
+
     func send(_ request: URLRequest) async throws -> ProviderHTTPResponse {
-        let response = try await underlying.send(request)
+        try await send(request, timeoutPolicy: .request)
+    }
+
+    func send(_ request: URLRequest, timeoutPolicy: ProviderHTTPTimeoutPolicy) async throws -> ProviderHTTPResponse {
+        let response = try await underlying.send(request, timeoutPolicy: timeoutPolicy)
         guard response.statusCode == 429 else { return response }
         var data = Data()
         var iterator = response.body.makeAsyncIterator()
@@ -112,4 +117,10 @@ func streamGeminiWithRetry(model: Model, context: Context, options: SimpleStream
         options.maxTokens = max(1, requested)
     }
     return adapter.streamSimple(model, transcript, options)
+}
+
+func completeGeminiWithRetry(model: Model, context: Context, options: SimpleStreamOptions) async throws -> AssistantMessage {
+    let stream = try streamGeminiWithRetry(model: model, context: context, options: options)
+    for await _ in stream {}
+    return await stream.result()
 }

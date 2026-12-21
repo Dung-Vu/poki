@@ -13,12 +13,20 @@ import SwiftUI
 /// accounts. Local, the models on this iPhone, is always there. Each custom provider is one of its own.
 /// The sections are `ModelSettingsSections`, which the start flow's Connect a Model page shows too.
 struct ModelSettingsView: View {
-    /// Opened from Talk with Poki without a key: the OpenAI key's form at once, or its voice models
-    /// when the key is there but live voice is off.
+    /// Opened from Talk with Poki without a key: lets the owner add a provider key (Gemini, OpenAI,
+    /// ChatGPT, or Custom) at once, or opens live voice models when a key exists but live voice is off.
     var opensVoiceKey = false
     @State private var enteringVoiceKey = false
     @State private var showingLiveVoice = false
     @State private var openedForVoice = false
+
+    nonisolated static func voiceSettingsProvider(in storage: PokiStorage = .live) -> ModelProvider {
+        let hasGemini = ModelKeys.hasKey(.gemini, storage: storage)
+        let hasOpenAI = ModelKeys.hasKey(.openai, storage: storage)
+        if hasGemini && !hasOpenAI { return .gemini }
+        if hasGemini && hasOpenAI && ModelKeys.selectedProvider(in: storage) == .gemini { return .gemini }
+        return .openai
+    }
 
     var body: some View {
         List {
@@ -28,9 +36,9 @@ struct ModelSettingsView: View {
         .listSectionSpacing(16)
         .navigationTitle(AppLocalization.text("Models"))
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $enteringVoiceKey) { KeyEntry(provider: .openai).outsideStartFlow() }
+        .sheet(isPresented: $enteringVoiceKey) { AddAccount().outsideStartFlow() }
         .navigationDestination(isPresented: $showingLiveVoice) {
-            ModelTickList(use: .voice, provider: .account(ModelKeys.hasKey(.gemini) && !ModelKeys.hasKey(.openai) ? .gemini : .openai))
+            ModelTickList(use: .voice, provider: .account(Self.voiceSettingsProvider()))
         }
         .task {
             guard opensVoiceKey, !openedForVoice else { return }

@@ -354,6 +354,54 @@ final class PiLoopContextTests: XCTestCase {
         XCTAssertEqual(headers?["x-existing"], "1")
     }
 
+    func testPiLoopWordsRedactsLeakedGeminiKeysAndQueryParameters() {
+        let queryKey = ["AIza", "SyQueryLeak", "1234567890"].joined()
+        let bodyKey = ["AIza", "SyBodyLeak", "0987654321"].joined()
+        let raw = "Google API error (400): https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:streamGenerateContent?key=\(queryKey) rejected \(bodyKey)"
+        let formatted = PiLoop.words(raw, provider: .gemini)
+        XCTAssertTrue(formatted.contains("Google API error (400)"), formatted)
+        XCTAssertFalse(formatted.contains(queryKey), formatted)
+        XCTAssertFalse(formatted.contains(bodyKey), formatted)
+    }
+
+    func testAccountDecisionsGeminiOptionsSetThinkingLevelTokenHeadroomAndDisableThoughts() async throws {
+        func googleModel(_ id: String, reasoning: Bool = true) -> Model {
+            Model(
+                id: id,
+                name: id,
+                api: .googleGenerativeAI,
+                provider: "google",
+                baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+                reasoning: reasoning,
+                input: [.text, .image],
+                cost: ModelCost(input: 0, output: 0, cacheRead: 0, cacheWrite: 0),
+                contextWindow: 128_000,
+                maxTokens: 8_192
+            )
+        }
+
+        let hydrogenOpts = AccountDecisions.streamOptions(for: .gemini, model: googleModel("gemini-4-hydrogen"), apiKey: "AIza-decision-test")
+        XCTAssertEqual(hydrogenOpts.reasoning, .minimal)
+        XCTAssertEqual(hydrogenOpts.maxTokens, 1_024)
+        XCTAssertNotNil(hydrogenOpts.httpClient)
+        let transform = try XCTUnwrap(hydrogenOpts.onPayload)
+        let transformed = try await transform(PayloadSnapshot(
+            json: #"{"contents":[],"generationConfig":{"thinkingConfig":{"includeThoughts":true,"thinkingLevel":"MINIMAL"}}}"#
+        ))
+        let parsed = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(try XCTUnwrap(transformed).json.utf8)) as? [String: Any])
+        let thinking = try XCTUnwrap((parsed["generationConfig"] as? [String: Any])?["thinkingConfig"] as? [String: Any])
+        XCTAssertEqual(thinking["includeThoughts"] as? Bool, false)
+        XCTAssertEqual(thinking["thinkingLevel"] as? String, "MINIMAL")
+
+        let argonOpts = AccountDecisions.streamOptions(for: .gemini, model: googleModel("gemini-4-argon"), apiKey: "AIza-decision-test")
+        XCTAssertEqual(argonOpts.reasoning, .low)
+        XCTAssertEqual(argonOpts.maxTokens, 1_024)
+
+        let plainOpts = AccountDecisions.streamOptions(for: .gemini, model: googleModel("gemini-2.0-flash", reasoning: false), apiKey: "AIza-decision-test")
+        XCTAssertNil(plainOpts.reasoning)
+        XCTAssertEqual(plainOpts.maxTokens, 400)
+    }
+
     private func fixtureModel(on server: FakeCompletions, provider: String = "poki-custom") -> Model {
         Model(id: "context-fixture", name: "Context fixture", api: .openAICompletions,
               provider: provider, baseUrl: "http://127.0.0.1:\(server.port)/v1",

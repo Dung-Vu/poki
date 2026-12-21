@@ -563,6 +563,60 @@ final class FastVoiceTranscriptionProviderTests: XCTestCase {
         XCTAssertTrue(loudNoiseErrors.isEmpty)
     }
 
+    func testDefaultLanguageHintsPreserveNonBundledSpokenLocalesLikeVietnamese() {
+        XCTAssertEqual(
+            FastVoiceTranscriptionRequest.defaultLanguageHints(
+                locale: Locale(identifier: "vi_VN"),
+                preferredLanguages: [],
+                appLanguage: "en"
+            ),
+            ["vi", "en", "zh"]
+        )
+        // Even when iOS resolves Locale.current to en_VN for a bundle without vi.lproj,
+        // Locale.preferredLanguages preserves Vietnamese ahead of English/Chinese.
+        XCTAssertEqual(
+            FastVoiceTranscriptionRequest.defaultLanguageHints(
+                locale: Locale(identifier: "en_VN"),
+                preferredLanguages: ["vi-VN", "en-VN"],
+                appLanguage: "en"
+            ),
+            ["vi", "en", "zh"]
+        )
+        XCTAssertEqual(
+            FastVoiceTranscriptionRequest.defaultLanguageHints(
+                locale: Locale(identifier: "vi_VN"),
+                preferredLanguages: [],
+                appLanguage: "zh-Hans"
+            ),
+            ["zh", "vi", "en"]
+        )
+        XCTAssertEqual(
+            FastVoiceTranscriptionRequest.defaultLanguageHints(
+                locale: Locale(identifier: "en_US"),
+                preferredLanguages: ["en-US"],
+                appLanguage: "en"
+            ),
+            ["en", "zh"]
+        )
+        XCTAssertEqual(
+            FastVoiceTranscriptionRequest.defaultLanguageHints(
+                locale: Locale(identifier: "zh_CN"),
+                preferredLanguages: ["zh-Hans-CN"],
+                appLanguage: "zh-Hans"
+            ),
+            ["zh", "en"]
+        )
+        XCTAssertTrue(FastVoiceTranscriptionRequest(locale: Locale(identifier: "vi_VN")).languageHints.contains("vi"))
+        XCTAssertEqual(
+            FastVoiceTranscriber.defaultLanguageHints(
+                locale: Locale(identifier: "vi_VN"),
+                preferredLanguages: [],
+                appLanguage: "en"
+            ),
+            ["vi", "en", "zh"]
+        )
+    }
+
     private func makePCM16Chunk(amplitude: Int16, sampleCount: Int) -> Data {
         var data = Data(capacity: sampleCount * MemoryLayout<Int16>.size)
         var little = amplitude.littleEndian

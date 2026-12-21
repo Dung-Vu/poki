@@ -38,23 +38,54 @@ enum AccountDecisions {
         }
     }
 
+    /// Stream options for a single decision prompt. Gemini reasoning models share `maxOutputTokens`
+    /// with thinking tokens, so keep thinking at the model's lowest valid level, suppress thought
+    /// summaries, and give enough output headroom for strict JSON answers.
+    nonisolated static func streamOptions(for _: ModelProvider, model: Model, apiKey: String) -> SimpleStreamOptions {
+        var options = SimpleStreamOptions()
+        options.apiKey = apiKey
+        options.headers = openCodeSessionHeaders(model: model, sessionId: UUID().uuidString, headers: options.headers)
+        options.maxTokens = 400
+        options.maxRetries = 0
+        options.timeoutMs = 10_000
+        if model.api == .googleGenerativeAI {
+            let thinking = VoiceLocalExecutor.preferredThinkingLevel(for: model)
+            options.reasoning = FastVoiceActions.apiThinkingLevel(from: thinking)
+            if model.reasoning {
+                options.maxTokens = 1_024
+            }
+            options.httpClient = DefaultProviderHTTPClient(env: options.env)
+            let googleOpts = PiLoop.RequestOptions(
+                thinkingLevel: thinking,
+                maxToolResultImages: 1,
+                googleMediaResolution: nil,
+                includeThoughts: false
+            )
+            options.onPayload = { payload in
+                PiLoop.applyGoogleRequestOptions(payload, options: googleOpts)
+            }
+        }
+        return options
+    }
+
     /// One prompt to the account's model through pi, the code the chat runs on. nil when there is no
     /// answer, which is an error for the decider and never a guess. The key is never logged.
     @MainActor
     static func ask(_ provider: ModelProvider, model id: String, prompt: String, instructions: String) async -> String? {
         guard let model = provider.piModel(id), let key = await ModelCredential.apiKey(for: provider, piProvider: model.provider) else { return nil }
-        var options = SimpleStreamOptions()
-        options.apiKey = key
-        options.headers = openCodeSessionHeaders(model: model, sessionId: UUID().uuidString, headers: options.headers)
-        options.maxTokens = 400
-        options.maxRetries = 0
-        options.timeoutMs = 10_000
+        let options = streamOptions(for: provider, model: model, apiKey: key)
         let context = Context(messages: [.user(UserMessage(content: .text(instructions + "\n\n" + prompt)))])
         func failed(_ why: String) {
-            AppLog.shared.add("decisions", "\(provider.name) gave no decision: \(why.replacingOccurrences(of: key, with: "…").prefix(160))")
+            let scrubbed = GeminiVoiceFailure.redact(why.replacingOccurrences(of: key, with: "…"))
+            AppLog.shared.add("decisions", "\(provider.name) gave no decision: \(scrubbed.prefix(160))")
         }
         do {
-            let reply = try await completeSimple(model: model, context: context, options: options)
+            let reply: AssistantMessage
+            if model.api == .googleGenerativeAI {
+                reply = try await completeGeminiWithRetry(model: model, context: context, options: options)
+            } else {
+                reply = try await completeSimple(model: model, context: context, options: options)
+            }
             guard reply.stopReason != .error, reply.stopReason != .aborted else {
                 failed(reply.errorMessage ?? "")
                 return nil

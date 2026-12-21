@@ -196,7 +196,6 @@ enum ModelCatalog {
             if let visibility = item["visibility"] as? String, visibility != "list" { return nil }
             if provider == .gemini,
                let methods = item["supportedGenerationMethods"] as? [String],
-               methods.contains("bidiGenerateContent"),
                !methods.contains("generateContent") {
                 return nil
             }

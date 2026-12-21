@@ -1,0 +1,426 @@
+# Manual workflow for personal forks: builds an unsigned PokiExternal.ipa (no Network Extension /
+# PokiTunnel entitlement) on GitHub's hosted macOS runner without needing local Xcode, R2 secrets,
+# Apple signing secrets, or upstream's pinned release-toolchain gate.
+#
+# Runner & SDK requirement at HEAD:
+# - Deployment target is iOS 18.0 (native/ios-app/project-base.yml), so the IPA installs on iOS 18+.
+# - Compile-time SDK minimum is iOS 27.0+ (Xcode 27): Shared/PokiEntry.swift references
+#   IntentExecutionTargets and Poki/Browser/PokiBrowser.swift references WKNavigationAction.mainFrameNavigation
+#   unconditionally, and Glass.swift / AppAudioContext.swift require iOS 26.0+ SDK APIs. Therefore
+#   macos-15 (Xcode 16) and macos-26 / macos-latest (Xcode 26) cannot compile HEAD.
+# - `xcode-27` is a standard GitHub-hosted Apple Silicon runner (free on public repositories/forks;
+#   standard macOS minutes on private repositories).
+name: Fork Build External IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional CFBundleShortVersionString (default: native/ios-app/VERSION)"
+        required: false
+        default: ""
+        type: string
+      build:
+        description: "Optional numeric CFBundleVersion (default: GitHub Actions run number)"
+        required: false
+        default: ""
+        type: string
+      enable_siri_tools:
+        description: "Enable Siri AI tool intents (@AppIntent(.tool), requires iOS 27.3+ SDK)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: fork-build-external-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-external-ipa:
+    name: Build PokiExternal.ipa (unsigned)
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate version and build inputs
+        id: meta
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD: ${{ inputs.build }}
+        run: |
+          set -euo pipefail
+          VERSION="${INPUT_VERSION:-$(tr -d ' \r\n' < native/ios-app/VERSION)}"
+          BUILD="${INPUT_BUILD:-$GITHUB_RUN_NUMBER}"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+(\.[0-9]+)?$'; then
+            echo "::error::Invalid version '$VERSION'. Expected X.Y or X.Y.Z (for example 0.5.7)."
+            exit 1
+          fi
+          if ! printf '%s' "$BUILD" | grep -Eq '^[0-9]+(\.[0-9]+){0,2}$'; then
+            echo "::error::Invalid build '$BUILD'. Expected a numeric CFBundleVersion (for example 100)."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "Target bundle version: Poki $VERSION ($BUILD)"
+
+      - name: Select Xcode 27+ toolchain and ensure Metal Toolchain
+        id: toolchain
+        env:
+          ENABLE_SIRI_TOOLS: ${{ inputs.enable_siri_tools }}
+        run: |
+          set -euo pipefail
+          ls -ld /Applications/Xcode*.app 2>/dev/null || true
+
+          SELECTED_OUT="$(mktemp)"
+          trap 'rm -f "$SELECTED_OUT"' EXIT
+
+          python3 - "$ENABLE_SIRI_TOOLS" <<'PY' > "$SELECTED_OUT"
+          import os, plistlib, re, subprocess, sys
+          from pathlib import Path
+
+          want_siri = sys.argv[1].lower() == "true"
+          prerelease_tokens = {"alpha", "beta", "canary", "gmseed", "preview", "prerelease", "rc", "seed"}
+          prerelease_phrases = (
+              "release_candidate", "release-candidate", "release candidate",
+              "developer_preview", "developer-preview", "developer preview",
+          )
+          beta_build_re = re.compile(r"^[0-9]+[A-Z][0-9]{4,}[a-z]$")
+
+          def is_prerelease(name: str, build: str) -> bool:
+              lower = name.lower()
+              if any(p in lower for p in prerelease_phrases):
+                  return True
+              for tok in re.split(r"[^a-z0-9]+", lower):
+                  if tok in prerelease_tokens or re.fullmatch(r"(?:beta|rc|seed)[0-9]+", tok):
+                      return True
+              return bool(beta_build_re.fullmatch(build))
+
+          def ver_tuple(v: str) -> tuple[int, ...]:
+              parts = []
+              for part in v.split("."):
+                  m = re.match(r"^[0-9]+", part)
+                  parts.append(int(m.group(0)) if m else 0)
+              return tuple(parts)
+
+          def has_metal(dev_dir: Path) -> bool:
+              env = dict(os.environ, DEVELOPER_DIR=str(dev_dir))
+              res = subprocess.run(["xcrun", "metal", "--version"], capture_output=True, text=True, env=env)
+              said = (res.stdout or "") + (res.stderr or "")
+              return "missing Metal Toolchain" not in said and "unable to find utility" not in said
+
+          apps = Path(os.environ.get("POKI_APPLICATIONS_DIR", "/Applications"))
+          seen = set()
+          candidates = []
+          discovered = []
+
+          for entry in sorted(apps.iterdir()):
+              if not (entry.name == "Xcode.app" or (entry.name.startswith("Xcode") and entry.name.endswith(".app"))):
+                  continue
+              dev = entry / "Contents" / "Developer"
+              if not dev.is_dir():
+                  continue
+              real_dev = Path(os.path.realpath(dev))
+              if real_dev in seen:
+                  continue
+              seen.add(real_dev)
+              xcode_app = real_dev.parent.parent
+              try:
+                  with (xcode_app / "Contents" / "version.plist").open("rb") as f:
+                      vplist = plistlib.load(f)
+                  x_ver = str(vplist.get("CFBundleShortVersionString", "")).strip()
+                  x_build = str(vplist.get("ProductBuildVersion", "")).strip()
+                  sdk_link = real_dev / "Platforms" / "iPhoneOS.platform" / "Developer" / "SDKs" / "iPhoneOS.sdk"
+                  real_sdk = Path(os.path.realpath(sdk_link))
+                  with (real_sdk / "SDKSettings.plist").open("rb") as f:
+                      sdk_settings = plistlib.load(f)
+                  with (real_sdk / "System" / "Library" / "CoreServices" / "SystemVersion.plist").open("rb") as f:
+                      sdk_sys = plistlib.load(f)
+                  sdk_name = str(sdk_settings.get("CanonicalName", "")).strip()
+                  sdk_ver = str(sdk_settings.get("Version", "")).strip()
+                  sdk_build = str(sdk_sys.get("ProductBuildVersion", "")).strip()
+              except Exception as exc:
+                  discovered.append(f"{xcode_app.name}: unreadable ({exc})")
+                  continue
+
+              stable = not (is_prerelease(xcode_app.name, x_build) or is_prerelease(real_sdk.name, sdk_build))
+              metal = has_metal(real_dev)
+              discovered.append(
+                  f"{xcode_app.name}: Xcode {x_ver} ({x_build}), SDK {sdk_name} ({sdk_build}), "
+                  f"stable={stable}, metal={metal}"
+              )
+              if ver_tuple(sdk_ver) >= (27, 0):
+                  candidates.append({
+                      "developer_dir": str(real_dev),
+                      "xcode_app": str(xcode_app),
+                      "xcode_version": x_ver,
+                      "xcode_build": x_build,
+                      "sdk_name": sdk_name,
+                      "sdk_version": sdk_ver,
+                      "sdk_build": sdk_build,
+                      "stable": stable,
+                      "metal": metal,
+                      "has_siri_sdk": ver_tuple(sdk_ver) >= (27, 3),
+                  })
+
+          if not candidates:
+              print("Discovered Xcode bundles:", file=sys.stderr)
+              for line in discovered:
+                  print(f"  - {line}", file=sys.stderr)
+              raise SystemExit(
+                  "No Xcode with iOS 27.0+ SDK was found on this runner. "
+                  "Poki at HEAD uses iOS 27 SDK symbols (IntentExecutionTargets in Shared/PokiEntry.swift "
+                  "and WKNavigationAction.mainFrameNavigation in Poki/Browser/PokiBrowser.swift) and requires "
+                  "the GitHub-hosted `xcode-27` runner."
+              )
+
+          if want_siri:
+              candidates.sort(
+                  key=lambda c: (c["stable"], c["has_siri_sdk"], c["metal"], ver_tuple(c["sdk_version"]), ver_tuple(c["xcode_version"])),
+                  reverse=True,
+              )
+          else:
+              candidates.sort(
+                  key=lambda c: (c["stable"], c["metal"], ver_tuple(c["sdk_version"]), ver_tuple(c["xcode_version"])),
+                  reverse=True,
+              )
+
+          chosen = candidates[0]
+          for k, v in (
+              ("developer-dir", chosen["developer_dir"]),
+              ("xcode-version", chosen["xcode_version"]),
+              ("xcode-build", chosen["xcode_build"]),
+              ("sdk-name", chosen["sdk_name"]),
+              ("sdk-version", chosen["sdk_version"]),
+              ("sdk-build", chosen["sdk_build"]),
+              ("is-stable", "true" if chosen["stable"] else "false"),
+              ("has-metal", "true" if chosen["metal"] else "false"),
+              ("has-siri-sdk", "true" if chosen["has_siri_sdk"] else "false"),
+          ):
+              print(f"{k}={v}")
+          PY
+
+          cat "$SELECTED_OUT" >> "$GITHUB_OUTPUT"
+          DEVELOPER_DIR_SELECTED="$(awk -F= '$1 == "developer-dir" { print substr($0, index($0, "=") + 1) }' "$SELECTED_OUT")"
+          HAS_METAL="$(awk -F= '$1 == "has-metal" { print substr($0, index($0, "=") + 1) }' "$SELECTED_OUT")"
+          HAS_SIRI_SDK="$(awk -F= '$1 == "has-siri-sdk" { print substr($0, index($0, "=") + 1) }' "$SELECTED_OUT")"
+          SDK_VERSION="$(awk -F= '$1 == "sdk-version" { print substr($0, index($0, "=") + 1) }' "$SELECTED_OUT")"
+
+          sudo xcode-select -s "$DEVELOPER_DIR_SELECTED"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          xcrun --sdk iphoneos --show-sdk-build-version
+
+          if [ "$HAS_METAL" != "true" ]; then
+            echo "Metal Toolchain missing for $DEVELOPER_DIR_SELECTED: downloading it..."
+            xcodebuild -downloadComponent MetalToolchain
+            said="$(xcrun metal --version 2>&1 || true)"
+            case "$said" in
+              *"missing Metal Toolchain"*|*"unable to find utility"*)
+                echo "::error::Metal Toolchain is still unavailable after download for $DEVELOPER_DIR_SELECTED."
+                exit 1
+                ;;
+            esac
+          fi
+
+          if [ "$ENABLE_SIRI_TOOLS" = "true" ] && [ "$HAS_SIRI_SDK" = "true" ]; then
+            echo "POKI_SIRI_TOOLS_FLAG=POKI_SIRI_TOOLS" >> "$GITHUB_ENV"
+            echo "Siri AI tools enabled (iOS SDK $SDK_VERSION)."
+          else
+            if [ "$ENABLE_SIRI_TOOLS" = "true" ]; then
+              echo "::warning::enable_siri_tools=true requested, but selected iOS SDK is $SDK_VERSION (< 27.3). Building without Siri AI tools."
+            fi
+            echo "POKI_SIRI_TOOLS_FLAG=" >> "$GITHUB_ENV"
+          fi
+
+      - name: Cache PokiLauncher (Rust)
+        id: cache-launcher
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            native/launcher/target
+          key: fork-launcher-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/launcher/src/**', 'native/launcher/include/**', 'native/launcher/Cargo.*', 'native/launcher/fetch-idevice.sh', 'native/patches/**', 'bin/setup', 'desktop/core/src/**', 'desktop/core/Cargo.*') }}
+          restore-keys: fork-launcher-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Cache Codex Voice (Rust)
+        id: cache-codex-voice
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/codex-voice/aarch64-apple-ios/target/aarch64-apple-ios/release/libpoki_codex_voice.a
+            build/codex-voice/aarch64-apple-ios/target/aarch64-apple-ios/release/libpoki_codex_voice.a.sha256
+          key: fork-codex-voice-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/codex-voice/build.sh', 'native/codex-voice/Cargo.toml', 'native/codex-voice/src/**', 'native/codex-voice/poki_codex_voice.h') }}
+
+      - name: Cache Xcode DerivedData and SwiftPM packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/app-external
+            ~/Library/Developer/Xcode/DerivedData/ModuleCache.noindex
+          key: fork-ipa-external-${{ steps.toolchain.outputs.xcode-build }}-${{ steps.toolchain.outputs.sdk-build }}-${{ github.sha }}
+          restore-keys: fork-ipa-external-${{ steps.toolchain.outputs.xcode-build }}-${{ steps.toolchain.outputs.sdk-build }}-
+
+      - name: Build PokiLauncher static library (aarch64-apple-ios)
+        env:
+          CACHE_HIT: ${{ steps.cache-launcher.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          LIB="native/launcher/target/aarch64-apple-ios/release/libpoki_launcher.a"
+          if [ "$CACHE_HIT" = "true" ] && [ -s "$LIB" ]; then
+            echo "PokiLauncher restored from cache: $LIB"
+            ls -lh "$LIB"
+            exit 0
+          fi
+          native/launcher/fetch-idevice.sh
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add aarch64-apple-ios
+          cargo build --release --locked --target aarch64-apple-ios --manifest-path native/launcher/Cargo.toml
+          ls -lh "$LIB"
+
+      - name: Build Codex Voice static library (aarch64-apple-ios)
+        env:
+          CACHE_HIT: ${{ steps.cache-codex-voice.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.cargo/bin:$PATH"
+          if [ ! -f native/codex-voice/build.sh ]; then
+            echo "Codex Voice not present on this commit; skipping."
+            exit 0
+          fi
+          LIB="build/codex-voice/aarch64-apple-ios/target/aarch64-apple-ios/release/libpoki_codex_voice.a"
+          if [ "$CACHE_HIT" = "true" ] && [ -s "$LIB" ] && [ -s "${LIB}.sha256" ]; then
+            echo "Codex Voice restored from cache: $LIB"
+            ls -lh "$LIB"
+            exit 0
+          fi
+          rustup update stable --no-self-update && rustup default stable
+          rustup target add aarch64-apple-ios
+          native/codex-voice/build.sh build aarch64-apple-ios
+          ls -lh "$LIB"
+
+      - name: Generate assets and PokiExternal.xcodeproj
+        run: |
+          set -euo pipefail
+          sh native/ios-app/scripts/check-history-boundary.sh native/ios-app/Poki/History
+          native/ios-app/scripts/make-assets.sh
+          command -v xcodegen >/dev/null || brew install xcodegen
+          xcodegen generate --spec native/ios-app/project-external.yml
+
+      - name: Build and package PokiExternal.ipa (unsigned)
+        env:
+          RELEASE_VERSION: ${{ steps.meta.outputs.version }}
+          RELEASE_BUILD: ${{ steps.meta.outputs.build }}
+        run: |
+          set -euo pipefail
+          mkdir -p build out
+          # Remove any cached .app bundle so a build failure can never package a stale product.
+          rm -rf build/app-external/Build/Products/Release-iphoneos/Poki.app
+
+          set +e
+          xcodebuild build \
+            -project native/ios-app/PokiExternal.xcodeproj \
+            -scheme Poki \
+            -configuration Release \
+            -destination generic/platform=iOS \
+            -derivedDataPath build/app-external \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            ARCHS=arm64 \
+            MARKETING_VERSION="$RELEASE_VERSION" \
+            CURRENT_PROJECT_VERSION="$RELEASE_BUILD" \
+            POKI_SIRI_TOOLS_FLAG="${POKI_SIRI_TOOLS_FLAG:-}" \
+            2>&1 | tee build/app-external.log | grep --line-buffered -E "error:|BUILD (SUCCEEDED|FAILED)|\*\* |^=== BUILD TARGET|^PhaseScriptExecution |^SwiftDriver |^Ld "
+          xcode_status="${PIPESTATUS[0]}"
+          set -e
+
+          if [ "$xcode_status" -ne 0 ]; then
+            echo "::error::xcodebuild failed with exit code $xcode_status"
+            grep -B2 -A6 "error:" build/app-external.log | head -n 120 || tail -n 100 build/app-external.log
+            exit "$xcode_status"
+          fi
+
+          APP="build/app-external/Build/Products/Release-iphoneos/Poki.app"
+          test -d "$APP"
+
+          # Package unsigned External IPA without upstream's pinned release-toolchain gate.
+          native/ios-app/scripts/package-app.sh \
+            "$APP" \
+            external \
+            out/PokiExternal.ipa \
+            "$RELEASE_VERSION" \
+            "$RELEASE_BUILD"
+
+          # Export concrete entitlements so Poki Setup (`poki-setup install --ipa` or Developer > Test Builds > Install IPA File) can sign it directly.
+          python3 native/ios-app/scripts/export-signing.py \
+            "$APP" \
+            external \
+            out/signing/external
+          ditto -c -k --keepParent out/signing out/Poki-signing.zip
+
+          (cd out && shasum -a 256 PokiExternal.ipa Poki-signing.zip | tee SHA256SUMS)
+
+          python3 - out/PokiExternal.ipa out/SHA256SUMS "$RELEASE_VERSION" "$RELEASE_BUILD" <<'PY'
+          import os, pathlib, plistlib, sys, zipfile
+
+          ipa_path, sums_path, expected_v, expected_b = sys.argv[1:5]
+          with zipfile.ZipFile(ipa_path) as zf:
+              app_info = plistlib.loads(zf.read("Payload/Poki.app/Info.plist"))
+              widget_info = plistlib.loads(zf.read("Payload/Poki.app/PlugIns/PokiWidgets.appex/Info.plist"))
+
+          assert app_info.get("CFBundleShortVersionString") == expected_v, app_info.get("CFBundleShortVersionString")
+          assert app_info.get("CFBundleVersion") == expected_b, app_info.get("CFBundleVersion")
+          assert widget_info.get("CFBundleShortVersionString") == expected_v, widget_info.get("CFBundleShortVersionString")
+          assert widget_info.get("CFBundleVersion") == expected_b, widget_info.get("CFBundleVersion")
+
+          size_mb = pathlib.Path(ipa_path).stat().st_size / (1024 * 1024)
+          sums_text = pathlib.Path(sums_path).read_text(encoding="utf-8").strip()
+          summary = "\n".join([
+              "### PokiExternal Unsigned IPA Build",
+              "",
+              "| Field | Value |",
+              "| --- | --- |",
+              f"| Artifact | `PokiExternal.ipa` ({size_mb:.1f} MB) + `Poki-signing.zip` + `SHA256SUMS` |",
+              f"| App version | Poki `{expected_v}` (`{expected_b}`) |",
+              f"| Bundle ID (default) | `{app_info.get('CFBundleIdentifier', '')}` |",
+              f"| App Group (default) | `{app_info.get('PokiAppGroup', '')}` |",
+              f"| Deployment target | iOS `{app_info.get('MinimumOSVersion', '')}`+ |",
+              f"| Xcode / SDK | Xcode `{app_info.get('DTXcodeBuild', '')}` / `{app_info.get('DTSDKName', '')}` (`{app_info.get('DTSDKBuild', '')}`) |",
+              "",
+              "```text",
+              sums_text,
+              "```",
+              "",
+          ])
+          print(summary)
+          summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_file:
+              with open(summary_file, "a", encoding="utf-8") as handle:
+                  handle.write(summary)
+          PY
+
+      - name: Upload PokiExternal.ipa and SHA256SUMS
+        uses: actions/upload-artifact@v4
+        with:
+          name: PokiExternal-unsigned
+          path: |
+            out/PokiExternal.ipa
+            out/Poki-signing.zip
+            out/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PokiExternal-build-log
+          path: build/app-external.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -9,10 +9,19 @@ import XCTest
 final class HandoffTests: XCTestCase {
     private var defaultsSnapshot: DefaultsSnapshot?
     private var savedOpenAIKey: String?
+    private var savedGeminiKey: String?
 
     override func setUp() async throws {
-        defaultsSnapshot = DefaultsSnapshot(keys: ["chat.provider", "wantsOn"])
+        defaultsSnapshot = DefaultsSnapshot(keys: [
+            "chat.provider",
+            "wantsOn",
+            "voice.gemini.enabled",
+            "voice.openai.enabled",
+            "voice.route.preference",
+            "voiceBridge",
+        ])
         savedOpenAIKey = ModelKeys.key(.openai)
+        savedGeminiKey = ModelKeys.key(.gemini)
         PokiHandoff.forget()
     }
 
@@ -22,6 +31,7 @@ final class HandoffTests: XCTestCase {
         defaultsSnapshot?.restore()
         defaultsSnapshot = nil
         if let key = savedOpenAIKey { try ModelKeys.save(key, for: .openai) } else { ModelKeys.remove(.openai) }
+        if let key = savedGeminiKey { try ModelKeys.save(key, for: .gemini) } else { ModelKeys.remove(.gemini) }
     }
 
     private func hello() throws -> [String: Any] {
@@ -108,5 +118,31 @@ final class HandoffTests: XCTestCase {
 
         UserDefaults.standard.set(false, forKey: "wantsOn")
         XCTAssertFalse(TestAppFactory.makeApp().wantsOn, "an owner who turned Poki off keeps it off")
+    }
+
+    func testSealedGeminiKeyHandoffEnablesGeminiLiveWhenNoOtherVoiceAccountIsActive() throws {
+        do {
+            try Keychain.write(Data("probe".utf8), account: "handoff.probe")
+            Keychain.delete("handoff.probe")
+        } catch {
+            throw XCTSkip("this test host has no keychain (an unsigned build): \(error)")
+        }
+        ModelKeys.remove(.openai)
+        ModelKeys.remove(.gemini)
+        VoiceBridge.saved = nil
+        UserDefaults.standard.set(false, forKey: "voice.gemini.enabled")
+
+        let model = TestAppFactory.makeApp()
+        model.handoffTick()
+        let offer = try XCTUnwrap(try hello()["model_key"] as? [String: String])
+        let publicKey = try P256.KeyAgreement.PublicKey(x963Representation: XCTUnwrap(Data(base64URL: XCTUnwrap(offer["public_key"]))))
+        let secret = ["AIza", "SyFakeHandoffKey", "0123456789"].joined()
+        try sealed(secret, provider: "gemini", to: publicKey).write(to: PokiHandoff.sealedKeyFile)
+
+        model.handoffTick()
+        XCTAssertEqual(ModelKeys.key(.gemini), secret)
+        XCTAssertEqual(ModelKeys.selectedProvider, .gemini)
+        XCTAssertEqual(VoiceDirect.account, .gemini)
+        XCTAssertFalse(model.log.text.contains(secret), "the log names the provider, never the key")
     }
 }

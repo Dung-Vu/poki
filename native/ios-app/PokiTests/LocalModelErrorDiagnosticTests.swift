@@ -244,4 +244,14 @@ final class LocalModelErrorDiagnosticTests: XCTestCase {
         XCTAssertEqual(entry.httpStatus, 200)
         XCTAssertFalse(entry.errorText.contains(fallbackSecret))
     }
+
+    func testScrubErrorTextRedactsGoogleAPIKeyHeaderAndQueryParam() {
+        let headerSecret = "synthetic-goog-header-token-9988"
+        let querySecret = ["AIza", "SyQueryLeak", "9988776655"].joined()
+        let raw = "Upstream rejected x-goog-api-key: \(headerSecret) at https://generativelanguage.googleapis.com/v1beta/models?key=\(querySecret)"
+        let scrubbed = LocalModelErrorDiagnosticLog.scrubErrorText(raw)
+        XCTAssertFalse(scrubbed.contains(headerSecret), scrubbed)
+        XCTAssertFalse(scrubbed.contains(querySecret), scrubbed)
+        XCTAssertTrue(scrubbed.contains("x-goog-api-key: [redacted]"), scrubbed)
+    }
 }

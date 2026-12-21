@@ -197,4 +197,54 @@ final class GeminiRetryTests: XCTestCase {
         XCTAssertTrue(messages.contains { if case .assistant(let answer) = $0 { return answer.stopReason == .stop }; return false })
     }
 
+    func testTransportForwardsStreamingTimeoutPolicyAndCompleteHelperReturnsReply() async throws {
+        actor PolicySpy: ProviderHTTPClient {
+            var responseHeadersOnlyCalls = 0
+            var requestCalls = 0
+            func send(_ request: URLRequest) async throws -> ProviderHTTPResponse {
+                requestCalls += 1
+                return ProviderHTTPResponse(statusCode: 200, body: Data("ok".utf8))
+            }
+            func send(_ request: URLRequest, timeoutPolicy: ProviderHTTPTimeoutPolicy) async throws -> ProviderHTTPResponse {
+                if case .responseHeadersOnly = timeoutPolicy {
+                    responseHeadersOnlyCalls += 1
+                } else {
+                    requestCalls += 1
+                }
+                let payload = #"{"candidates":[{"content":{"parts":[{"text":"OK"}]},"finishReason":"STOP"}]}"#
+                return ProviderHTTPResponse(statusCode: 200, body: Data("data: \(payload)\n\n".utf8))
+            }
+            func counts() -> (responseHeadersOnly: Int, request: Int) {
+                (responseHeadersOnlyCalls, requestCalls)
+            }
+        }
+
+        let spy = PolicySpy()
+        let transport = GeminiRetryTransport(underlying: spy)
+        _ = try await transport.send(
+            URLRequest(url: URL(string: "https://fixture.invalid")!),
+            timeoutPolicy: .responseHeadersOnly
+        )
+        let afterDirect = await spy.counts()
+        XCTAssertEqual(afterDirect.responseHeadersOnly, 1)
+        XCTAssertEqual(afterDirect.request, 0)
+
+        let model = Model(id: "fixture", name: "Fixture", api: .googleGenerativeAI,
+                          provider: "google", baseUrl: "https://fixture.invalid",
+                          reasoning: false, input: [.text],
+                          cost: ModelCost(input: 0, output: 0, cacheRead: 0, cacheWrite: 0),
+                          contextWindow: 8192, maxTokens: 1024)
+        var options = SimpleStreamOptions()
+        options.apiKey = "fixture"
+        options.maxRetries = 0
+        options.httpClient = transport
+        let reply = try await completeGeminiWithRetry(model: model, context: Context(messages: []), options: options)
+        XCTAssertEqual(reply.stopReason, .stop)
+        let text = reply.content.compactMap { block -> String? in
+            guard case .text(let content) = block else { return nil }
+            return content.text
+        }.joined()
+        XCTAssertEqual(text, "OK")
+    }
+
 }

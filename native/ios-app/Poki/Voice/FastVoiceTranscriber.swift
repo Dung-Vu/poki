@@ -570,7 +570,7 @@ final class FastVoiceTranscriber {
         self.apiKey = (cleaned?.isEmpty == false) ? cleaned : nil
         self.backend = self.apiKey != nil ? .soniox : .system
         self.sampleRate = sampleRate
-        self.languageHints = languageHints ?? Self.defaultLanguageHints()
+        self.languageHints = languageHints ?? Self.defaultLanguageHints(locale: locale)
         self.locale = locale
         self.systemSilenceDebounce = systemSilenceDebounce
         self.systemPartialStabilityTimeout = systemPartialStabilityTimeout
@@ -597,7 +597,7 @@ final class FastVoiceTranscriber {
         self.apiKey = nil
         self.backend = Backend(providerKey: session.providerKey)
         self.sampleRate = sampleRate
-        self.languageHints = languageHints ?? Self.defaultLanguageHints()
+        self.languageHints = languageHints ?? Self.defaultLanguageHints(locale: locale)
         self.locale = locale
         self.systemSilenceDebounce = Self.defaultSystemSilenceDebounce
         self.systemPartialStabilityTimeout = Self.defaultSystemPartialStabilityTimeout
@@ -643,22 +643,16 @@ final class FastVoiceTranscriber {
         return (transcriber, resolution)
     }
 
-    static func defaultLanguageHints() -> [String] {
-        let primary = AppLocalization.language.lowercased()
-        var hints: [String] = []
-        if primary.hasPrefix("zh") {
-            hints.append("zh")
-            hints.append("en")
-        } else if primary.hasPrefix("en") {
-            hints.append("en")
-            hints.append("zh")
-        } else {
-            let code = String(primary.prefix(2))
-            if !code.isEmpty { hints.append(code) }
-            hints.append(contentsOf: ["en", "zh"])
-        }
-        var seen = Set<String>()
-        return hints.filter { seen.insert($0).inserted }
+    nonisolated static func defaultLanguageHints(
+        locale: Locale = .current,
+        preferredLanguages: [String]? = nil,
+        appLanguage: String = AppLocalization.language
+    ) -> [String] {
+        FastVoiceTranscriptionRequest.defaultLanguageHints(
+            locale: locale,
+            preferredLanguages: preferredLanguages,
+            appLanguage: appLanguage
+        )
     }
 
     static func makeSonioxConfigJSON(

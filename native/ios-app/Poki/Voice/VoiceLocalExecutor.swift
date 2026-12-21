@@ -56,14 +56,21 @@ final class VoiceLocalExecutor: VoiceTaskExecuting {
     nonisolated static func preferredThinkingLevel(for model: Model) -> PiSwiftAgent.ThinkingLevel {
         guard model.reasoning else { return .off }
         let lower = model.id.lowercased()
-        // Gemini 4 Hydrogen and Carbon support MINIMAL thinking for lowest voice-execution latency.
-        if lower.hasPrefix("gemini-4-hydrogen") || lower.hasPrefix("gemini-4-carbon") {
+        let slug = lower.split(separator: "/").last.map(String.init) ?? lower
+        // Gemini 4 Hydrogen/Carbon and Gemini 2.5/3.0/3.1/3.5 Flash families support MINIMAL
+        // thinking for lowest voice-execution latency, including behind vendor-prefixed gateways.
+        if slug.hasPrefix("gemini-4-hydrogen") || slug.hasPrefix("gemini-4-carbon")
+            || slug.hasPrefix("gemini-3.5-flash") || slug.hasPrefix("gemini-3.1-flash")
+            || slug.hasPrefix("gemini-3.0-flash") || slug.hasPrefix("gemini-3-flash")
+            || slug.hasPrefix("gemini-2.5-flash") {
             return .minimal
         }
-        // Gemini 3.6/3.7/3.8 and other Gemini 4 families reject MINIMAL / disabled thinking on v1beta;
-        // keep them on .low so requests never fail with INVALID_ARGUMENT (400).
-        if lower.hasPrefix("gemini-3.6") || lower.hasPrefix("gemini-3.7")
-            || lower.hasPrefix("gemini-3.8") || lower.hasPrefix("gemini-4") {
+        // Gemini 2.5/3.x Pro, 3.6/3.7/3.8, and other Gemini 4 families reject MINIMAL / disabled
+        // thinking on v1beta; keep them on .low so requests never fail with INVALID_ARGUMENT (400).
+        if slug.hasPrefix("gemini-3.6") || slug.hasPrefix("gemini-3.7")
+            || slug.hasPrefix("gemini-3.8") || slug.hasPrefix("gemini-4")
+            || slug.hasPrefix("gemini-2.5-pro") || slug.hasPrefix("gemini-3-pro")
+            || slug.hasPrefix("gemini-3.0-pro") || slug.hasPrefix("gemini-3.1-pro") {
             return .low
         }
         if let map = model.thinkingLevelMap {
@@ -71,11 +78,8 @@ final class VoiceLocalExecutor: VoiceTaskExecuting {
             if let minimal = map[ModelThinkingLevel.minimal], minimal != nil { return .minimal }
             return .low
         }
-        if lower.hasPrefix("gpt-6.1-terra") || lower.hasPrefix("gpt-6-luna") {
+        if slug.hasPrefix("gpt-6.1-terra") || slug.hasPrefix("gpt-6-luna") {
             return .off
-        }
-        if lower.hasPrefix("gemini-3.5-flash") || lower.hasPrefix("gemini-2.5-flash") {
-            return .minimal
         }
         return .low
     }

@@ -75,20 +75,56 @@ struct FastVoiceTranscriptionRequest: Equatable, Sendable {
         locale: Locale = .current
     ) {
         self.sampleRate = sampleRate
-        self.languageHints = languageHints ?? Self.defaultLanguageHints()
+        self.languageHints = languageHints ?? Self.defaultLanguageHints(
+            locale: locale,
+            preferredLanguages: locale == .current ? Locale.preferredLanguages : []
+        )
         self.locale = locale
     }
 
-    static func defaultLanguageHints() -> [String] {
-        let primary = AppLocalization.language.lowercased()
+    private static func normalizedLanguageCode(from identifier: String) -> String? {
+        let primary = identifier
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+            .split(whereSeparator: { $0 == "-" || $0 == "_" })
+            .first
+            .map(String.init) ?? ""
+        guard primary.count >= 2, primary.count <= 3, primary.allSatisfy(\.isASCII), primary.allSatisfy(\.isLetter) else {
+            return nil
+        }
+        return primary
+    }
+
+    static func defaultLanguageHints(
+        locale: Locale = .current,
+        preferredLanguages: [String]? = nil,
+        appLanguage: String = AppLocalization.language
+    ) -> [String] {
+        let primary = appLanguage.lowercased()
+        let resolvedPreferred = preferredLanguages ?? (locale == .current ? Locale.preferredLanguages : [])
+        var extraCodes: [String] = []
+        if let localeCode = normalizedLanguageCode(from: locale.language.languageCode?.identifier ?? locale.identifier),
+           localeCode != "en", localeCode != "zh" {
+            extraCodes.append(localeCode)
+        } else if let firstPreferred = resolvedPreferred.first,
+                  let preferredCode = normalizedLanguageCode(from: firstPreferred),
+                  preferredCode != "en", preferredCode != "zh" {
+            extraCodes.append(preferredCode)
+        }
+
         var hints: [String] = []
         if primary.hasPrefix("zh") {
-            hints.append(contentsOf: ["zh", "en"])
+            hints.append("zh")
+            hints.append(contentsOf: extraCodes)
+            hints.append("en")
         } else if primary.hasPrefix("en") {
+            hints.append(contentsOf: extraCodes)
             hints.append(contentsOf: ["en", "zh"])
         } else {
-            let code = String(primary.prefix(2))
-            if !code.isEmpty { hints.append(code) }
+            if let code = normalizedLanguageCode(from: primary) {
+                hints.append(code)
+            }
+            hints.append(contentsOf: extraCodes)
             hints.append(contentsOf: ["en", "zh"])
         }
         var seen = Set<String>()

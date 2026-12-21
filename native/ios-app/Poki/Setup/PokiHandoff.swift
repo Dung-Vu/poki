@@ -74,6 +74,9 @@ enum PokiHandoff {
             guard let provider = ModelProvider(rawValue: opened.provider), provider.wired, !provider.signsIn else { return "a sealed key for \(opened.provider), which Poki cannot use, was dropped" }
             try ModelKeys.save(opened.secret, for: provider)
             ModelKeys.selectedProvider = provider
+            if provider == .gemini, VoiceDirect.account == nil, VoiceBridge.saved == nil {
+                VoiceDirect.set(.gemini, on: true)
+            }
             Keychain.delete(keyAccount)
             keyLock.withLock { cachedPhoneKey = nil }
             let imported = Imported(key_id: id, provider: provider.rawValue, at: ISO8601DateFormatter().string(from: Date()))

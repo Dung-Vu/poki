@@ -12,6 +12,7 @@ final class ConnectionCheckTests: XCTestCase {
     private var savedAnthropicKey: String?
     private let defaultsKeys = [
         "chat.provider",
+        "chat.model.gemini",
         "chat.model.openrouter",
         "models.listed.openrouter",
         "models.enabled.openrouter",
@@ -366,5 +367,51 @@ final class ConnectionCheckTests: XCTestCase {
         XCTAssertEqual((dated.json["thinking"] as? [String: Any])?["type"] as? String, "adaptive")
         XCTAssertEqual(dated.json["max_tokens"] as? Int, builtIn.json["max_tokens"] as? Int)
         XCTAssertGreaterThan(dated.json["max_tokens"] as? Int ?? 0, 8_192)
+    }
+
+    func testGeminiConnectionCheckUsesProbeThinkingBudgetAndClassifiesNetworkAndExpiredKey() async throws {
+        ModelServerStub.additionalHosts = ["generativelanguage.googleapis.com"]
+        ModelKeys.selectedProvider = .gemini
+        ModelKeys.selectedModel = "gemini-4-hydrogen"
+
+        let geminiKey = "AIzaSyFakeGeminiConnCheck012345"
+        let sse = #"data: {"candidates":[{"content":{"parts":[{"text":"OK"}]},"finishReason":"STOP"}],"modelVersion":"gemini-4-hydrogen-001"}"# + "\n\n"
+        ModelServerStub.responder = { _, _ in (200, "text/event-stream", sse) }
+
+        let works = await ConnectionCheck.run(.gemini, key: geminiKey)
+        XCTAssertEqual(works, .works(model: "gemini-4-hydrogen-001"))
+        let sent = try XCTUnwrap(ModelServerStub.requests.first)
+        let gen = try XCTUnwrap(sent.json["generationConfig"] as? [String: Any])
+        XCTAssertEqual(gen["maxOutputTokens"] as? Int, 256)
+        if let thinking = gen["thinkingConfig"] as? [String: Any] {
+            XCTAssertEqual(thinking["includeThoughts"] as? Bool, false)
+        }
+
+        // Network failure must be classified as .unreachable via Probe, never generic .failed(nil, ...).
+        ModelServerStub.recordedReset()
+        ModelServerStub.responder = nil
+        ModelServerStub.answer = nil
+        ModelServerStub.failure = .notConnectedToInternet
+        let offline = await ConnectionCheck.run(.gemini, key: geminiKey)
+        XCTAssertEqual(offline, .unreachable(reason: nil))
+
+        // Expired Gemini key returns HTTP 400 with API_KEY_EXPIRED; classify as .badKey and redact key.
+        ModelServerStub.responder = { _, _ in
+            (400, "application/json", #"{"error":{"code":400,"message":"API key expired for \#(geminiKey). Please renew the API key.","status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_EXPIRED"}]}}"#)
+        }
+        let expired = await ConnectionCheck.run(.gemini, key: geminiKey)
+        guard case .badKey(let expiredReason) = expired else {
+            return XCTFail("Expected .badKey for expired Gemini key, got \(expired)")
+        }
+        XCTAssertFalse(expiredReason?.contains(geminiKey) ?? false)
+
+        // Quota exhaustion (HTTP 429 RESOURCE_EXHAUSTED) classifies as .notAllowed.
+        ModelServerStub.responder = { _, _ in
+            (429, "application/json", #"{"error":{"code":429,"message":"Quota exceeded for quota metric","status":"RESOURCE_EXHAUSTED"}}"#)
+        }
+        let quota = await ConnectionCheck.run(.gemini, key: geminiKey)
+        guard case .notAllowed = quota else {
+            return XCTFail("Expected .notAllowed for Gemini 429 quota error, got \(quota)")
+        }
     }
 }

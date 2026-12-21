@@ -48,9 +48,9 @@ enum LocalModelErrorDiagnosticLog {
             with: "$1[redacted]",
             options: .regularExpression
         )
-        // Redact sensitive header echoes (Authorization, x-api-key, Cookie).
+        // Redact sensitive header echoes (Authorization, x-goog-api-key, x-api-key, Cookie).
         text = text.replacingOccurrences(
-            of: #"(?i)\b((?:authorization|x-api-key|api-key|cookie)\s*[:=]\s*)[^\s,;\"']+"#,
+            of: #"(?i)\b((?:authorization|x-goog-api-key|x-api-key|api-key|cookie)\s*[:=]\s*)[^\s,;\"']+"#,
             with: "$1[redacted]",
             options: .regularExpression
         )

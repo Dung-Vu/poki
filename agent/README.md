@@ -55,6 +55,25 @@ A requested tier is not proof of the tier served. Each response records the actu
 
 For local protocol development, API-key mode accepts `OPENAI_BASE_URL` pointing to a loopback HTTP server. Other remote providers are not supported.
 
+## Configure Google Gemini access
+
+Poki Agent also supports the Google Gemini API through pi's built-in `google` provider. Set `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) in your environment. Never put API keys in configuration files or committed shell scripts.
+
+```sh
+export PATH="$PWD/bin:$PATH"
+export POKI_AGENT_AUTH=gemini
+export GEMINI_API_KEY='<your Gemini API key>'
+export POKI_AGENT_MODEL=gemini-3.8-flash
+poki status
+poki 'Open Settings and read the iOS version.'
+```
+
+When `POKI_AGENT_AUTH` and `OPENAI_API_KEY` are unset, setting `GEMINI_API_KEY` or `GOOGLE_API_KEY` selects `gemini` automatically. When `OPENAI_API_KEY` is also set, OpenAI keeps precedence unless `POKI_AGENT_AUTH=gemini` or `--auth gemini` is passed explicitly.
+
+The default Gemini model is `gemini-3.8-flash` (fast multimodal with screenshot support and low thinking). Override it with `POKI_AGENT_MODEL`, `--model`, or `"model"` in a channel configuration (for example `gemini-2.5-flash`, `gemini-3.1-pro-preview`, or `gemini-4-argon`). Channel JSON configs (`imessage.json`, `telegram.json`) also accept `"auth": "gemini"` while keeping the key in the environment.
+
+For local protocol development, `gemini` mode accepts `GEMINI_BASE_URL` pointing to the official Gemini API (`https://generativelanguage.googleapis.com/v1beta` or `/v1`) or a loopback HTTP server (`http://127.0.0.1`, `http://localhost`, `http://[::1]`). Other remote endpoints are rejected.
+
 ## Send a terminal task
 
 Run from the repository root.

@@ -14,7 +14,7 @@ async function main() {
     help: { type: 'boolean', short: 'h' },
   } });
   if (values.help) {
-    console.log('Usage: node agent/cli.mjs --device <device UUID> [--state <directory>] [--context "task context"] [--step-timeout <seconds>] "task"\nStep timeout defaults to 60 seconds; there is no whole-task timeout. Use /stop to stop.');
+    console.log('Usage: node agent/cli.mjs --device <device UUID> [--state <directory>] [--model <model>] [--auth chatgpt|api-key|gemini] [--context "task context"] [--step-timeout <seconds>] "task"\nStep timeout defaults to 60 seconds; there is no whole-task timeout. Use /stop to stop.');
   } else if (!values.device || !positionals.join(' ').trim()) {
     console.error('A device and a task are required. Use --help.'); process.exitCode = 2;
   } else {
