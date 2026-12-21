@@ -10,6 +10,9 @@ enum FastVoiceTranscriptionProviderID: String, CaseIterable, Identifiable, Hasha
 
     var id: String { rawValue }
 
+    /// This personal build transcribes on the device only; Soniox and Bailian stay so stored settings decode.
+    static let allCases: [FastVoiceTranscriptionProviderID] = [.system]
+
     var providerKey: FastVoiceTranscriptionProviderKey {
         FastVoiceTranscriptionProviderKey(builtIn: self)
     }
@@ -235,15 +238,8 @@ enum FastVoiceTranscriptionStore {
     }
 
     static func selectedProvider(in storage: PokiStorage = .live) -> FastVoiceTranscriptionProviderID {
-        if let explicit = explicitSelectedProvider(in: storage) {
+        if let explicit = explicitSelectedProvider(in: storage), FastVoiceTranscriptionProviderID.allCases.contains(explicit) {
             return explicit
-        }
-        if hasAPIKey(for: .soniox, storage: storage) {
-            return .soniox
-        }
-        if hasAPIKey(for: .bailian, storage: storage),
-           BailianASREndpoint.normalizedWorkspaceID(bailianWorkspaceID(in: storage)) != nil {
-            return .bailian
         }
         return .system
     }

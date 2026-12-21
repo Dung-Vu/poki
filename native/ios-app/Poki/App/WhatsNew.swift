@@ -30,16 +30,6 @@ enum WhatsNewCatalog {
         version: "0.5.0",
         items: [
             WhatsNewItem(
-                id: "chatgpt-sign-in",
-                symbol: "person.crop.circle",
-                title: WhatsNewText(
-                    en: "Sign In with ChatGPT"
-                ),
-                summary: WhatsNewText(
-                    en: "Use your ChatGPT account for chat and live voice, no API key needed."
-                )
-            ),
-            WhatsNewItem(
                 id: "faster-phone-actions",
                 symbol: "bolt",
                 title: WhatsNewText(

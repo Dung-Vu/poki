@@ -277,7 +277,6 @@ final class WhatsNewDecisionTests: XCTestCase {
         XCTAssertEqual(
             catalog.items.map(\.id),
             [
-                "chatgpt-sign-in",
                 "faster-phone-actions",
                 "watch-and-ask",
                 "smarter-live-voice",

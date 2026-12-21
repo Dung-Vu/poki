@@ -7,6 +7,13 @@ enum ModelProvider: String, CaseIterable, Identifiable, Sendable {
     case anthropic, openai, chatgpt, deepseek, gemini, openrouter, custom
     var id: String { rawValue }
 
+    /// The providers this personal build offers: AGY Bridge (saved as a Custom Endpoint) for chat, and a
+    /// Gemini key for Gemini Live voice. The other cases stay only so stored settings still decode.
+    static let allCases: [ModelProvider] = [.custom, .gemini]
+
+    /// A stored provider this build no longer offers falls back to the custom endpoint.
+    var offered: ModelProvider { Self.allCases.contains(self) ? self : .custom }
+
     var name: String {
         switch self {
         case .anthropic: "Anthropic"
@@ -498,7 +505,7 @@ enum ModelKeys {
     }
 
     static func selectedProvider(in storage: PokiStorage = .live) -> ModelProvider {
-        storage.defaults.string(forKey: "chat.provider").flatMap(ModelProvider.init(rawValue:)) ?? .anthropic
+        storage.defaults.string(forKey: "chat.provider").flatMap(ModelProvider.init(rawValue:))?.offered ?? .custom
     }
 
     static func setSelectedProvider(_ provider: ModelProvider, in storage: PokiStorage = .live) {
