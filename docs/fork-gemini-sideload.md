@@ -121,7 +121,7 @@ Bản fork cá nhân chỉ còn 2 provider: **Custom Endpoint** (dùng cho AGY B
 1. Tạo API key (`AIza…`) tại [Google AI Studio](https://aistudio.google.com).
 2. **Settings → Models → Add Provider → Gemini**, dán key, **Test Connection**, **Save**.
 3. **Settings → Voice Interaction → Standard Voice**, chọn model Live (ví dụ `gemini-4-live`) và giọng đọc.
-4. Lưu key Gemini có thể làm Poki chuyển Chat sang Gemini: vào **Settings → Models → In Use → Chat** để chọn lại model của AGY Bridge.
+4. Khi đã có AGY Bridge, lưu key Gemini chỉ bật Gemini Live, Chat vẫn ở AGY. Đổi model chat tại **Settings → Models → In Use → Chat**.
 
 ### 3.3. Fast Voice (không cần key, chạy với AGY)
 
