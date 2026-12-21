@@ -1,14 +1,14 @@
 #!/bin/bash
-# Makes the asset catalogs from docs/images/poki-app-icon.png (macOS, needs swift): the app icon (a finished
+# Makes the asset catalogs from Branding/poki-app-icon.png (macOS, needs swift): the app icon (a finished
 # full-bleed 1024 image; iOS applies its own corner mask) and the round Bear image for the app and the Live Activity.
-# They are generated, not checked in, so the source images in docs/images stay the only copies. The icon is the
+# They are generated, not checked in, so the source images in Branding/ stay the only copies. The icon is the
 # same picture in light and dark: it is listed again for the dark appearance, because iOS makes its own darker
 # version of an icon that has no dark entry. Run before xcodegen.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-ICON="$ROOT/docs/images/poki-app-icon.png"
-COMPOSE="$ROOT/native/ios-runner/branding/compose.swift"
+ICON="$HERE/Branding/poki-app-icon.png"
+COMPOSE="$HERE/Branding/compose.swift"
 meta='{"info":{"version":1,"author":"poki"}}'
 
 catalog() { rm -rf "$1"; mkdir -p "$1"; echo "$meta" > "$1/Contents.json"; }
