@@ -28,7 +28,7 @@ enum ScreenHistoryOCR {
 
     static func reduce(_ lines: [String], app: String) -> HistoryBridge.Read? {
         let normalized = lines.joined(separator: " ").folding(options: [.caseInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US_POSIX"))
-        let sensitive = #"pass\s*(word|code)|one[\s-]*time|verif(?:y|ication)\s*code|security\s*code|authenticat(?:ion|or)\s*code|\b(?:otp|pin|2fa|cvv|cvc)\b|密\s*[码碼]|驗證碼|验证码|動態碼|动态码|安全[码碼]|口令|[•●∙*]{3,}|(?<!\d)(?:\d[ -]?){5,7}\d(?!\d)"#
+        let sensitive = #"pass\s*(word|code)|one[\s-]*time|verif(?:y|ication)\s*code|security\s*code|authenticat(?:ion|or)\s*code|\b(?:otp|pin|2fa|cvv|cvc)\b|密\s*[码碼]|驗證碼|验证码|動態碼|动态码|安全[码碼]|口令|mật\s*(?:khẩu|mã)|mã\s*(?:xác\s*(?:minh|nhận|thực)|otp|pin|bảo\s*mật)|[•●∙*]{3,}|(?<!\d)(?:\d[ -]?){5,7}\d(?!\d)"#
         guard normalized.range(of: sensitive, options: .regularExpression) == nil else { return nil }
         var text = [String]()
         for line in lines {

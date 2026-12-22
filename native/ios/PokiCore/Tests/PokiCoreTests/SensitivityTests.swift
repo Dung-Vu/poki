@@ -37,6 +37,15 @@ final class SensitivityTests: XCTestCase {
         )
     }
 
+    func testVietnameseAmountsCountAsMoney() {
+        for text in ["Tổng 250.000đ", "1,5 triệu", "₫99.000", "chuyển Nam 200k"] {
+            XCTAssertTrue(FastVoiceDiagnosticSanitizer.containsSensitivePaymentOrAuthText(text), text)
+        }
+        for text in ["20 điểm", "xem video 4k", "mở 3 ứng dụng"] {
+            XCTAssertFalse(FastVoiceDiagnosticSanitizer.containsSensitivePaymentOrAuthText(text), text)
+        }
+    }
+
     func testVietnameseActionsRequireApproval() {
         for label in ["Thanh toán", "Mua ngay", "Đặt hàng", "Chuyển tiền", "Chuyển khoản", "Gửi", "Trả lời", "Gọi"] {
             XCTAssertNotNil(reason(label), label)

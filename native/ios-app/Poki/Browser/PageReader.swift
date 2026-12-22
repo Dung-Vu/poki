@@ -55,8 +55,8 @@ enum PageReader {
     if (!editable) return null;
     const autocomplete = (el.getAttribute('autocomplete') || '').toLowerCase().split(/\s+/);
     const clues = ['name', 'id', 'aria-label', 'placeholder', 'title'].map((attr) => el.getAttribute(attr) || '').join(' ');
-    if (type === 'password' || autocomplete.some((token) => /^(current|new)-password$/.test(token)) || /passw(or)?d|passphrase|密码|密碼/i.test(clues)) return 'password';
-    if (autocomplete.includes('one-time-code') || /one.?time|otp|verification.?code|security.?token|验证码|驗證碼/i.test(clues)) return 'one-time code';
+    if (type === 'password' || autocomplete.some((token) => /^(current|new)-password$/.test(token)) || /passw(or)?d|passphrase|密码|密碼|mật khẩu|mật mã/i.test(clues)) return 'password';
+    if (autocomplete.includes('one-time-code') || /one.?time|otp|verification.?code|security.?token|验证码|驗證碼|mã xác (minh|nhận|thực)/i.test(clues)) return 'one-time code';
     if (autocomplete.some((token) => token.startsWith('cc-')) || /card|credit|debit|cvc|cvv|csc|expir|expiry|security.?code|银行卡|銀行卡|有效期|安全码|安全碼/i.test(clues)) return 'payment card';
     if (/passport|identity|national.?id|id.?number|document|social.?security|ssn|tax.?id|证件|證件|身份证|身分證|护照|護照/i.test(clues)) return 'identity document';
     const inputmode = quieted.has(el) ? quieted.get(el) : el.getAttribute('inputmode');
@@ -211,11 +211,11 @@ enum PageReader {
   // field. Such a prompt is never taken for a notice, and its go-ahead buttons are not Poki's to tap.
   const ACCEPT = /\b(accept|agree|allow|ok|okay|got it|continue|understood|i understand|close)\b|同意|接受|允许|知道了|好的|关闭/i;
   const REJECT = /\b(reject|decline|deny|refuse|disagree|necessary only|only necessary|essential only|only essential|strictly necessary|necessary cookies|continue without accepting)\b|拒绝|仅必要|仅限必要|只接受必要|不同意/i;
-  const GO = /\b(accept|agree|allow|ok|okay|got it|continue|understood|i understand|yes|next|submit|enter|confirm|proceed|start)\b|同意|接受|允许|知道了|好的|继续|确定|下一步|进入|确认|开始/i;
-  const CONSENT_TEXT = /cookie|consent|privacy|personal data|tracking|our partners|advertis|terms of (use|service)|\bby (continuing|using|browsing|staying)\b|隐私|个人信息|跟踪|广告|使用条款|服务条款|继续(使用|浏览)/i;
+  const GO = /\b(accept|agree|allow|ok|okay|got it|continue|understood|i understand|yes|next|submit|enter|confirm|proceed|start)\b|同意|接受|允许|知道了|好的|继续|确定|下一步|进入|确认|开始|đồng ý|chấp nhận|cho phép|tiếp tục|tôi hiểu|đã hiểu/i;
+  const CONSENT_TEXT = /cookie|consent|privacy|personal data|tracking|our partners|advertis|terms of (use|service)|\bby (continuing|using|browsing|staying)\b|隐私|个人信息|跟踪|广告|使用条款|服务条款|继续(使用|浏览)|quyền riêng tư|dữ liệu cá nhân|điều khoản (sử dụng|dịch vụ)/i;
   const CONSENT_MARK = /cookie|consent|gdpr|privacy|onetrust|didomi|truste|usercentrics|cookiebot|quantcast|sp_message/i;
-  const OWNER_TEXT = /\b(sign ?in to|log ?in to|sign ?in or|log ?in or|sign ?up|create (an |your |a free )?account|subscribe|subscription|free trial|password|payment|checkout|date of birth|birthday|birth date|years old|years of age|verify (your )?age|(must|you are|you're|i am|i'm) (be )?(over |at least )?(1[3-9]|2[01])|captcha|not a robot|verify (that )?you('re| are) (a )?human)\b|\b(1[3-9]|2[01]) ?(\+|or older|and over)|登录|登入|注册|订阅|密码|付款|支付|试用|年满|出生日期|生日|人机验证|验证码/i;
-  const AGREE_TERMS = /\b(agree|accept|consent)\b.*\b(terms|conditions)\b|同意.*(条款|协议)/i;
+  const OWNER_TEXT = /\b(sign ?in to|log ?in to|sign ?in or|log ?in or|sign ?up|create (an |your |a free )?account|subscribe|subscription|free trial|password|payment|checkout|date of birth|birthday|birth date|years old|years of age|verify (your )?age|(must|you are|you're|i am|i'm) (be )?(over |at least )?(1[3-9]|2[01])|captcha|not a robot|verify (that )?you('re| are) (a )?human)\b|\b(1[3-9]|2[01]) ?(\+|or older|and over)|登录|登入|注册|订阅|密码|付款|支付|试用|年满|出生日期|生日|人机验证|验证码|đăng nhập|đăng ký|mật khẩu|thanh toán|dùng thử|ngày sinh|đủ tuổi|mã xác (minh|nhận|thực)/i;
+  const AGREE_TERMS = /\b(agree|accept|consent)\b.*\b(terms|conditions)\b|同意.*(条款|协议)|(đồng ý|chấp nhận).*(điều khoản|điều kiện)/i;
   const OWNER_FIELDS = 'input[type=password], input[type=email], input[autocomplete~="username"], input[autocomplete~="email"], input[autocomplete~="current-password"]';
   function boxes(el) {
     const out = [];

@@ -266,6 +266,8 @@ enum HomeShortcuts {
         #"(付款|支付|转账|汇款|收款|红包|金额|余额|\bpay\b|payment|transfer|venmo|paypal)"#,
         #"(验证码|校验码|动态码|\bcode\b|\botp\b|2fa|one-time|verification)"#, #"\d{4,}"#,
         #"(密码|口令|密钥|password|passcode|\bpin\b|token)"#,
+        #"(mật\s*(?:khẩu|mã)|mã\s*(?:xác\s*(?:minh|nhận|thực)|otp|pin|bảo\s*mật))"#, #"\d+([.,]\d+)*\s*(đ|đồng|vnd|k|nghìn|ngàn|triệu)\b"#,
+        #"(thanh toán|chuyển khoản|chuyển tiền|trả tiền|nạp tiền|rút tiền|số dư|nhắn|gửi|gọi|trả lời|liên hệ|email)"#,
         #"(消息|短信|信息|微信|回复|告诉|说一?声|跟.+说|对.+说|打电话|通话|联系|邮件)"#,
         #"\b(text|message|tell|reply|call|email|e-mail|dm|say|send)\b"#,
         #"[“”\"「」『』‘’@]"#,
