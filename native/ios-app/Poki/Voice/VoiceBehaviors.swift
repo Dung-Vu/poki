@@ -53,7 +53,8 @@ enum VoiceBehaviorNotes {
 
 enum VoiceBehaviorClassifier {
     static let backchannels: Set<String> = ["嗯", "哦", "好的", "好", "uh-huh", "mm-hmm"]
-    static let cancelPhrases: Set<String> = ["停", "停止", "停一下", "别动", "别做了", "別動", "別做了", "stop", "cancel"]
+    static let cancelPhrases: Set<String> = ["停", "停止", "停一下", "别动", "别做了", "別動", "別做了", "stop", "cancel",
+                                              "dừng", "dừng lại", "thôi", "hủy", "huỷ"]
     static let quietPhrases: Set<String> = [
         "别说话", "别说了", "别念了", "不要说话", "不用说话", "不用说了",
         "安静", "安静点", "安静一下", "闭嘴", "先别说", "先安静",

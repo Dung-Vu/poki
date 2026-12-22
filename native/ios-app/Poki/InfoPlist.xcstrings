@@ -10,6 +10,12 @@
             "state" : "new",
             "value" : "Poki"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki"
+          }
         }
       }
     },
@@ -21,6 +27,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki adds pictures you fetch from your paired Mac to Photos so you can attach them to a message."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki thêm hình ảnh bạn lấy từ Mac đã ghép nối vào Ảnh để bạn có thể đính kèm vào tin nhắn."
           }
         }
       }
@@ -34,6 +46,12 @@
             "state" : "translated",
             "value" : "Poki shows your recent photos when you add to a message, so you can send one with a tap."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki hiển thị các ảnh gần đây khi bạn thêm vào tin nhắn để bạn có thể gửi chỉ bằng một chạm."
+          }
         }
       }
     },
@@ -45,6 +63,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki uses the camera to take photos for messages and scan QR codes to connect your Mac."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki sử dụng camera để chụp ảnh cho tin nhắn và quét mã QR để kết nối với Mac của bạn."
           }
         }
       }
@@ -58,6 +82,12 @@
             "state" : "translated",
             "value" : "Poki uses Face ID to unlock Screen History, so only you can open it."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki sử dụng Face ID để mở khóa Lịch sử màn hình, đảm bảo chỉ có bạn mới mở được."
+          }
         }
       }
     },
@@ -69,6 +99,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki uses your local network to connect to your Mac and trusted agents."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki sử dụng mạng cục bộ của bạn để kết nối với Mac và các agent tin cậy."
           }
         }
       }
@@ -82,6 +118,12 @@
             "state" : "translated",
             "value" : "Poki stays active in the background while on so agents can reach this iPhone. Poki never records or sends your location."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki duy trì hoạt động trong nền khi đang bật để các agent có thể kết nối với iPhone này. Poki không bao giờ ghi lại hay gửi vị trí của bạn."
+          }
         }
       }
     },
@@ -93,6 +135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki stays active in the background while on so agents can reach this iPhone. Poki never records or sends your location."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki duy trì hoạt động trong nền khi đang bật để các agent có thể kết nối với iPhone này. Poki không bao giờ ghi lại hay gửi vị trí của bạn."
           }
         }
       }
@@ -106,6 +154,12 @@
             "state" : "translated",
             "value" : "Poki listens to app audio you choose to share so it can answer questions about it."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki nghe âm thanh ứng dụng mà bạn chọn chia sẻ để có thể trả lời câu hỏi về nội dung đó."
+          }
         }
       }
     },
@@ -116,7 +170,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poki listens when you talk in Voice and sends the audio to OpenAI to understand your request."
+            "value" : "Poki listens when you talk in Voice. Fast Voice turns your speech into text on this iPhone; Live Voice sends the audio to Gemini."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki nghe khi bạn nói trong Giọng nói. Giọng nói nhanh chuyển lời nói thành chữ ngay trên iPhone này; Giọng nói trực tiếp gửi âm thanh đến Gemini."
           }
         }
       }
@@ -129,6 +189,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki uses speech recognition for dictation, on-device Fast Voice fallback, transcribing app audio on this iPhone, and turning your recording into a text task if live voice cannot connect."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki sử dụng nhận dạng giọng nói để đọc chính tả, dự phòng trên thiết bị cho Giọng nói nhanh, chuyển âm thanh ứng dụng thành chữ trên iPhone này và chuyển bản ghi âm của bạn thành tác vụ văn bản nếu Giọng nói trực tiếp không thể kết nối."
           }
         }
       }

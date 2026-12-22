@@ -184,6 +184,10 @@ struct ChatQuestion: Equatable, Codable {
         try! NSRegularExpression(
             pattern: #"验证码|驗證碼|校验码|校驗碼|动态码|動態碼|短信码|簡訊碼|安全码|安全碼|确认码|確認碼|授权码|授權碼|恢复码|恢復碼|备用码|備用碼|一次性.{0,4}(?:码|碼)|(?:\d|四|六)\s*位(?:验证|驗證|安全|动态|動態|短信|簡訊)?(?:码|碼|密码|密碼)|密码|密碼|口令|密钥|密鑰|私钥|私鑰|助记词|助記詞|银行卡|銀行卡|信用卡号|信用卡號|储蓄卡号|儲蓄卡號|卡号|卡號|身份证号|身份證號|银行账号|銀行帳號|银行账户|銀行帳戶|账户号|帳戶號|(?:输入|填|提供|告诉我|发给我|輸入|告訴我|發給我).{0,6}(?:账号|帳號|账户|帳戶)"#
         ),
+        try! NSRegularExpression(
+            pattern: #"mật\s*(?:khẩu|mã)|mã\s*(?:xác\s*(?:minh|nhận|thực)|otp|pin|bảo\s*mật)|mã\s*(?:khôi\s*phục|dự\s*phòng)|\d+\s*(?:chữ\s*)?số.{0,12}mã|mã.{0,12}\d+\s*(?:chữ\s*)?số|cụm\s*từ\s*khôi\s*phục|khóa\s*(?:riêng|bí\s*mật)|số\s*(?:thẻ|tài\s*khoản|cccd|cmnd|căn\s*cước)"#,
+            options: [.caseInsensitive]
+        ),
     ]
 
     /// Resolves an option's app icon only when its own label names that app or `find_app` returned it
@@ -332,8 +336,7 @@ final class ChatModel {
     private let app: AppModel
     private let store: SessionStore
     private let localization: AppLocalization
-    /// The model's side of the conversation: pi's loop (ESP-177), or for Anthropic and OpenAI with
-    /// `-chatEngine direct`, the provider's own API in its own form.
+    /// The model's side of the conversation: pi's loop (ESP-177).
     private var loop: PiLoop?
     /// For the log's line at the end of each task: when it began, the tool calls, finish_task's verdict.
     private var taskStart = Date()

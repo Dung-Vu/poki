@@ -213,7 +213,7 @@ final class LocalHistoryTests: XCTestCase {
     }
 
     func testOCRRejectsCredentialsAcrossTheEntireScreenshot() {
-        for line in ["Password", "OTP", "112 233", "••••", "验证码", "驗證碼", "One-time code", "Passcode"] {
+        for line in ["Password", "OTP", "112 233", "••••", "验证码", "驗證碼", "One-time code", "Passcode", "Mật khẩu", "Mã xác minh"] {
             XCTAssertNil(ScreenHistoryOCR.reduce(Array(repeating: "News", count: 50) + [line], app: "com.example"))
         }
         XCTAssertEqual(ScreenHistoryOCR.reduce(["News", "News", "天气"], app: "com.example")?.text, "News\n天气")
@@ -234,13 +234,13 @@ final class LocalHistoryTests: XCTestCase {
         let image = UIGraphicsImageRenderer(size: CGSize(width: 440, height: 260)).pngData { context in
             UIColor.white.setFill()
             context.fill(CGRect(x: 0, y: 0, width: 440, height: 260))
-            ("Morning meeting\n项目会议" as NSString).draw(in: CGRect(x: 26, y: 55, width: 380, height: 165),
+            ("Morning meeting\nHọp dự án" as NSString).draw(in: CGRect(x: 26, y: 55, width: 380, height: 165),
                 withAttributes: [.font: UIFont.systemFont(ofSize: 34), .foregroundColor: UIColor.black])
         }
         let read = await ScreenHistoryOCR.read(IntentFile(data: image, filename: "fixture.png"), app: "com.example")
         let text = try XCTUnwrap(read?.text)
         XCTAssertTrue(text.localizedCaseInsensitiveContains("meeting"), text)
-        XCTAssertTrue(text.contains("会议"), text)
+        XCTAssertTrue(text.contains("dự án"), text)
         XCTAssertNil(read?.tree)
         XCTAssertEqual(PKInProcess.shared().generation(), generation)
     }

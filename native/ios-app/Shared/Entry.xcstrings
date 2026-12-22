@@ -1,61 +1,508 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Can Save Screen to History" : {},
-    "Check permission and the current app before collecting anything." : {},
-    "Save text from Shortcuts or recognize a screenshot on this iPhone. Poki does not keep the image." : {},
-    "Screen text" : {},
-    "App after capture" : {},
-    "Read a screenshot supplied by Shortcuts while Screen History is recording." : {},
-    "Save Screen to History" : {},
-    "Screenshot" : {},
-    "App name or bundle ID" : {},
-    "Start Senses" : {},
-    "Stop Senses" : {},
-    "Start collecting Screen History with your current permission and app list." : {},
-    "Stop Screen History and revoke permission to start it from Shortcuts." : {},
-    "Sample Screen History" : {},
-    "Action Button" : {},
-    "Start or end a voice conversation with Poki." : {},
-    "Poki couldn’t start the task. The chat says why." : {},
-    "Poki is still busy, so this task didn’t start. Here is what Poki is doing." : {},
-    "Poki is busy. Wait for the current task to finish and try again." : {},
-    "Choose a model in Poki’s settings, then return to Split View and try again." : {},
-    "Poki started the task. Turn Poki on so it can act on the phone." : {},
-    "Gives Poki a task to do on this iPhone. Poki is an assistant that uses the apps on this iPhone the way you would, tapping and typing for you, and tells you when it is done." : {},
-    "What Poki should do, in your own words, with every detail you gave, such as the app to use, names, times and amounts." : {},
-    "Off unless you ask for Split View. When on, Poki works in the two apps open side by side." : {},
-    "Poki wasn’t ready. Try again in a moment." : {},
-    "Press and hold to talk. Press and hold again to end the conversation. You can also add Poki Voice to Control Center or the Lock Screen. To type a task, choose Send Task." : {},
-    "Send ${task} to Poki" : {},
-    "Send Task" : {},
-    "Turn on Poki with on-device automation, then open the two apps in Split View and run the shortcut again." : {},
-    "Use Split View" : {},
-    "Send Task to Poki" : {},
-    "Settings › Action Button › Shortcut › Poki Voice" : {},
-    "Talk" : {},
-    "Task" : {},
-    "What should Poki do?" : {},
-    "Poki Voice" : {},
-    "Talk with Poki in the current app. Poki opens if needed. Run again to end the talk or send unconfirmed speech as text if the connection failed." : {},
-    "Microphone" : {},
-    "Finish setting up Poki first." : {},
-    "Set up Poki’s voice first." : {},
-    "Poki is doing a task. Here it is." : {},
-    "The opening recording didn’t go through." : {},
-    "Voice couldn’t connect. I’ll handle this as text." : {},
-    "Open Poki to allow on-device speech recognition for when voice can’t connect." : {},
-    "Voice couldn’t connect, and I couldn’t turn the recording into text." : {},
-    "Connection lost after Poki started working. Nothing was sent again. Check whether the rest of what you said went through." : {},
-    "Connection lost after Poki started working. Only the unsent end will be sent as text. Check whether the earlier part was already handled." : {},
-    "Allow Poki to use the microphone first." : {},
-    "Reconnect Poki" : {},
+    "Can Save Screen to History" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Có thể lưu màn hình vào lịch sử"
+          }
+        }
+      }
+    },
+    "Check permission and the current app before collecting anything." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra quyền và ứng dụng hiện tại trước khi thu thập dữ liệu."
+          }
+        }
+      }
+    },
+    "Save text from Shortcuts or recognize a screenshot on this iPhone. Poki does not keep the image." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu văn bản từ Phím tắt hoặc nhận dạng ảnh chụp màn hình trên iPhone này. Poki không giữ lại ảnh."
+          }
+        }
+      }
+    },
+    "Screen text" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Văn bản trên màn hình"
+          }
+        }
+      }
+    },
+    "App after capture" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ứng dụng sau khi chụp"
+          }
+        }
+      }
+    },
+    "Read a screenshot supplied by Shortcuts while Screen History is recording." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc ảnh chụp màn hình do Phím tắt cung cấp khi lịch sử màn hình đang ghi."
+          }
+        }
+      }
+    },
+    "Save Screen to History" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu màn hình vào lịch sử"
+          }
+        }
+      }
+    },
+    "Screenshot" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh chụp màn hình"
+          }
+        }
+      }
+    },
+    "App name or bundle ID" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tên ứng dụng hoặc bundle ID"
+          }
+        }
+      }
+    },
+    "Start Senses" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu Senses"
+          }
+        }
+      }
+    },
+    "Stop Senses" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng Senses"
+          }
+        }
+      }
+    },
+    "Start collecting Screen History with your current permission and app list." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu thu thập lịch sử màn hình với quyền và danh sách ứng dụng hiện tại."
+          }
+        }
+      }
+    },
+    "Stop Screen History and revoke permission to start it from Shortcuts." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng lịch sử màn hình và thu hồi quyền bắt đầu từ Phím tắt."
+          }
+        }
+      }
+    },
+    "Sample Screen History" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lấy mẫu lịch sử màn hình"
+          }
+        }
+      }
+    },
+    "Action Button" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nút Tác vụ"
+          }
+        }
+      }
+    },
+    "Start or end a voice conversation with Poki." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu hoặc kết thúc cuộc trò chuyện bằng giọng nói với Poki."
+          }
+        }
+      }
+    },
+    "Poki couldn’t start the task. The chat says why." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki không thể bắt đầu tác vụ. Xem lý do trong cuộc trò chuyện."
+          }
+        }
+      }
+    },
+    "Poki is still busy, so this task didn’t start. Here is what Poki is doing." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki vẫn đang bận nên tác vụ này chưa bắt đầu. Đây là việc Poki đang làm."
+          }
+        }
+      }
+    },
+    "Poki is busy. Wait for the current task to finish and try again." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki đang bận. Đợi tác vụ hiện tại hoàn tất rồi thử lại."
+          }
+        }
+      }
+    },
+    "Choose a model in Poki’s settings, then return to Split View and try again." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chọn một mô hình trong phần cài đặt của Poki, sau đó quay lại Split View và thử lại."
+          }
+        }
+      }
+    },
+    "Poki started the task. Turn Poki on so it can act on the phone." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki đã bắt đầu tác vụ. Bật Poki để Poki có thể thao tác trên điện thoại."
+          }
+        }
+      }
+    },
+    "Gives Poki a task to do on this iPhone. Poki is an assistant that uses the apps on this iPhone the way you would, tapping and typing for you, and tells you when it is done." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giao một tác vụ cho Poki thực hiện trên iPhone này. Poki là trợ lý sử dụng các ứng dụng trên iPhone này giống như bạn, tự chạm và nhập liệu giúp bạn, rồi báo cho bạn khi xong."
+          }
+        }
+      }
+    },
+    "What Poki should do, in your own words, with every detail you gave, such as the app to use, names, times and amounts." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Việc bạn muốn Poki làm, theo cách diễn đạt của bạn, kèm mọi chi tiết bạn cung cấp như ứng dụng cần dùng, tên, thời gian và số lượng."
+          }
+        }
+      }
+    },
+    "Off unless you ask for Split View. When on, Poki works in the two apps open side by side." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tắt trừ khi bạn yêu cầu dùng Split View. Khi bật, Poki làm việc trên hai ứng dụng đang mở song song."
+          }
+        }
+      }
+    },
+    "Poki wasn’t ready. Try again in a moment." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki chưa sẵn sàng. Hãy thử lại sau giây lát."
+          }
+        }
+      }
+    },
+    "Press and hold to talk. Press and hold again to end the conversation. You can also add Poki Voice to Control Center or the Lock Screen. To type a task, choose Send Task." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn và giữ để nói. Nhấn và giữ lần nữa để kết thúc cuộc trò chuyện. Bạn cũng có thể thêm Giọng nói Poki vào Trung tâm điều khiển hoặc Màn hình khóa. Để nhập tác vụ, hãy chọn Gửi tác vụ."
+          }
+        }
+      }
+    },
+    "Send ${task} to Poki" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi ${task} cho Poki"
+          }
+        }
+      }
+    },
+    "Send Task" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi tác vụ"
+          }
+        }
+      }
+    },
+    "Turn on Poki with on-device automation, then open the two apps in Split View and run the shortcut again." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật Poki với tính năng tự động hóa trên thiết bị, sau đó mở hai ứng dụng trong Split View rồi chạy lại phím tắt."
+          }
+        }
+      }
+    },
+    "Use Split View" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng Split View"
+          }
+        }
+      }
+    },
+    "Send Task to Poki" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi tác vụ cho Poki"
+          }
+        }
+      }
+    },
+    "Settings › Action Button › Shortcut › Poki Voice" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt › Nút Tác vụ › Phím tắt › Giọng nói Poki"
+          }
+        }
+      }
+    },
+    "Talk" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nói chuyện"
+          }
+        }
+      }
+    },
+    "Task" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tác vụ"
+          }
+        }
+      }
+    },
+    "What should Poki do?" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki nên làm gì?"
+          }
+        }
+      }
+    },
+    "Poki Voice" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng nói Poki"
+          }
+        }
+      }
+    },
+    "Talk with Poki in the current app. Poki opens if needed. Run again to end the talk or send unconfirmed speech as text if the connection failed." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nói chuyện với Poki ngay trong ứng dụng hiện tại. Poki sẽ mở nếu cần. Chạy lại để kết thúc cuộc trò chuyện hoặc gửi phần lời nói chưa được xác nhận dưới dạng văn bản nếu kết nối gặp sự cố."
+          }
+        }
+      }
+    },
+    "Microphone" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Micrô"
+          }
+        }
+      }
+    },
+    "Finish setting up Poki first." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy thiết lập xong Poki trước."
+          }
+        }
+      }
+    },
+    "Set up Poki’s voice first." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy thiết lập giọng nói của Poki trước."
+          }
+        }
+      }
+    },
+    "Poki is doing a task. Here it is." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki đang thực hiện một tác vụ. Đây là chi tiết."
+          }
+        }
+      }
+    },
+    "The opening recording didn’t go through." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đoạn ghi âm mở đầu chưa được gửi đi."
+          }
+        }
+      }
+    },
+    "Voice couldn’t connect. I’ll handle this as text." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể kết nối giọng nói. Poki sẽ xử lý phần này dưới dạng văn bản."
+          }
+        }
+      }
+    },
+    "Open Poki to allow on-device speech recognition for when voice can’t connect." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Poki để cho phép nhận dạng giọng nói trên thiết bị phòng khi không kết nối được giọng nói."
+          }
+        }
+      }
+    },
+    "Voice couldn’t connect, and I couldn’t turn the recording into text." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể kết nối giọng nói và cũng không thể chuyển đoạn ghi âm thành văn bản."
+          }
+        }
+      }
+    },
+    "Connection lost after Poki started working. Nothing was sent again. Check whether the rest of what you said went through." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mất kết nối sau khi Poki bắt đầu làm việc. Không có gì được gửi lại. Hãy kiểm tra xem phần còn lại bạn nói đã được ghi nhận chưa."
+          }
+        }
+      }
+    },
+    "Connection lost after Poki started working. Only the unsent end will be sent as text. Check whether the earlier part was already handled." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mất kết nối sau khi Poki bắt đầu làm việc. Chỉ phần cuối chưa gửi mới được gửi dưới dạng văn bản. Hãy kiểm tra xem phần trước đó đã được xử lý chưa."
+          }
+        }
+      }
+    },
+    "Allow Poki to use the microphone first." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy cho phép Poki sử dụng micrô trước."
+          }
+        }
+      }
+    },
+    "Reconnect Poki" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối lại Poki"
+          }
+        }
+      }
+    },
     "Checks whether Poki can reconnect to this iPhone." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checks whether Poki can reconnect to this iPhone."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra xem Poki có thể kết nối lại với iPhone này hay không."
           }
         }
       }

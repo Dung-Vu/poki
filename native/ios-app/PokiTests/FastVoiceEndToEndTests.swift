@@ -124,11 +124,13 @@ private final class E2ESystemRecognizer: FastVoiceSystemRecognizerTransport {
 
 final class FastVoiceEndToEndTests: XCTestCase {
     @MainActor
-    func testFastVoiceSettingsDefaultDisabledKeychainIsolatedAndNeverStoredInUserDefaults() throws {
+    func testFastVoiceSettingsDefaultOnWithoutLiveVoiceKeychainIsolatedAndNeverStoredInUserDefaults() throws {
         let storage = try IsolatedTestStorage(prefix: "fast-voice-settings")
         defer { try? storage.tearDown() }
 
-        XCTAssertFalse(FastVoiceSettings.isEnabled(in: storage.storage), "Fast Voice must default to off so legacy Voice stays unchanged")
+        XCTAssertTrue(FastVoiceSettings.isEnabled(in: storage.storage), "Without a live voice account, Talk must work with the chat model alone")
+        FastVoiceSettings.setEnabled(false, in: storage.storage)
+        XCTAssertFalse(FastVoiceSettings.isEnabled(in: storage.storage))
         XCTAssertNil(FastVoiceSettings.apiKey(in: storage.storage))
         XCTAssertFalse(FastVoiceSettings.hasAPIKey(in: storage.storage))
 

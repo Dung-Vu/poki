@@ -200,7 +200,7 @@ enum VoiceError: LocalizedError {
         case .bridge(404, _): "The voice bridge doesn't know this address. Copy it again from the Mac."
         case .bridge(let code, let reason): "The voice bridge answered \(code): \(reason ?? "no reason given")"
         case .realtime(let code, let reason): "OpenAI answered \(code): \(reason)"
-        case .noBridge: "Set up Poki's model first (an OpenAI key talks fastest), or enter a voice bridge address from your Mac."
+        case .noBridge: "Set up a chat model in Settings › Models first. Fast Voice talks through it and needs no voice key."
         case .appAudioNeedsKeyOrBridge: "Ask about App Audio isn't available with ChatGPT sign-in alone. Add an API key or voice bridge, or stop listening to app audio to keep using ChatGPT voice."
         case .timeout(let what): "\(what) took too long."
         case .noPath: "Poki couldn’t reach OpenAI. Check your internet connection and try again."
@@ -216,7 +216,7 @@ enum VoiceError: LocalizedError {
         case .bridge(let code, let reason):
             AppLocalization.text(LocalizedStringResource("The voice bridge answered \(code): \(reason ?? AppLocalization.text(LocalizedStringResource("no reason given")))"))
         case .realtime(let code, let reason): AppLocalization.text(LocalizedStringResource("OpenAI answered \(code): \(reason)"))
-        case .noBridge: AppLocalization.text(LocalizedStringResource("Set up Poki's model first (an OpenAI key talks fastest), or enter a voice bridge address from your Mac."))
+        case .noBridge: AppLocalization.text(LocalizedStringResource("Set up a chat model in Settings › Models first. Fast Voice talks through it and needs no voice key."))
         case .appAudioNeedsKeyOrBridge: AppLocalization.text(LocalizedStringResource("Ask about App Audio isn't available with ChatGPT sign-in alone. Add an API key or voice bridge, or stop listening to app audio to keep using ChatGPT voice."))
         case .timeout(let what): AppLocalization.text(LocalizedStringResource("\(what) took too long."))
         case .noPath: AppLocalization.text(LocalizedStringResource("Poki couldn’t reach OpenAI. Check your internet connection and try again."))
@@ -577,6 +577,7 @@ final class VoiceModel {
     /// Foreground-only one-line live transcript for Fast Voice; kept strictly in memory and cleared
     /// between turns and on session end. Never published to Live Activities, Lock Screen, or logs.
     private(set) var fastVoiceLiveCaption: String?
+    @ObservationIgnored var fastVoiceSpeaker: any FastVoiceSpeaking = SystemFastVoiceSpeaker()
     private var fastVoicePrewarmTask: Task<Void, Never>?
     private var fastVoiceSession: Int?
     private var fastVoiceTurn = 0
@@ -1259,7 +1260,13 @@ final class VoiceModel {
     var isFastVoiceActive: Bool { fastVoiceStatus != nil || fastVoiceTask != nil || fastVoiceSession != nil }
     private var isConnecting: Bool { if case .connecting = phase { return true }; return false }
 
-    var fastVoiceEnabled: Bool { FastVoiceSettings.isEnabled(in: storage) }
+    /// The owner's choice. Until they make one, Fast Voice takes over only when nothing else can hold a
+    /// live talk, so tapping Talk with only a chat model starts a talk instead of asking for a key.
+    var fastVoiceEnabled: Bool { FastVoiceSettings.chosen(in: storage) ?? !hasLiveVoice }
+
+    private var hasLiveVoice: Bool {
+        usesChatGPTSubscription || VoiceDirect.apiKey(in: storage) != nil || bridge != nil || rehearsing
+    }
 
     func selectMode(fast: Bool) {
         guard fastVoiceEnabled != fast else { return }
@@ -1294,7 +1301,7 @@ final class VoiceModel {
         if fastVoiceEnabled {
             return ModelKeys.hasUsableKey(in: storage) || rehearsing
         }
-        return usesChatGPTSubscription || VoiceDirect.apiKey(in: storage) != nil || bridge != nil || rehearsing
+        return hasLiveVoice
     }
 
     var usesChatGPTSubscription: Bool {
@@ -6167,6 +6174,7 @@ extension VoiceModel {
         let configured = try FastVoiceTranscriber.makeConfigured(
             storage: storage,
             registry: fastVoiceTranscriptionRegistry,
+            locale: SpokenLanguage.locale(in: storage),
             onPartial: { [weak self] partial in self?.handleFastVoicePartial(partial, session: number, turn: turn) },
             onFinal: { [weak self] finalText in self?.handleFastVoiceFinal(finalText, session: number, turn: turn) },
             onError: { [weak self] error in self?.handleFastVoiceError(error, session: number, turn: turn) }
@@ -6178,7 +6186,8 @@ extension VoiceModel {
 
     private func forwardFastVoicePCM(_ pcm: Data, session number: Int) {
         guard session == number, fastVoiceSession == number else { return }
-        fastVoiceTranscriber?.append(pcm)
+        // The microphone also hears Poki's own answer: silence keeps the recognizer running without it.
+        fastVoiceTranscriber?.append(fastVoiceSpeaker.isSpeaking ? Data(count: pcm.count) : pcm)
     }
 
     private static func isFastVoiceStop(_ text: String) -> Bool {
@@ -6257,6 +6266,7 @@ extension VoiceModel {
             startNextFastVoiceTranscription(session: number)
             return
         }
+        fastVoiceSpeaker.stop()
         fastVoiceExecutingTurn = turn
         fastVoiceLiveCaption = cleaned
         let turnPartials = fastVoiceTurnPartials
@@ -6337,6 +6347,7 @@ extension VoiceModel {
             guard let self, self.fastVoiceSession == number, self.fastVoiceExecutingTurn == turn else { return }
             var recordedFirstAction = false
             var confirmedSteps = 0
+            var spokenAnswer: String?
             let outcome = await actions.run(cleaned) { [weak self] event in
                 guard let self,
                       self.session == number,
@@ -6364,6 +6375,9 @@ extension VoiceModel {
                         self.log.add("voice", "fast voice endpoint_to_first_action_ms=\(ms)")
                     }
                     self.fastVoiceStatus = isTyping ? .typing : .working
+                case .answered(let text):
+                    spokenAnswer = text
+                    self.log.add("voice", "fast voice answered chars=\(text.count)")
                 }
             }
             guard self.session == number,
@@ -6384,7 +6398,8 @@ extension VoiceModel {
                 if case .failed(let reason) = outcome {
                     self.fastVoiceLiveCaption = reason
                 } else {
-                    self.fastVoiceLiveCaption = nil
+                    self.fastVoiceLiveCaption = spokenAnswer
+                    if let spokenAnswer, !self.muted, !self.quietMode { self.fastVoiceSpeaker.speak(spokenAnswer) }
                 }
                 self.fastVoiceStatus = .listening
                 self.phase = .listening
@@ -6547,6 +6562,7 @@ extension VoiceModel {
             || fastVoiceCancellation != nil
             || fastVoiceSession != nil
         guard wasActive else { return }
+        fastVoiceSpeaker.stop()
         log.add("voice", "fast voice stop provider=\(fastVoiceProviderName) state=\(fastVoiceConnectionState) nonzero=\(fastVoiceAudio?.hasObservedNonZeroInput == true) \(VoiceAudioSessionSnapshot.current().summary)")
         fastVoiceSession = nil
         fastVoiceTurn &+= 1

@@ -1,7 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Set location to Always, and keep Live Activities on." : {},
+    "Set location to Always, and keep Live Activities on." : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt vị trí thành Luôn luôn và giữ Hoạt động trực tiếp luôn bật."
+          }
+        }
+      }
+    },
     "%lld of %lld" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10,32 +19,102 @@
             "state" : "translated",
             "value" : "%lld of %lld"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld"
+          }
         }
       }
     },
     "Act on the screen" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thao tác trên màn hình"
+          }
+        }
+      }
     },
     "Allow" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép"
+          }
+        }
+      }
     },
     "Allow a call?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép gọi điện?"
+          }
+        }
+      }
     },
     "Allow a step in a protected app?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép bước trong ứng dụng được bảo vệ?"
+          }
+        }
+      }
     },
     "Allow deletion?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép xóa?"
+          }
+        }
+      }
     },
     "Allow payment?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép thanh toán?"
+          }
+        }
+      }
     },
     "Allow sending a message?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép gửi tin nhắn?"
+          }
+        }
+      }
     },
     "Allow typing a password?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép nhập mật khẩu?"
+          }
+        }
+      }
     },
     "Allow UI Automation" : {
       "extractionState" : "manual",
@@ -44,6 +123,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow UI Automation"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép tự động hóa giao diện"
           }
         }
       }
@@ -56,6 +141,12 @@
             "state" : "translated",
             "value" : "Set Location to While Using, keep Live Activities on."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đặt Vị trí thành Khi dùng ứng dụng, giữ bật Hoạt động trực tiếp."
+          }
         }
       }
     },
@@ -67,11 +158,25 @@
             "state" : "translated",
             "value" : "Allow?"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép?"
+          }
         }
       }
     },
     "Allow this step?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép bước này?"
+          }
+        }
+      }
     },
     "Allowed" : {
       "extractionState" : "manual",
@@ -81,17 +186,47 @@
             "state" : "translated",
             "value" : "Allowed"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã cho phép"
+          }
         }
       }
     },
     "Answer in Poki" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả lời trong Poki"
+          }
+        }
+      }
     },
     "Answer?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trả lời?"
+          }
+        }
+      }
     },
     "Approval" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phê duyệt"
+          }
+        }
+      }
     },
     "Approval Required" : {
       "extractionState" : "manual",
@@ -100,6 +235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Approval Required"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần phê duyệt"
           }
         }
       }
@@ -112,6 +253,12 @@
             "state" : "translated",
             "value" : "Background"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy nền"
+          }
         }
       }
     },
@@ -122,6 +269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Can’t Reach iPhone"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thể kết nối iPhone"
           }
         }
       }
@@ -134,11 +287,25 @@
             "state" : "translated",
             "value" : "Poki’s carrying on"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki đang tiếp tục"
+          }
         }
       }
     },
     "Check Developer Mode" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra Chế độ nhà phát triển"
+          }
+        }
+      }
     },
     "Checking pairing" : {
       "extractionState" : "manual",
@@ -147,6 +314,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checking pairing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang kiểm tra ghép nối"
           }
         }
       }
@@ -159,6 +332,12 @@
             "state" : "translated",
             "value" : "Code ready"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã đã sẵn sàng"
+          }
         }
       }
     },
@@ -169,6 +348,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connect to the Internet"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối Internet"
           }
         }
       }
@@ -181,11 +366,25 @@
             "state" : "translated",
             "value" : "Connecting to iPhone"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang kết nối với iPhone"
+          }
         }
       }
     },
     "Waiting for Split View" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ Split View"
+          }
+        }
+      }
     },
     "Continuing" : {
       "extractionState" : "manual",
@@ -195,14 +394,36 @@
             "state" : "translated",
             "value" : "Poki’s carrying on"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki đang tiếp tục"
+          }
         }
       }
     },
     "Delete in %@?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa trong %@?"
+          }
+        }
+      }
     },
     "Delete this?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa mục này?"
+          }
+        }
+      }
     },
     "Deleting" : {
       "extractionState" : "manual",
@@ -211,6 +432,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deleting"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang xóa"
           }
         }
       }
@@ -223,6 +450,12 @@
             "state" : "translated",
             "value" : "Deleting in %@"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang xóa trong %@"
+          }
         }
       }
     },
@@ -234,17 +467,47 @@
             "state" : "translated",
             "value" : "You declined"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bạn đã từ chối"
+          }
         }
       }
     },
     "Deny" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Từ chối"
+          }
+        }
+      }
     },
     "Developer Mode" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chế độ nhà phát triển"
+          }
+        }
+      }
     },
     "Developer Mode Off" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chế độ nhà phát triển đang tắt"
+          }
+        }
+      }
     },
     "Developer › Enable UI Automation." : {
       "extractionState" : "manual",
@@ -254,11 +517,25 @@
             "state" : "translated",
             "value" : "Developer › Enable UI Automation."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhà phát triển › Bật tự động hóa UI."
+          }
         }
       }
     },
     "Disk Image Outdated" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ảnh đĩa đã cũ"
+          }
+        }
+      }
     },
     "Do this step yourself" : {
       "extractionState" : "manual",
@@ -268,11 +545,25 @@
             "state" : "translated",
             "value" : "Do this step yourself"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự thực hiện bước này"
+          }
         }
       }
     },
     "Done" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong"
+          }
+        }
+      }
     },
     "Don’t Allow" : {
       "extractionState" : "manual",
@@ -281,6 +572,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Don’t Allow"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không cho phép"
           }
         }
       }
@@ -293,20 +590,58 @@
             "state" : "translated",
             "value" : "Downloading Disk Image"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tải xuống Disk Image"
+          }
         }
       }
     },
     "Drag" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kéo"
+          }
+        }
+      }
     },
     "End" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết thúc"
+          }
+        }
+      }
     },
     "End talk" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng nói chuyện"
+          }
+        }
+      }
     },
     "Enter your passcode" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập mật mã"
+          }
+        }
+      }
     },
     "Enter your passcode to allow automation" : {
       "extractionState" : "manual",
@@ -315,6 +650,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enter passcode for automation"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập mật mã để tự động hóa"
           }
         }
       }
@@ -327,11 +668,25 @@
             "state" : "translated",
             "value" : "Enter passcode to start runner"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập mật mã để khởi chạy runner"
+          }
         }
       }
     },
     "Failed" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thất bại"
+          }
+        }
+      }
     },
     "Fetching Disk Image" : {
       "extractionState" : "manual",
@@ -340,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fetching Disk Image"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tải ảnh đĩa"
           }
         }
       }
@@ -352,14 +713,36 @@
             "state" : "translated",
             "value" : "Fill in your password"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập mật khẩu của bạn"
+          }
         }
       }
     },
     "Finding Pairing Port" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tìm cổng ghép nối"
+          }
+        }
+      }
     },
     "Finding the pairing port" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang tìm cổng ghép nối"
+          }
+        }
+      }
     },
     "Finish the payment yourself" : {
       "extractionState" : "manual",
@@ -368,6 +751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finish payment yourself"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự hoàn tất thanh toán"
           }
         }
       }
@@ -380,6 +769,12 @@
             "state" : "translated",
             "value" : "General › VPN & Device Management › Trust developer."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt chung › Quản lý VPN & Thiết bị › Tin cậy nhà phát triển."
+          }
         }
       }
     },
@@ -391,11 +786,25 @@
             "state" : "translated",
             "value" : "Hold"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn giữ"
+          }
         }
       }
     },
     "Idle" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhàn rỗi"
+          }
+        }
+      }
     },
     "In Poki's setup." : {
       "extractionState" : "manual",
@@ -404,6 +813,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pair again in Poki Setup."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghép nối lại trong Poki Setup."
           }
         }
       }
@@ -416,6 +831,12 @@
             "state" : "translated",
             "value" : "Connect LocalDevVPN or enable in proxy app."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối LocalDevVPN hoặc bật trong ứng dụng proxy."
+          }
         }
       }
     },
@@ -426,6 +847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connect LocalDevVPN or enable proxy, then return."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kết nối LocalDevVPN hoặc bật proxy rồi quay lại."
           }
         }
       }
@@ -438,6 +865,12 @@
             "state" : "translated",
             "value" : "Check proxy app, or pair again in Setup."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiểm tra ứng dụng proxy hoặc ghép nối lại trong Thiết lập."
+          }
         }
       }
     },
@@ -448,6 +881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install Poki Runner"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt Poki Runner"
           }
         }
       }
@@ -460,6 +899,12 @@
             "state" : "translated",
             "value" : "Let Poki Stay On"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cho phép Poki luôn hoạt động"
+          }
         }
       }
     },
@@ -471,23 +916,69 @@
             "state" : "translated",
             "value" : "Look"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quan sát"
+          }
         }
       }
     },
     "Look at the screen" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem màn hình"
+          }
+        }
+      }
     },
     "Loopback" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback"
+          }
+        }
+      }
     },
     "Loopback Off" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback đang tắt"
+          }
+        }
+      }
     },
     "Loopback or Pairing" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loopback hoặc ghép nối"
+          }
+        }
+      }
     },
     "Make a payment?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thực hiện thanh toán?"
+          }
+        }
+      }
     },
     "Making a payment" : {
       "extractionState" : "manual",
@@ -496,6 +987,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paying"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang thanh toán"
           }
         }
       }
@@ -508,6 +1005,12 @@
             "state" : "translated",
             "value" : "Paying in %@"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang thanh toán trong %@"
+          }
         }
       }
     },
@@ -518,6 +1021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Messages"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tin nhắn"
           }
         }
       }
@@ -530,14 +1039,36 @@
             "state" : "translated",
             "value" : "Loopback connection needed"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần kết nối Loopback"
+          }
         }
       }
     },
     "No Internet" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có Internet"
+          }
+        }
+      }
     },
     "Open %@" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở %@"
+          }
+        }
+      }
     },
     "Open Privacy & Security, then Developer Mode and Pair with Poki." : {
       "extractionState" : "manual",
@@ -546,6 +1077,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Privacy & Security, then Developer Mode and Pair with Poki."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Quyền riêng tư & Bảo mật, vào Chế độ nhà phát triển rồi ghép nối với Poki."
           }
         }
       }
@@ -558,6 +1095,12 @@
             "state" : "translated",
             "value" : "Open Poki"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Poki"
+          }
         }
       }
     },
@@ -568,6 +1111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Poki first"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Poki trước"
           }
         }
       }
@@ -580,6 +1129,12 @@
             "state" : "translated",
             "value" : "After restarting your iPhone, start a task in Poki and tap Allow when prompted."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sau khi khởi động lại iPhone, hãy bắt đầu một tác vụ trong Poki và chạm Cho phép khi được hỏi."
+          }
         }
       }
     },
@@ -590,6 +1145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Poki to fix it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Poki để khắc phục."
           }
         }
       }
@@ -602,11 +1163,25 @@
             "state" : "translated",
             "value" : "Open Setup in Poki to download the latest image."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở Thiết lập trong Poki để tải ảnh đĩa mới nhất."
+          }
         }
       }
     },
     "Open an app" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở ứng dụng"
+          }
+        }
+      }
     },
     "Opening tunnel" : {
       "extractionState" : "manual",
@@ -615,6 +1190,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Establishing tunnel"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang thiết lập đường hầm"
           }
         }
       }
@@ -627,6 +1208,12 @@
             "state" : "translated",
             "value" : "Pair Again"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghép nối lại"
+          }
         }
       }
     },
@@ -637,6 +1224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pair This iPhone"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghép nối iPhone này"
           }
         }
       }
@@ -649,6 +1242,12 @@
             "state" : "translated",
             "value" : "Pair in Settings"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghép nối trong Cài đặt"
+          }
         }
       }
     },
@@ -660,14 +1259,36 @@
             "state" : "translated",
             "value" : "Paired"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã ghép nối"
+          }
         }
       }
     },
     "Pairing" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghép nối"
+          }
+        }
+      }
     },
     "Pairing Code" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã ghép nối"
+          }
+        }
+      }
     },
     "Pairing complete" : {
       "extractionState" : "manual",
@@ -677,17 +1298,47 @@
             "state" : "translated",
             "value" : "Paired"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã ghép nối"
+          }
         }
       }
     },
     "Pairing Failed" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghép nối thất bại"
+          }
+        }
+      }
     },
     "Pairing Refused" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ghép nối bị từ chối"
+          }
+        }
+      }
     },
     "Pairing code %@" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã ghép nối %@"
+          }
+        }
+      }
     },
     "Pass the verification yourself" : {
       "extractionState" : "manual",
@@ -696,6 +1347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete verification yourself"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự hoàn tất xác minh"
           }
         }
       }
@@ -708,6 +1365,12 @@
             "state" : "translated",
             "value" : "Passcode for automation"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mật mã cho tự động hóa"
+          }
         }
       }
     },
@@ -719,14 +1382,36 @@
             "state" : "translated",
             "value" : "Passcode for runner"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mật mã cho Runner"
+          }
         }
       }
     },
     "Pay in %@?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanh toán trong %@?"
+          }
+        }
+      }
     },
     "Poki Runner" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki Runner"
+          }
+        }
+      }
     },
     "Poki Runner Didn’t Start" : {
       "extractionState" : "manual",
@@ -736,11 +1421,25 @@
             "state" : "translated",
             "value" : "Poki Runner Didn’t Start"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki Runner không khởi động được"
+          }
         }
       }
     },
     "Poki Runner Missing" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiếu Poki Runner"
+          }
+        }
+      }
     },
     "Poki downloads it again by itself." : {
       "extractionState" : "manual",
@@ -749,6 +1448,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki retries the download automatically."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki sẽ tự động tải lại."
           }
         }
       }
@@ -761,6 +1466,12 @@
             "state" : "translated",
             "value" : "Poki needs internet once after each restart, then retries automatically."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki cần kết nối internet một lần sau mỗi lần khởi động lại, sau đó sẽ tự động thử lại."
+          }
         }
       }
     },
@@ -771,6 +1482,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Messaging %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang nhắn tin cho %@"
           }
         }
       }
@@ -783,6 +1500,12 @@
             "state" : "translated",
             "value" : "Paired"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã ghép nối"
+          }
         }
       }
     },
@@ -793,6 +1516,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chuẩn bị"
           }
         }
       }
@@ -805,23 +1534,69 @@
             "state" : "translated",
             "value" : "Press"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn"
+          }
         }
       }
     },
     "Press %@" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn %@"
+          }
+        }
+      }
     },
     "Press %@ button" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn nút %@"
+          }
+        }
+      }
     },
     "Press and hold at %@" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn và giữ tại %@"
+          }
+        }
+      }
     },
     "Press and hold on the screen" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn và giữ trên màn hình"
+          }
+        }
+      }
     },
     "Press and hold “%@”" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn và giữ “%@”"
+          }
+        }
+      }
     },
     "Privacy & Security › Developer Mode › Pair with Poki." : {
       "extractionState" : "manual",
@@ -830,6 +1605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy & Security › Developer Mode › Pair with Poki."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quyền riêng tư & Bảo mật › Chế độ nhà phát triển › Ghép nối với Poki."
           }
         }
       }
@@ -842,6 +1623,12 @@
             "state" : "translated",
             "value" : "Privacy & Security › Developer Mode, then restart."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quyền riêng tư & Bảo mật › Chế độ nhà phát triển, sau đó khởi động lại."
+          }
         }
       }
     },
@@ -852,6 +1639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy & Security › Developer Mode, restart, tap Turn On."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quyền riêng tư & Bảo mật › Chế độ nhà phát triển, khởi động lại, chạm Bật."
           }
         }
       }
@@ -864,11 +1657,25 @@
             "state" : "translated",
             "value" : "Issue"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sự cố"
+          }
         }
       }
     },
     "Ready" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sẵn sàng"
+          }
+        }
+      }
     },
     "Resumed" : {
       "extractionState" : "manual",
@@ -877,6 +1684,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Resumed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã tiếp tục"
           }
         }
       }
@@ -889,11 +1702,25 @@
             "state" : "translated",
             "value" : "Done"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xong"
+          }
         }
       }
     },
     "Runner Stopped" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runner đã dừng"
+          }
+        }
+      }
     },
     "Runner on. Waiting for the agent." : {
       "extractionState" : "manual",
@@ -903,20 +1730,58 @@
             "state" : "translated",
             "value" : "Waiting for a task"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ tác vụ"
+          }
         }
       }
     },
     "Scroll" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn"
+          }
+        }
+      }
     },
     "Scroll to “%@”" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn đến “%@”"
+          }
+        }
+      }
     },
     "Send a message?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi tin nhắn?"
+          }
+        }
+      }
     },
     "Send in %@?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi qua %@?"
+          }
+        }
+      }
     },
     "Sending a message" : {
       "extractionState" : "manual",
@@ -925,6 +1790,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sending message"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang gửi tin nhắn"
           }
         }
       }
@@ -937,6 +1808,12 @@
             "state" : "translated",
             "value" : "Sending in %@"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang gửi qua %@"
+          }
         }
       }
     },
@@ -947,6 +1824,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Settings"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt"
           }
         }
       }
@@ -959,6 +1842,12 @@
             "state" : "translated",
             "value" : "Settings › Developer Mode"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cài đặt › Chế độ nhà phát triển"
+          }
         }
       }
     },
@@ -969,6 +1858,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Setup"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thiết lập"
           }
         }
       }
@@ -981,6 +1876,12 @@
             "state" : "translated",
             "value" : "Stalled"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bị đình trệ"
+          }
         }
       }
     },
@@ -991,6 +1892,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Started"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã bắt đầu"
           }
         }
       }
@@ -1003,6 +1910,12 @@
             "state" : "translated",
             "value" : "Starting up"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang khởi động"
+          }
         }
       }
     },
@@ -1013,6 +1926,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Step %lld of %lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bước %lld/%lld"
           }
         }
       }
@@ -1025,11 +1944,25 @@
             "state" : "translated",
             "value" : "Poki skipped this step"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki đã bỏ qua bước này"
+          }
         }
       }
     },
     "Stop" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dừng"
+          }
+        }
+      }
     },
     "Stopped" : {
       "extractionState" : "manual",
@@ -1039,29 +1972,91 @@
             "state" : "translated",
             "value" : "Poki stopped"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poki đã dừng"
+          }
         }
       }
     },
     "Swipe" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuốt"
+          }
+        }
+      }
     },
     "Swipe down" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuốt xuống"
+          }
+        }
+      }
     },
     "Swipe left" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuốt sang trái"
+          }
+        }
+      }
     },
     "Swipe right" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuốt sang phải"
+          }
+        }
+      }
     },
     "Swipe up" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuốt lên"
+          }
+        }
+      }
     },
     "Run Poki Voice again to send as text." : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy lại Giọng nói Poki để gửi dưới dạng văn bản."
+          }
+        }
+      }
     },
     "Talk with Poki" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nói chuyện với Poki"
+          }
+        }
+      }
     },
     "Tap" : {
       "extractionState" : "manual",
@@ -1070,6 +2065,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm"
           }
         }
       }
@@ -1082,17 +2083,47 @@
             "state" : "translated",
             "value" : "Tap Pair with Poki, then enter this code."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm Ghép nối với Poki, rồi nhập mã này."
+          }
         }
       }
     },
     "Tap at %@" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm tại %@"
+          }
+        }
+      }
     },
     "Tap on the screen" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm vào màn hình"
+          }
+        }
+      }
     },
     "Tap “%@”" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm “%@”"
+          }
+        }
+      }
     },
     "Telling the agent" : {
       "extractionState" : "manual",
@@ -1101,6 +2132,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notifying agent"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang thông báo cho agent"
           }
         }
       }
@@ -1113,6 +2150,12 @@
             "state" : "translated",
             "value" : "Waiting for you on this screen."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang chờ bạn trên màn hình này."
+          }
         }
       }
     },
@@ -1123,6 +2166,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agent continued"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent đã tiếp tục"
           }
         }
       }
@@ -1135,6 +2184,12 @@
             "state" : "translated",
             "value" : "Agent waits while you pay."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent sẽ chờ trong khi bạn thanh toán."
+          }
         }
       }
     },
@@ -1145,6 +2200,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runner stopped"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runner đã dừng"
           }
         }
       }
@@ -1157,6 +2218,12 @@
             "state" : "translated",
             "value" : "Wakes when a task arrives"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự bật khi có tác vụ"
+          }
         }
       }
     },
@@ -1167,6 +2234,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Return to Poki to continue."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quay lại Poki để tiếp tục."
           }
         }
       }
@@ -1179,11 +2252,25 @@
             "state" : "translated",
             "value" : "Timed out"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hết thời gian chờ"
+          }
         }
       }
     },
     "Took %@" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mất %@"
+          }
+        }
+      }
     },
     "Turn On Developer Mode" : {
       "extractionState" : "manual",
@@ -1192,6 +2279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Turn On Developer Mode"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật Chế độ nhà phát triển"
           }
         }
       }
@@ -1204,6 +2297,12 @@
             "state" : "translated",
             "value" : "Turn On Loopback"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bật Loopback"
+          }
         }
       }
     },
@@ -1215,14 +2314,36 @@
             "state" : "translated",
             "value" : "Type"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập"
+          }
         }
       }
     },
     "Type %lld hidden characters" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập %lld ký tự ẩn"
+          }
+        }
+      }
     },
     "Type a password?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập mật khẩu?"
+          }
+        }
+      }
     },
     "Type it on the Pair with Poki screen in Settings" : {
       "extractionState" : "manual",
@@ -1232,11 +2353,25 @@
             "state" : "translated",
             "value" : "Enter code in Settings › Pair with Poki"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập mã trong Cài đặt › Ghép nối với Poki"
+          }
         }
       }
     },
     "Type “%@”" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập “%@”"
+          }
+        }
+      }
     },
     "Typing a password" : {
       "extractionState" : "manual",
@@ -1245,6 +2380,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Typing password"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang nhập mật khẩu"
           }
         }
       }
@@ -1257,11 +2398,25 @@
             "state" : "translated",
             "value" : "Typing password in %@"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang nhập mật khẩu trong %@"
+          }
         }
       }
     },
     "UI Automation" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự động hóa UI"
+          }
+        }
+      }
     },
     "Update iOS" : {
       "extractionState" : "manual",
@@ -1270,6 +2425,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update iOS"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật iOS"
           }
         }
       }
@@ -1282,11 +2443,25 @@
             "state" : "translated",
             "value" : "Update Disk Image"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật ảnh đĩa"
+          }
         }
       }
     },
     "Use %@?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng %@?"
+          }
+        }
+      }
     },
     "Voice" : {
       "extractionState" : "manual",
@@ -1296,11 +2471,25 @@
             "state" : "translated",
             "value" : "Voice"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng nói"
+          }
         }
       }
     },
     "Wait" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chờ"
+          }
+        }
+      }
     },
     "With the same signing tool and Apple ID as Poki." : {
       "extractionState" : "manual",
@@ -1310,11 +2499,25 @@
             "state" : "translated",
             "value" : "Use the same signing tool and Apple Account as Poki."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng cùng công cụ ký và Tài khoản Apple với Poki."
+          }
         }
       }
     },
     "Working" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang xử lý"
+          }
+        }
+      }
     },
     "Working out the next step." : {
       "extractionState" : "manual",
@@ -1323,6 +2526,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planning the next step"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang lên kế hoạch cho bước tiếp theo"
           }
         }
       }
@@ -1335,6 +2544,12 @@
             "state" : "translated",
             "value" : "Your turn"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đến lượt bạn"
+          }
         }
       }
     },
@@ -1346,14 +2561,36 @@
             "state" : "translated",
             "value" : "Zoom"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu phóng"
+          }
         }
       }
     },
     "Zoom in" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phóng to"
+          }
+        }
+      }
     },
     "Zoom out" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thu nhỏ"
+          }
+        }
+      }
     },
     "iOS asks after Poki restarts or 8 hours later. The agent waits." : {
       "extractionState" : "manual",
@@ -1362,6 +2599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Required after restart or 8h; agent waits."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yêu cầu sau khi khởi động lại hoặc sau 8 giờ; agent sẽ chờ."
           }
         }
       }
@@ -1374,6 +2617,12 @@
             "state" : "translated",
             "value" : "Required once after restart; agent waits."
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yêu cầu một lần sau khi khởi động lại; agent sẽ chờ."
+          }
         }
       }
     },
@@ -1384,6 +2633,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Update iOS to use this feature."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật iOS để sử dụng tính năng này."
           }
         }
       }
@@ -1396,16 +2651,37 @@
             "state" : "translated",
             "value" : "Working on task"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang thực hiện tác vụ"
+          }
         }
       }
     },
-    "Pairing code" : {},
+    "Pairing code" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã ghép nối"
+          }
+        }
+      }
+    },
     "Setting up Poki" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Setting up Poki"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang thiết lập Poki"
           }
         }
       }
@@ -1417,6 +2693,12 @@
             "state" : "translated",
             "value" : "Stopped from Live Activity"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã dừng từ Hoạt động trực tiếp"
+          }
         }
       }
     },
@@ -1426,6 +2708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passcode needed to start Runner"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần mật mã để khởi chạy Runner"
           }
         }
       }
@@ -1437,6 +2725,12 @@
             "state" : "translated",
             "value" : "Passcode needed for automation"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần mật mã để tự động hóa"
+          }
         }
       }
     },
@@ -1446,6 +2740,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passcode needed on screen"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần mật mã trên màn hình"
           }
         }
       }
@@ -1457,6 +2757,12 @@
             "state" : "translated",
             "value" : "Password needed on screen"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần mật khẩu trên màn hình"
+          }
         }
       }
     },
@@ -1466,6 +2772,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verification needed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cần xác minh"
           }
         }
       }
@@ -1477,6 +2789,12 @@
             "state" : "translated",
             "value" : "Confirm payment on screen"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xác nhận thanh toán trên màn hình"
+          }
         }
       }
     },
@@ -1487,17 +2805,47 @@
             "state" : "translated",
             "value" : "Complete this step on screen"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoàn tất bước này trên màn hình"
+          }
         }
       }
     },
-    "Run “%@”" : {},
-    "%@, then %@" : {},
+    "Run “%@”" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy “%@”"
+          }
+        }
+      }
+    },
+    "%@, then %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, sau đó %@"
+          }
+        }
+      }
+    },
     "Not updating" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not updating"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không cập nhật"
           }
         }
       }
@@ -1510,6 +2858,12 @@
             "state" : "translated",
             "value" : "Open"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở"
+          }
         }
       }
     },
@@ -1519,6 +2873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sending a message"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi tin nhắn"
           }
         }
       }
@@ -1530,6 +2890,12 @@
             "state" : "translated",
             "value" : "A payment"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giao dịch thanh toán"
+          }
         }
       }
     },
@@ -1539,6 +2905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deleting"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang xóa"
           }
         }
       }
@@ -1550,60 +2922,240 @@
             "state" : "translated",
             "value" : "Typing into a password field"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập vào trường mật khẩu"
+          }
         }
       }
     },
-    "Input in %@" : {},
+    "Input in %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập trong %@"
+          }
+        }
+      }
+    },
     "Delete in %lld?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xóa trong %lld?"
+          }
+        }
+      }
     },
     "Open %lld" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang mở %lld"
+          }
+        }
+      }
     },
     "Pairing code %lld" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã ghép nối %lld"
+          }
+        }
+      }
     },
     "Pay in %lld?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thanh toán trong %lld?"
+          }
+        }
+      }
     },
     "Press %lld" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn %lld"
+          }
+        }
+      }
     },
     "Press %lld button" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn nút %lld"
+          }
+        }
+      }
     },
     "Press and hold at %lld" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn giữ tại %lld"
+          }
+        }
+      }
     },
     "Press and hold “%lld”" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhấn giữ “%lld”"
+          }
+        }
+      }
     },
     "Scroll to “%lld”" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuộn đến “%lld”"
+          }
+        }
+      }
     },
     "Send in %lld?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi trong %lld?"
+          }
+        }
+      }
     },
     "Tap at %lld" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm tại %lld"
+          }
+        }
+      }
     },
     "Tap “%lld”" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạm “%lld”"
+          }
+        }
+      }
     },
     "Type %@ hidden characters" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập %@ ký tự ẩn"
+          }
+        }
+      }
     },
     "Type “%lld”" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập “%lld”"
+          }
+        }
+      }
     },
     "Use %lld?" : {
-      "extractionState" : "manual"
+      "extractionState" : "manual",
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dùng %lld?"
+          }
+        }
+      }
     },
-    "Run “%lld”" : {},
-    "%@, then %lld" : {},
-    "%lld, then %@" : {},
-    "%lld, then %lld" : {},
-    "Input in %lld" : {},
+    "Run “%lld”" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy “%lld”"
+          }
+        }
+      }
+    },
+    "%@, then %lld" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, sau đó %lld"
+          }
+        }
+      }
+    },
+    "%lld, then %@" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld, sau đó %@"
+          }
+        }
+      }
+    },
+    "%lld, then %lld" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld, sau đó %lld"
+          }
+        }
+      }
+    },
+    "Input in %lld" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhập trong %lld"
+          }
+        }
+      }
+    },
     "Continue" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1611,6 +3163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục"
           }
         }
       }
@@ -1623,6 +3181,12 @@
             "state" : "translated",
             "value" : "Don’t ask again"
           }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không hỏi lại"
+          }
         }
       }
     },
@@ -1632,6 +3196,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fast Voice"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng nói nhanh"
           }
         }
       }

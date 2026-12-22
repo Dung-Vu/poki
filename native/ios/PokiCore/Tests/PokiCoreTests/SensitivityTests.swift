@@ -37,6 +37,32 @@ final class SensitivityTests: XCTestCase {
         )
     }
 
+    func testVietnameseAmountsCountAsMoney() {
+        for text in ["Tổng 250.000đ", "1,5 triệu", "₫99.000", "chuyển Nam 200k"] {
+            XCTAssertTrue(FastVoiceDiagnosticSanitizer.containsSensitivePaymentOrAuthText(text), text)
+        }
+        for text in ["20 điểm", "xem video 4k", "mở 3 ứng dụng"] {
+            XCTAssertFalse(FastVoiceDiagnosticSanitizer.containsSensitivePaymentOrAuthText(text), text)
+        }
+    }
+
+    func testVietnameseActionsRequireApproval() {
+        for label in ["Thanh toán", "Mua ngay", "Đặt hàng", "Chuyển tiền", "Chuyển khoản", "Gửi", "Trả lời", "Gọi"] {
+            XCTAssertNotNil(reason(label), label)
+        }
+        for label in ["Xóa", "Xoá ảnh", "Đặt lại"] {
+            let menu = Element(type: "Menu", label: nil, value: nil, identifier: nil,
+                               frame: Rect(x: 180, y: 120, width: 190, height: 120), depth: 1, node: 2, end: 3)
+            let button = Element(type: "Button", label: label, value: nil, identifier: nil,
+                                 frame: Rect(x: 180, y: 164, width: 190, height: 44), depth: 2, node: 3, end: 3)
+            XCTAssertNotNil(SensitivityRules().reason(
+                touching: button, typing: false, app: Foreground(bundleID: "com.apple.mobilemail", name: "Mail"),
+                secureOnScreen: false, in: [menu, button]), label)
+        }
+        for label in ["Đăng nhập", "Chuyển tab", "Gợi ý", "Muộn hơn", "Tìm kiếm"] { XCTAssertNil(reason(label), label) }
+        XCTAssertTrue(FastVoiceDiagnosticSanitizer.containsSensitivePaymentOrAuthText("chuyển khoản cho Lan"))
+    }
+
     func testTraditionalChineseActionsRequireApproval() {
         for label in ["購買", "訂閱", "轉賬", "轉帳", "發送", "回覆", "發布", "撥打"] {
             XCTAssertNotNil(reason(label), label)

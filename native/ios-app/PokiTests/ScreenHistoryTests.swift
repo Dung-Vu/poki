@@ -525,12 +525,12 @@ final class ScreenHistoryTests: XCTestCase {
         XCTAssertEqual(spanParsed.entries.map(\.app), ["Maps"])
         XCTAssertEqual(spanParsed.entries.first?.text, "Cedar Street Bakery")
 
-        AppLocalization.shared.preference = "zh-Hans"
-        let byChineseApp = await app.runTool("screen_history", arguments: #"{"app":"备忘录"}"#)
-        XCTAssertFalse(byChineseApp.isError, byChineseApp.text)
-        let chineseAppParsed = try decodeHistoryJSON(byChineseApp.text)
-        XCTAssertEqual(chineseAppParsed.entries.map(\.app), ["备忘录"])
-        XCTAssertEqual(chineseAppParsed.entries.map(\.text), ["Buy oat milk and figs"])
+        AppLocalization.shared.preference = "vi"
+        let byAppInVietnamese = await app.runTool("screen_history", arguments: #"{"app":"Notes"}"#)
+        XCTAssertFalse(byAppInVietnamese.isError, byAppInVietnamese.text)
+        let localizedAppParsed = try decodeHistoryJSON(byAppInVietnamese.text)
+        XCTAssertEqual(localizedAppParsed.entries.map(\.app), ["Notes"])
+        XCTAssertEqual(localizedAppParsed.entries.map(\.text), ["Buy oat milk and figs"])
         AppLocalization.shared.preference = "en"
 
         let byKeyword = await app.runTool("screen_history", arguments: #"{"query":"figs"}"#)

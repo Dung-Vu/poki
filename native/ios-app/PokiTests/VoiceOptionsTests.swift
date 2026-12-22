@@ -91,11 +91,11 @@ final class VoiceOptionsTests: XCTestCase {
         }
         for key in uiKeys { assertNoBannedSymbols(AppLocalization.text(LocalizedStringResource(key)), context: "en UI key") }
 
-        for language in ["zh-Hans", "zh-Hant"] {
+        for language in ["vi"] {
             AppLocalization.shared.preference = language
-            XCTAssertEqual(AppLocalization.text("Speaking Voice"), "音色", language)
-            XCTAssertEqual(AppLocalization.text("Voice"), language == "zh-Hans" ? "语音" : "語音", "existing Voice key must remain unchanged")
-            XCTAssertEqual(LiveVoiceOption.ember.displayName, language == "zh-Hans" ? "余烬（Ember）" : "餘燼（Ember）", language)
+            XCTAssertEqual(AppLocalization.text("Speaking Voice"), "Giọng nói", language)
+            XCTAssertEqual(AppLocalization.text("Voice"), "Giọng nói", "existing Voice key must remain unchanged")
+            XCTAssertEqual(LiveVoiceOption.ember.displayName, "Ember", language)
             for option in LiveVoiceOption.allCases {
                 let name = option.displayName
                 let trait = option.personality
@@ -103,8 +103,7 @@ final class VoiceOptionsTests: XCTestCase {
                 let englishTrait = englishTraits[option] ?? ""
                 assertNoBannedSymbols(name, context: "\(option.rawValue) \(language) name")
                 assertNoBannedSymbols(trait, context: "\(option.rawValue) \(language) trait")
-                XCTAssertNotEqual(name, englishName, "\(option.rawValue) \(language) name should be localized")
-                XCTAssertTrue(name.contains(englishName), "\(option.rawValue) \(language) name should keep official name \(englishName): \(name)")
+                XCTAssertEqual(name, englishName, "\(option.rawValue) \(language) should keep its official name")
                 XCTAssertNotEqual(trait, englishTrait, "\(option.rawValue) \(language) personality should be localized")
             }
             for key in uiKeys { assertNoBannedSymbols(AppLocalization.text(LocalizedStringResource(key)), context: "\(language) UI key") }

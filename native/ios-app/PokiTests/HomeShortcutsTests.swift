@@ -99,8 +99,7 @@ final class HomeShortcutsTests: XCTestCase {
 
         for (language, title, prompt) in [
             ("en", "Star Poki", "Open the GitHub app on this iPhone, go to the JosssphZhou/poki repository, and star it. If the app is not installed, stop and ask me to install it from the App Store. Do not use a browser. If I am not signed in, stop on the login screen and let me sign in myself. If I have already starred the repository, tell me and leave it starred."),
-            ("zh-Hans", "给 Poki 点 Star", "打开这台 iPhone 上的 GitHub 应用，进入 JosssphZhou/poki 仓库页，点 Star。如果没有安装 GitHub 应用，就停下并提示我先去 App Store 安装，不要使用浏览器。如果我没有登录，就停在登录页，交给我自己登录。如果我已经点过 Star，就告诉我，不要取消。"),
-            ("zh-Hant", "給 Poki 點 Star", "打開這台 iPhone 上的 GitHub 應用程式，進入 JosssphZhou/poki 儲存庫頁面，點 Star。如果沒有安裝 GitHub 應用程式，就停下並提示我先去 App Store 安裝，不要使用瀏覽器。如果我沒有登入，就停在登入頁，交給我自己登入。如果我已經點過 Star，就告訴我，不要取消。")
+            ("vi", "Tặng sao cho Poki", "Mở ứng dụng GitHub trên iPhone này, vào kho lưu trữ JosssphZhou/poki và gắn sao. Nếu ứng dụng chưa được cài đặt, hãy dừng lại và yêu cầu tôi cài từ App Store. Không dùng trình duyệt. Nếu tôi chưa đăng nhập, hãy dừng ở màn hình đăng nhập để tôi tự đăng nhập. Nếu tôi đã gắn sao kho lưu trữ rồi, hãy báo cho tôi biết và giữ nguyên."),
         ] {
             AppLocalization.shared.preference = language
             let star = pills(routines: [routine], requests: busy + history)[1]
@@ -163,26 +162,12 @@ final class HomeShortcutsTests: XCTestCase {
             }
         }
 
-        AppLocalization.shared.preference = "zh-Hant"
-        for pill in HomeIdea.examples(for: .traditionalChinese) {
-            XCTAssertTrue(pill.prompt.hasPrefix(pill.appName + " "), "Traditional Chinese prompt should begin with localized appName \(pill.appName): \(pill.prompt)")
+        AppLocalization.shared.preference = "vi"
+        let vietnamese = HomeIdea.examples
+        XCTAssertEqual(vietnamese.first?.text, "Nhắn nhóm là tôi đến muộn")
+        for pill in vietnamese {
+            XCTAssertTrue(pill.prompt.hasPrefix(pill.appName + " "), "The prompt should begin with the app's name: \(pill.prompt)")
         }
-
-        AppLocalization.shared.preference = "zh-Hans"
-        let chinesePills = HomeIdea.examples(for: .simplifiedChinese)
-        XCTAssertEqual(chinesePills.first?.text, "发消息")
-        XCTAssertEqual(chinesePills.first?.prompt, "用微信发一条消息给")
-
-        AppLocalization.shared.preference = "en"
-        for pill in HomeIdea.examples(for: .simplifiedChinese) {
-            XCTAssertFalse(pill.text.unicodeScalars.contains { $0.properties.isIdeographic }, "English text should not contain CJK: \(pill.text)")
-            XCTAssertFalse(pill.prompt.unicodeScalars.contains { $0.properties.isIdeographic }, "English prompt should not contain CJK: \(pill.prompt)")
-        }
-
-        AppLocalization.shared.preference = "zh-Hant"
-        let traditionalChinesePills = HomeIdea.examples(for: .simplifiedChinese)
-        XCTAssertEqual(traditionalChinesePills.first?.text, "傳訊息")
-        XCTAssertEqual(traditionalChinesePills.first?.prompt, "用微信傳一則訊息給")
 
         AppLocalization.shared.preference = "en"
     }
@@ -190,7 +175,7 @@ final class HomeShortcutsTests: XCTestCase {
     func testTappingHomeShortcutAfterSwitchingLanguageProducesLocalizedPrompt() throws {
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         var picked: [String] = []
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         HomeShortcutStore.shared.refresh(sessions: [], routines: [])
         let window = UIWindow(windowScene: scene)
         window.frame = scene.screen.bounds
@@ -230,18 +215,20 @@ final class HomeShortcutsTests: XCTestCase {
         }
 
         AppLocalization.shared.preference = "en"
-        settle { accessibilityElement(in: window, identifier: "home.idea.com.tinyspeck.chatlyio") != nil }
+        settle {
+            accessibilityElement(in: window, identifier: "home.idea.com.tinyspeck.chatlyio")?.accessibilityLabel?.contains("Tell the team") == true
+        }
         let slack = try XCTUnwrap(accessibilityElement(in: window, identifier: "home.idea.com.tinyspeck.chatlyio"))
         XCTAssertTrue(slack.accessibilityActivate())
         XCTAssertEqual(picked.last, "Slack Tell the team I’m late")
 
-        AppLocalization.shared.preference = "zh-Hant"
+        AppLocalization.shared.preference = "vi"
         settle {
-            accessibilityElement(in: window, identifier: "home.idea.com.apple.MobileSMS")?.accessibilityLabel?.hasPrefix("訊息") == true
+            accessibilityElement(in: window, identifier: "home.idea.com.apple.MobileSMS")?.accessibilityLabel?.contains("Nhắn") == true
         }
         let messages = try XCTUnwrap(accessibilityElement(in: window, identifier: "home.idea.com.apple.MobileSMS"))
         XCTAssertTrue(messages.accessibilityActivate())
-        XCTAssertTrue(picked.last?.hasPrefix("訊息 ") == true, "Expected Traditional Chinese app name in prompt, got \(picked.last ?? "nil")")
+        XCTAssertTrue(picked.last?.hasPrefix("Messages Nhắn") == true, "Expected the Vietnamese in prompt, got \(picked.last ?? "nil")")
     }
 
     func testAnAppIsFoundAtTheStartOfARequest() {
@@ -318,5 +305,9 @@ final class HomeShortcutsTests: XCTestCase {
         }
         XCTAssertTrue(HomeShortcuts.isPrivate("Pay $12 for parking"))
         XCTAssertTrue(HomeShortcuts.isPrivate("Text Sam “running late”"))
+        for request in ["Chuyển khoản cho Lan", "Mật khẩu Wi-Fi là gì", "Gửi 50k cho Nam", "Nhắn mẹ mình về muộn"] {
+            XCTAssertTrue(HomeShortcuts.isPrivate(request), request)
+        }
+        XCTAssertFalse(HomeShortcuts.isPrivate("Mở cài đặt xem thời tiết"))
     }
 }

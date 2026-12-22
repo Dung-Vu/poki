@@ -8,6 +8,12 @@
             "state": "translated",
             "value": "Newest Messages"
           }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tin nhắn mới nhất"
+          }
         }
       }
     }

@@ -1,6 +1,16 @@
 import Foundation
 import PiSwiftAI
 
+/// PokiTests still cover the code of the providers this personal build retired, so `app-tests.sh` launches
+/// Poki with `-PokiTestsRetiredProviders YES`. Always off in a release build.
+enum PokiTestsRetired {
+    #if DEBUG
+    static let on = UserDefaults.standard.bool(forKey: "PokiTestsRetiredProviders")
+    #else
+    static let on = false
+    #endif
+}
+
 /// The model providers the chat can use with the owner's own key or account (ESP-171 board "M Model").
 /// The wired ones run through pi (PiLoop); the others store their key and address for a later step.
 enum ModelProvider: String, CaseIterable, Identifiable, Sendable {
@@ -9,7 +19,8 @@ enum ModelProvider: String, CaseIterable, Identifiable, Sendable {
 
     /// The providers this personal build offers: AGY Bridge (saved as a Custom Endpoint) for chat, and a
     /// Gemini key for Gemini Live voice. The other cases stay only so stored settings still decode.
-    static let allCases: [ModelProvider] = [.custom, .gemini]
+    static let allCases: [ModelProvider] = PokiTestsRetired.on
+        ? [.anthropic, .openai, .chatgpt, .deepseek, .gemini, .openrouter, .custom] : [.custom, .gemini]
 
     /// A stored provider this build no longer offers falls back to the custom endpoint.
     var offered: ModelProvider { Self.allCases.contains(self) ? self : .custom }

@@ -46,7 +46,7 @@ final class HealthRelayLoopbackTests: XCTestCase {
 
     /// 1. Simplified and Traditional Chinese UI must localize `AppModel.noRelay` in
     /// `Issue.current(model)`, `PokiDetailsView` ("需要处理"), and `SetupSettingsPage` without raw English.
-    func testChineseUILocalizesNoRelayProblemInIssuesDetailsAndSetup() async throws {
+    func testVietnameseUILocalizesNoRelayProblemInIssuesDetailsAndSetup() async throws {
         try resetIsolatedState()
         XCTAssertFalse(ModelKeys.hasUsableKey(in: storage.storage), "test precondition: no usable model key")
 
@@ -58,47 +58,47 @@ final class HealthRelayLoopbackTests: XCTestCase {
 
         XCTAssertEqual(model.problem, AppModel.noRelay)
 
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         let issues = Issue.current(model)
         let problemIssue = try XCTUnwrap(issues.first { $0.id == "problem" })
-        XCTAssertEqual(problemIssue.title, "需要处理")
-        XCTAssertTrue(problemIssue.text.contains("外部连接"), "expected zh-Hans translation, got: \(problemIssue.text)")
-        XCTAssertTrue(problemIssue.text.contains("远程连接服务"), "expected zh-Hans translation, got: \(problemIssue.text)")
+        XCTAssertEqual(problemIssue.title, "Cần chú ý")
+        XCTAssertTrue(problemIssue.text.contains("Kết nối bên ngoài"), "expected Vietnamese translation, got: \(problemIssue.text)")
+        XCTAssertTrue(problemIssue.text.contains("địa chỉ relay"), "expected Vietnamese translation, got: \(problemIssue.text)")
         XCTAssertFalse(problemIssue.text.contains("Enter your relay"), "raw English leaked: \(problemIssue.text)")
         XCTAssertFalse(problemIssue.text.contains("External Connections"), "raw English leaked: \(problemIssue.text)")
 
         let detailsLabels = try await renderedLabels(
             of: PokiDetailsView(openSetup: {}, path: .constant(NavigationPath())),
             model: model,
-            waitFor: { $0.contains { $0.contains("需要处理") } }
+            waitFor: { $0.contains { $0.contains("Cần chú ý") } }
         )
-        XCTAssertTrue(detailsLabels.contains { $0.contains("外部连接") && $0.contains("远程连接服务") },
-                      "PokiDetailsView must render localized zh-Hans noRelay: \(detailsLabels)")
+        XCTAssertTrue(detailsLabels.contains { $0.contains("Kết nối bên ngoài") && $0.contains("địa chỉ relay") },
+                      "PokiDetailsView must render Vietnamese noRelay: \(detailsLabels)")
         XCTAssertFalse(detailsLabels.contains { $0.contains("Enter your relay") || $0.contains("External Connections") },
                        "PokiDetailsView must not leak English noRelay: \(detailsLabels)")
 
         let setupLabels = try await renderedLabels(
             of: NavigationStack { SetupSettingsPage(path: .constant(NavigationPath())) },
             model: model,
-            waitFor: { $0.contains { $0.contains("外部连接") } }
+            waitFor: { $0.contains { $0.contains("Kết nối bên ngoài") } }
         )
-        XCTAssertTrue(setupLabels.contains { $0.contains("外部连接") && $0.contains("远程连接服务") },
-                      "Setup footer must localize noRelay in zh-Hans: \(setupLabels)")
+        XCTAssertTrue(setupLabels.contains { $0.contains("Kết nối bên ngoài") && $0.contains("địa chỉ relay") },
+                      "Setup footer must localize noRelay in Vietnamese: \(setupLabels)")
         XCTAssertFalse(setupLabels.contains { $0.contains("Enter your relay") || $0.contains("External Connections") },
                        "Setup footer must not leak English noRelay: \(setupLabels)")
 
-        AppLocalization.shared.preference = "zh-Hant"
+        AppLocalization.shared.preference = "vi"
         let traditionalIssue = try XCTUnwrap(Issue.current(model).first { $0.id == "problem" })
-        XCTAssertTrue(traditionalIssue.text.contains("外部連線"), "expected zh-Hant translation, got: \(traditionalIssue.text)")
+        XCTAssertTrue(traditionalIssue.text.contains("Kết nối bên ngoài"), "expected Vietnamese translation, got: \(traditionalIssue.text)")
         XCTAssertFalse(traditionalIssue.text.contains("Enter your relay"), "raw English leaked: \(traditionalIssue.text)")
     }
 
     /// 2. Simplified Chinese UI must localize `RelayStatus.offline(why)` across `RelayView`,
     /// `AgentsAndRelayView`, and `Issue.current(model)`, and disabling the relay switch
     /// must settle to `.off` (not `.offline("stopped")`) and remove the offline issue.
-    func testChineseUILocalizesRelayOfflineStatusAcrossViewsAndDisablingClearsIssue() async throws {
+    func testVietnameseUILocalizesRelayOfflineStatusAcrossViewsAndDisablingClearsIssue() async throws {
         try resetIsolatedState()
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
 
         let model = makeModel()
         defer { model.stopSession() }
@@ -117,10 +117,10 @@ final class HealthRelayLoopbackTests: XCTestCase {
         let relayLabels = try await renderedLabels(
             of: NavigationStack { RelayView(back: {}) },
             model: model,
-            waitFor: { $0.contains { $0.contains("离线") } }
+            waitFor: { $0.contains { $0.contains("Ngoại tuyến") } }
         )
         let relayJoined = relayLabels.joined(separator: " | ")
-        XCTAssertTrue(relayLabels.contains { $0.contains("离线") && $0.contains("无法连接到远程连接服务") },
+        XCTAssertTrue(relayLabels.contains { $0.contains("Ngoại tuyến") && $0.contains("Không thể kết nối với máy chủ chuyển tiếp") },
                       "RelayView must show localized Offline reason: \(relayJoined)")
         for leaked in leakedTokens {
             XCTAssertFalse(relayJoined.contains(leaked), "RelayView leaked raw English '\(leaked)': \(relayJoined)")
@@ -129,18 +129,18 @@ final class HealthRelayLoopbackTests: XCTestCase {
         let detailsAgentsLabels = try await renderedLabels(
             of: NavigationStack { AgentsAndRelayView(path: .constant(NavigationPath())) },
             model: model,
-            waitFor: { $0.contains { $0.contains("离线") } }
+            waitFor: { $0.contains { $0.contains("Ngoại tuyến") } }
         )
         let detailsAgentsJoined = detailsAgentsLabels.joined(separator: " | ")
-        XCTAssertTrue(detailsAgentsLabels.contains { $0.contains("离线") && $0.contains("无法连接到远程连接服务") },
+        XCTAssertTrue(detailsAgentsLabels.contains { $0.contains("Ngoại tuyến") && $0.contains("Không thể kết nối với máy chủ chuyển tiếp") },
                       "AgentsAndRelayView must show localized Offline reason: \(detailsAgentsJoined)")
         for leaked in leakedTokens {
             XCTAssertFalse(detailsAgentsJoined.contains(leaked), "AgentsAndRelayView leaked raw English '\(leaked)': \(detailsAgentsJoined)")
         }
 
         let relayIssue = try XCTUnwrap(Issue.current(model).first { $0.id == "relay" })
-        XCTAssertEqual(relayIssue.title, "智能体无法连接此 iPhone")
-        XCTAssertTrue(relayIssue.text.contains("无法连接到远程连接服务"), relayIssue.text)
+        XCTAssertEqual(relayIssue.title, "Agent không thể kết nối với iPhone này")
+        XCTAssertTrue(relayIssue.text.contains("Không thể kết nối với máy chủ chuyển tiếp"), relayIssue.text)
         for leaked in leakedTokens {
             XCTAssertFalse(relayIssue.text.contains(leaked), "Issue.current relay text leaked English '\(leaked)': \(relayIssue.text)")
         }
@@ -157,12 +157,12 @@ final class HealthRelayLoopbackTests: XCTestCase {
         let disabledRelayLabels = try await renderedLabels(
             of: NavigationStack { RelayView(back: {}) },
             model: model,
-            waitFor: { $0.contains { $0.contains("关闭") } }
+            waitFor: { $0.contains { $0.contains("Tắt") } }
         )
         XCTAssertEqual(model.relayStatus, .off, "disabling relay must stay .off after core.stop() settles")
         XCTAssertFalse(Issue.current(model).contains { $0.id == "relay" },
                        "disabling relay intentionally must not show an offline issue")
-        XCTAssertFalse(disabledRelayLabels.joined(separator: " | ").contains("离线"),
+        XCTAssertFalse(disabledRelayLabels.joined(separator: " | ").contains("Ngoại tuyến"),
                        "RelayView must show Off instead of Offline when disabled: \(disabledRelayLabels)")
     }
 
@@ -171,7 +171,7 @@ final class HealthRelayLoopbackTests: XCTestCase {
     /// preserving unrelated problems like `noRelay`. Both `PokiDetailsView` and `SetupSettingsPage`
     /// must stop showing the stale loopback banner after recovery.
     func testWorkingLoopbackClearsStaleLoopbackProblemAndTunnelAttention() async throws {
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         ModelKeys.setCustomURL("http://127.0.0.1:9/v1", in: storage.storage)
         ModelKeys.setCustomModel("fake-model", in: storage.storage)
         ModelKeys.setSelectedProvider(.custom, in: storage.storage)
@@ -195,17 +195,17 @@ final class HealthRelayLoopbackTests: XCTestCase {
         let recoveredDetails = try await renderedLabels(
             of: PokiDetailsView(openSetup: {}, path: .constant(NavigationPath())),
             model: model,
-            waitFor: { $0.contains { $0.contains("外部连接") } }
+            waitFor: { $0.contains { $0.contains("Kết nối bên ngoài") } }
         )
-        XCTAssertFalse(recoveredDetails.contains { $0.contains("需要处理") || $0.contains("选择并开启本地连接") },
+        XCTAssertFalse(recoveredDetails.contains { $0.contains("Cần chú ý") || $0.contains("Chọn và bật kết nối cục bộ") },
                        "PokiDetailsView must not show stale loopback issue after recovery: \(recoveredDetails)")
 
         let recoveredSetup = try await renderedLabels(
             of: NavigationStack { SetupSettingsPage(path: .constant(NavigationPath())) },
             model: model,
-            waitFor: { $0.contains { $0.contains("自动化") } }
+            waitFor: { $0.contains { $0.contains("Tự động hóa") } }
         )
-        XCTAssertFalse(recoveredSetup.contains { $0.contains("选择并开启本地连接") || $0.contains("内置本地连接已关闭") },
+        XCTAssertFalse(recoveredSetup.contains { $0.contains("Chọn và bật kết nối cục bộ") || $0.contains("Kết nối cục bộ đang tắt") },
                        "SetupSettingsPage must not show stale loopback footer after recovery: \(recoveredSetup)")
 
         // Another-VPN tunnelAttention set while loopback is down must clear once external loopback works.
@@ -247,7 +247,7 @@ final class HealthRelayLoopbackTests: XCTestCase {
     /// false-report loopback or stale built-in tunnel errors in `Issue.current`, `PokiDetailsView`,
     /// `SetupSettingsPage`, or `SetupStepPage(step: .loopback)`.
     func testWorkingExternalLoopbackHidesStaleBuiltInTunnelErrorAndExternalBuildIssues() async throws {
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         ModelKeys.setCustomURL("http://127.0.0.1:9/v1", in: storage.storage)
         ModelKeys.setCustomModel("fake-model", in: storage.storage)
         ModelKeys.setSelectedProvider(.custom, in: storage.storage)
@@ -263,23 +263,23 @@ final class HealthRelayLoopbackTests: XCTestCase {
         XCTAssertEqual(externalBuildModel.setup.loopback, .proxy)
         XCTAssertTrue(externalBuildModel.sessionOn, "working external loopback must allow session start")
         XCTAssertNil(externalBuildModel.problem, "working external loopback must not set a local connection problem")
-        XCTAssertEqual(Health.loopback(externalBuildModel).word, "开启")
+        XCTAssertEqual(Health.loopback(externalBuildModel).word, "Bật")
         XCTAssertFalse(Issue.current(externalBuildModel).contains { $0.id == "problem" || $0.id == "loopback" || $0.id == "proxy" })
 
         let externalDetailsLabels = try await renderedLabels(
             of: PokiDetailsView(openSetup: {}, path: .constant(NavigationPath())),
             model: externalBuildModel,
-            waitFor: { $0.contains { $0.contains("外部连接") } }
+            waitFor: { $0.contains { $0.contains("Kết nối bên ngoài") } }
         )
-        XCTAssertFalse(externalDetailsLabels.contains { $0.contains("需要处理") || $0.contains("本地连接已关闭") },
+        XCTAssertFalse(externalDetailsLabels.contains { $0.contains("Cần chú ý") || $0.contains("Loopback đang tắt") },
                        "PokiDetailsView must not show loopback error on working external build: \(externalDetailsLabels)")
 
         let externalSetupLabels = try await renderedLabels(
             of: NavigationStack { SetupSettingsPage(path: .constant(NavigationPath())) },
             model: externalBuildModel,
-            waitFor: { $0.contains { $0.contains("自动化") } }
+            waitFor: { $0.contains { $0.contains("Tự động hóa") } }
         )
-        XCTAssertFalse(externalSetupLabels.contains { $0.contains("内置本地连接已关闭") || $0.contains("选择并开启本地连接") },
+        XCTAssertFalse(externalSetupLabels.contains { $0.contains("Kết nối cục bộ đang tắt") || $0.contains("Chọn và bật kết nối cục bộ") },
                        "SetupSettingsPage must not show loopback error on working external build: \(externalSetupLabels)")
 
         // Built-in build (`tunnel.available == true`) with persisted `.builtIn` whose tunnel failed:
@@ -302,12 +302,12 @@ final class HealthRelayLoopbackTests: XCTestCase {
         let loopbackStepLabels = try await renderedLabels(
             of: NavigationStack { SetupStepPage(step: .loopback) },
             model: tunnelModel,
-            waitFor: { $0.contains { $0.contains("本地连接已开启") } }
+            waitFor: { $0.contains { $0.contains("Loopback đang bật") } }
         )
         let loopbackStepJoined = loopbackStepLabels.joined(separator: " | ")
-        XCTAssertTrue(loopbackStepLabels.contains { $0.contains("本地连接已开启") },
+        XCTAssertTrue(loopbackStepLabels.contains { $0.contains("Loopback đang bật") },
                       "Loopback step must show working status: \(loopbackStepJoined)")
-        XCTAssertFalse(loopbackStepJoined.contains("模拟器不支持") || loopbackStepJoined.contains("The local VPN needs"),
+        XCTAssertFalse(loopbackStepJoined.contains("VPN cục bộ không chạy trên Simulator") || loopbackStepJoined.contains("The local VPN needs"),
                        "Loopback step must hide stale built-in tunnel error while external loopback works: \(loopbackStepJoined)")
 
         // Even if `.builtIn` is still present while external loopback is already working, opening
@@ -323,7 +323,7 @@ final class HealthRelayLoopbackTests: XCTestCase {
         _ = try await renderedLabels(
             of: NavigationStack { SetupStepPage(step: .loopback) },
             model: guardStepModel,
-            waitFor: { $0.contains { $0.contains("本地连接已开启") } }
+            waitFor: { $0.contains { $0.contains("Loopback đang bật") } }
         )
         await Task.yield()
         XCTAssertEqual(guardStepModel.tunnel.state, .off,
@@ -359,39 +359,39 @@ final class HealthRelayLoopbackTests: XCTestCase {
     /// 5. All PokiCore `RelayStatus.offline(why)` reasons (including unknown short English words)
     /// and pairing-refusal reasons (via `Issue.localizedProblem` and `Issue.current(model)` /
     /// `PokiDetailsView`) must render cleanly in Chinese with ZERO raw English reason leaks.
-    func testAllRelayOfflineAndPairingReasonsNeverLeakRawEnglishInChinese() async throws {
-        let relaySamples: [(raw: String, expectedZhHans: String)] = [
-            ("stopped", "已停止"),
-            ("Poki is shutting down", "Poki 正在关闭"),
-            ("connecting to the relay did not finish within 15 s", "连接远程连接服务超时"),
-            ("the relay's challenge did not finish within 15 s", "远程连接服务响应超时"),
-            ("the relay's ready did not finish within 15 s", "远程连接服务响应超时"),
-            ("the relay sent no challenge", "远程连接服务返回了异常响应"),
-            ("the relay refused the phone: bad_signature", "远程连接服务认证失败"),
-            ("the relay refused the phone: 403", "远程连接服务拒绝了此 iPhone（403）"),
-            ("the relay refused the phone: rejected", "远程连接服务拒绝了此 iPhone 的连接"),
-            ("the relay refused the phone: unsupported_version", "远程连接服务协议版本不兼容"),
-            ("the relay closed the connection: replaced", "连接已被新会话替代"),
-            ("the relay closed the connection: timeout", "远程连接服务响应超时"),
-            ("the relay closed the connection: overloaded", "远程连接服务暂时繁忙"),
-            ("the relay closed the connection: unexpected_eof", "远程连接服务关闭了连接"),
-            ("the relay closed the connection: no reason", "远程连接服务关闭了连接"),
-            ("Error Domain=NSURLErrorDomain Code=-1009 \"The Internet connection appears to be offline.\"", "无网络连接"),
-            ("Error Domain=NSURLErrorDomain Code=-1001 \"The request timed out.\"", "连接超时"),
-            ("Error Domain=NSURLErrorDomain Code=-1003 \"A server with the specified hostname could not be found.\"", "找不到远程连接服务地址"),
-            ("Error Domain=NSURLErrorDomain Code=-1004 \"Could not connect to the server.\"", "无法连接到远程连接服务"),
-            ("Error Domain=NSPOSIXErrorDomain Code=57 \"Socket is not connected\"", "连接已中断"),
-            ("Error Domain=NSURLErrorDomain Code=-1200 \"An SSL error has occurred\"", "安全连接失败"),
-            ("some unrecognized upstream failure", "连接失败"),
+    func testAllRelayOfflineAndPairingReasonsNeverLeakRawEnglishInVietnamese() async throws {
+        let relaySamples: [(raw: String, expectedVietnamese: String)] = [
+            ("stopped", "Đã dừng"),
+            ("Poki is shutting down", "Đang tắt Poki"),
+            ("connecting to the relay did not finish within 15 s", "Hết thời gian kết nối với máy chủ chuyển tiếp"),
+            ("the relay's challenge did not finish within 15 s", "Máy chủ chuyển tiếp không phản hồi kịp thời"),
+            ("the relay's ready did not finish within 15 s", "Máy chủ chuyển tiếp không phản hồi kịp thời"),
+            ("the relay sent no challenge", "Phản hồi không mong đợi từ máy chủ chuyển tiếp"),
+            ("the relay refused the phone: bad_signature", "Xác thực relay thất bại"),
+            ("the relay refused the phone: 403", "Máy chủ chuyển tiếp đã từ chối iPhone này (403)"),
+            ("the relay refused the phone: rejected", "Máy chủ chuyển tiếp đã từ chối iPhone này"),
+            ("the relay refused the phone: unsupported_version", "Phiên bản giao thức relay không tương thích"),
+            ("the relay closed the connection: replaced", "Kết nối đã được thay thế bằng phiên mới hơn"),
+            ("the relay closed the connection: timeout", "Máy chủ chuyển tiếp không phản hồi kịp thời"),
+            ("the relay closed the connection: overloaded", "Máy chủ chuyển tiếp tạm thời đang bận"),
+            ("the relay closed the connection: unexpected_eof", "Máy chủ chuyển tiếp đã đóng kết nối"),
+            ("the relay closed the connection: no reason", "Máy chủ chuyển tiếp đã đóng kết nối"),
+            ("Error Domain=NSURLErrorDomain Code=-1009 \"The Internet connection appears to be offline.\"", "Không có kết nối internet"),
+            ("Error Domain=NSURLErrorDomain Code=-1001 \"The request timed out.\"", "Hết thời gian kết nối"),
+            ("Error Domain=NSURLErrorDomain Code=-1003 \"A server with the specified hostname could not be found.\"", "Không tìm thấy máy chủ chuyển tiếp"),
+            ("Error Domain=NSURLErrorDomain Code=-1004 \"Could not connect to the server.\"", "Không thể kết nối với máy chủ chuyển tiếp"),
+            ("Error Domain=NSPOSIXErrorDomain Code=57 \"Socket is not connected\"", "Kết nối bị gián đoạn"),
+            ("Error Domain=NSURLErrorDomain Code=-1200 \"An SSL error has occurred\"", "Kết nối bảo mật thất bại"),
+            ("some unrecognized upstream failure", "Kết nối thất bại"),
         ]
 
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         for sample in relaySamples {
             let reason = Health.relayOfflineReason(sample.raw)
-            XCTAssertEqual(reason, sample.expectedZhHans, "raw: \(sample.raw)")
+            XCTAssertEqual(reason, sample.expectedVietnamese, "raw: \(sample.raw)")
             let statusText = Health.relayStatusText(.offline(sample.raw))
-            XCTAssertTrue(statusText.hasPrefix("离线"), "statusText: \(statusText)")
-            XCTAssertTrue(statusText.contains(sample.expectedZhHans), "statusText: \(statusText)")
+            XCTAssertTrue(statusText.hasPrefix("Ngoại tuyến"), "statusText: \(statusText)")
+            XCTAssertTrue(statusText.contains(sample.expectedVietnamese), "statusText: \(statusText)")
             for leaked in ["Error Domain=", "rejected", "unexpected_eof", "unsupported_version", "overloaded", "timeout"] {
                 XCTAssertFalse(statusText.contains(leaked), "raw English '\(leaked)' leaked into: \(statusText)")
             }
@@ -399,11 +399,11 @@ final class HealthRelayLoopbackTests: XCTestCase {
 
         // Pairing refusal via `Issue.localizedProblem` must translate known reasons and drop unknown English.
         let refusedCert = Issue.localizedProblem("The phone refused the pairing (invalid cert). Pair again in Setup.")
-        XCTAssertTrue(refusedCert.contains("重新配对") && refusedCert.contains("配对证书已失效或不受信任"), refusedCert)
+        XCTAssertTrue(refusedCert.contains("ghép nối lại") && refusedCert.contains("chứng chỉ ghép nối không còn được tin cậy"), refusedCert)
         XCTAssertFalse(refusedCert.contains("invalid cert") || refusedCert.contains("The phone refused"), refusedCert)
 
         let refusedUnknown = Issue.localizedProblem("The phone refused the pairing (x509 verify mismatch). Pair again in Setup.")
-        XCTAssertTrue(refusedUnknown.contains("重新配对"), refusedUnknown)
+        XCTAssertTrue(refusedUnknown.contains("ghép nối lại"), refusedUnknown)
         XCTAssertFalse(refusedUnknown.contains("x509") || refusedUnknown.contains("mismatch") || refusedUnknown.contains("The phone refused"), refusedUnknown)
 
         // Pairing trouble surfaced through `Issue.current(model)` and `PokiDetailsView` must also hide raw English.
@@ -419,32 +419,32 @@ final class HealthRelayLoopbackTests: XCTestCase {
         model.runnerChanged(RunnerStatus(state: "failed", detail: "invalid cert from peer", code: "pairing"))
 
         let pairingIssue = try XCTUnwrap(Issue.current(model).first { $0.id == "pairing" })
-        XCTAssertEqual(pairingIssue.title, "重新配对此 iPhone")
-        XCTAssertTrue(pairingIssue.text.contains("配对证书已失效或不受信任"), pairingIssue.text)
+        XCTAssertEqual(pairingIssue.title, "Ghép nối lại iPhone này")
+        XCTAssertTrue(pairingIssue.text.contains("chứng chỉ ghép nối không còn được tin cậy"), pairingIssue.text)
         XCTAssertFalse(pairingIssue.text.contains("invalid cert"), "raw English leaked in pairing issue: \(pairingIssue.text)")
 
         let detailsLabels = try await renderedLabels(
             of: PokiDetailsView(openSetup: {}, path: .constant(NavigationPath())),
             model: model,
-            waitFor: { $0.contains { $0.contains("重新配对此 iPhone") } }
+            waitFor: { $0.contains { $0.contains("Ghép nối lại iPhone này") } }
         )
         let detailsJoined = detailsLabels.joined(separator: " | ")
-        XCTAssertTrue(detailsJoined.contains("配对证书已失效或不受信任"), "PokiDetailsView must localize pairing reason: \(detailsJoined)")
+        XCTAssertTrue(detailsJoined.contains("chứng chỉ ghép nối không còn được tin cậy"), "PokiDetailsView must localize pairing reason: \(detailsJoined)")
         XCTAssertFalse(detailsJoined.contains("invalid cert"), "PokiDetailsView leaked raw English pairing reason: \(detailsJoined)")
 
-        // Unrecognized English pairing detail must also be summarized cleanly in Chinese without leaking raw text.
+        // Unrecognized English pairing detail must also be summarized cleanly in Vietnamese without leaking raw text.
         model.runnerChanged(RunnerStatus(state: "failed", detail: "x509 verify mismatch", code: "pairing"))
         let unknownPairingIssue = try XCTUnwrap(Issue.current(model).first { $0.id == "pairing" })
-        XCTAssertTrue(unknownPairingIssue.text.contains("重新配对"), unknownPairingIssue.text)
+        XCTAssertTrue(unknownPairingIssue.text.localizedCaseInsensitiveContains("ghép nối lại"), unknownPairingIssue.text)
         XCTAssertFalse(unknownPairingIssue.text.contains("x509") || unknownPairingIssue.text.contains("mismatch"),
                        "unrecognized English pairing reason leaked: \(unknownPairingIssue.text)")
 
-        AppLocalization.shared.preference = "zh-Hant"
-        XCTAssertEqual(Health.relayOfflineReason("Error Domain=NSURLErrorDomain Code=-1004 \"Could not connect to the server.\""), "無法連線至遠端連線服務")
-        XCTAssertEqual(Health.relayOfflineReason("the relay refused the phone: rejected"), "遠端連線服務拒絕了此 iPhone 的連線")
-        let refusedCertHant = Issue.localizedProblem("The phone refused the pairing (invalid cert). Pair again in Setup.")
-        XCTAssertTrue(refusedCertHant.contains("重新配對") && refusedCertHant.contains("配對憑證已失效或不受信任"), refusedCertHant)
-        XCTAssertFalse(refusedCertHant.contains("invalid cert"), refusedCertHant)
+        AppLocalization.shared.preference = "vi"
+        XCTAssertEqual(Health.relayOfflineReason("Error Domain=NSURLErrorDomain Code=-1004 \"Could not connect to the server.\""), "Không thể kết nối với máy chủ chuyển tiếp")
+        XCTAssertEqual(Health.relayOfflineReason("the relay refused the phone: rejected"), "Máy chủ chuyển tiếp đã từ chối iPhone này")
+        let refusedCertAgain = Issue.localizedProblem("The phone refused the pairing (invalid cert). Pair again in Setup.")
+        XCTAssertTrue(refusedCertAgain.contains("ghép nối lại") && refusedCertAgain.contains("chứng chỉ ghép nối không còn được tin cậy"), refusedCertAgain)
+        XCTAssertFalse(refusedCertAgain.contains("invalid cert"), refusedCertAgain)
     }
 
     /// 6. Explicit isolated `PokiStorage` instances never inherit or mutate a pre-configured outer
@@ -459,7 +459,7 @@ final class HealthRelayLoopbackTests: XCTestCase {
         ModelKeys.setSelectedProvider(.openai, in: outer)
         RelayAddress.setSaved(RelayAddress("https://host-relay.example"), in: outer)
         let outerLocalization = AppLocalization(storage: outer)
-        outerLocalization.preference = "zh-Hans"
+        outerLocalization.preference = "vi"
         let hostPairingData = Data("host-pairing-record".utf8)
         try hostPairingData.write(to: outer.pairingFileURL)
         let outerLegacyCodexAccount = "cli|aaaaaaaaaaaaaaaa"
@@ -513,11 +513,11 @@ final class HealthRelayLoopbackTests: XCTestCase {
 
             // P1: Mutate localization and keys that are absent in outer storage inside inner storage.
             let innerLocalization = AppLocalization(storage: innerStorage)
-            innerLocalization.preference = "zh-Hant"
+            innerLocalization.preference = "vi"
             model.approvalMode = .off
             try ModelKeys.save("inner-only-anthropic-key", for: .anthropic, storage: innerStorage)
-            XCTAssertEqual(innerStorage.defaults.string(forKey: AppLocalization.key), "zh-Hant")
-            XCTAssertEqual(innerStorage.appGroupDefaults.string(forKey: AppLocalization.effectiveKey), "zh-Hant")
+            XCTAssertEqual(innerStorage.defaults.string(forKey: AppLocalization.key), "vi")
+            XCTAssertEqual(innerStorage.appGroupDefaults.string(forKey: AppLocalization.effectiveKey), "vi")
         }
 
         // Verify outer storage's existing values remained completely intact.
@@ -525,8 +525,8 @@ final class HealthRelayLoopbackTests: XCTestCase {
         XCTAssertEqual(ModelKeys.selectedProvider(in: outer), .openai)
         XCTAssertEqual(RelayAddress.saved(in: outer)?.origin.absoluteString, "https://host-relay.example")
         XCTAssertTrue(ModelKeys.hasUsableKey(in: outer))
-        XCTAssertEqual(outer.defaults.string(forKey: AppLocalization.key), "zh-Hans")
-        XCTAssertEqual(outer.appGroupDefaults.string(forKey: AppLocalization.effectiveKey), "zh-Hans")
+        XCTAssertEqual(outer.defaults.string(forKey: AppLocalization.key), "vi")
+        XCTAssertEqual(outer.appGroupDefaults.string(forKey: AppLocalization.effectiveKey), "vi")
         XCTAssertEqual(try Data(contentsOf: outer.pairingFileURL), hostPairingData)
         XCTAssertNotNil(try Keychain.read(outerLegacyCodexAccount, service: outer.codexService), "outer legacy Codex entry must remain untouched by inner migration")
         XCTAssertEqual(CodexAccount.prepareStorage(storage: outer), .migrated)

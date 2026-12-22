@@ -71,12 +71,12 @@ final class TextAttachmentTests: XCTestCase {
         let saved = AppLocalization.shared.preference
         defer { AppLocalization.shared.preference = saved }
         let keys: [LocalizedStringResource] = ["Text files must be 100 KB or smaller.", "This text file must use UTF-8 encoding.", "Only images, PDFs, JSON, Markdown, and plain text files can be added."]
-        for language in ["zh-Hans", "zh-Hant"] {
+        for language in ["vi"] {
             AppLocalization.shared.preference = language
             for key in keys {
                 let value = AppLocalization.text(key)
                 XCTAssertFalse(value.hasPrefix("Text files") || value.hasPrefix("This text") || value.hasPrefix("Only images"))
-                XCTAssertTrue(value.contains(language == "zh-Hans" ? "文件" : "檔案"))
+                XCTAssertTrue(value.localizedCaseInsensitiveContains("file"))
             }
         }
     }

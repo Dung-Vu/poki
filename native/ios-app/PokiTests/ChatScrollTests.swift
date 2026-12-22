@@ -176,10 +176,10 @@ final class ChatScrollTests: XCTestCase {
 
     func testVoiceOnlyConversationShowsNewestButtonWhenReadingBackAndReturnsToBottom() async throws {
         URLProtocol.registerClass(BridgeStub.self)
-        let savedBridge = VoiceBridge.saved
+        let isolated = try IsolatedTestStorage(prefix: "chat-scroll-voice")
         defer {
-            VoiceBridge.saved = savedBridge
             URLProtocol.unregisterClass(BridgeStub.self)
+            try? isolated.tearDown()
         }
 
         let time = FakeTime()
@@ -195,14 +195,15 @@ final class ChatScrollTests: XCTestCase {
                 return connection
             },
             time: time.clock,
-            recentAppAudio: { nil }
+            recentAppAudio: { nil },
+            storage: isolated.storage
         )
         voice.onConversationEnded = { _, _ in }
         XCTAssertTrue(voice.setBridge(BridgeStub.address))
         defer { voice.stop() }
 
         await voice.start(microphone: false)
-        let connection = try XCTUnwrap(link)
+        let connection = try XCTUnwrap(link, "The talk did not open a connection: \(voice.phase)")
         connection.play(["type": "session.created"])
         for i in 0..<20 {
             connection.play(

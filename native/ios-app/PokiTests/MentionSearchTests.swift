@@ -56,7 +56,7 @@ final class MentionSearchTests: XCTestCase {
         let saved = AppLocalization.shared.preference
         defer { AppLocalization.shared.preference = saved }
         let dianping = "com.dianping.dpscope"
-        for (language, expected) in [("zh-Hant", "大眾點評"), ("zh-Hans", "大众点评"), ("en", "大众点评")] {
+        for (language, expected) in [("vi", "大众点评"), ("en", "大众点评")] {
             AppLocalization.shared.preference = language
             let match = MentionSearch.matches("大", pending: false, explicit: false).first { $0.capsule.id == dianping }
             XCTAssertEqual(match?.insert, expected, language)

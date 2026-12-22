@@ -33,11 +33,11 @@ struct VoiceView: View {
             VStack(spacing: 18) {
                 VStack(spacing: 10) {
                     SettingsChoiceCard(title: AppLocalization.text("Fast Voice"),
-                                       detail: AppLocalization.text("Transcribe in real time and act immediately"),
+                                       detail: AppLocalization.text("Uses your chat model. No key needed. Acts right away and answers out loud."),
                                        selected: fastVoiceEnabled) { selectMode(fast: true) }
                         .accessibilityIdentifier("voice.mode.fast")
                     SettingsChoiceCard(title: AppLocalization.text("Standard Voice"),
-                                       detail: AppLocalization.text("Talk back and forth in real time"),
+                                       detail: AppLocalization.text("A live conversation with Gemini Live. Needs a Gemini key."),
                                        selected: !fastVoiceEnabled) { selectMode(fast: false) }
                         .accessibilityIdentifier("voice.mode.standard")
                 }
@@ -61,7 +61,7 @@ struct VoiceView: View {
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(AppLocalization.text("Voice Interaction"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { fastVoiceEnabled = FastVoiceSettings.isEnabled(in: app.storage) }
+        .onAppear { fastVoiceEnabled = voice.fastVoiceEnabled }
         .onReceive(NotificationCenter.default.publisher(for: ModelKeys.changed)) { _ in modelVersion = ModelKeys.saved }
         .sheet(item: $pickingModel) { use in
             VoiceModelChoices(use: use, storage: app.storage)

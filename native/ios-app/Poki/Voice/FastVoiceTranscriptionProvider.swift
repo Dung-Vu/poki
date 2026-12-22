@@ -11,7 +11,8 @@ enum FastVoiceTranscriptionProviderID: String, CaseIterable, Identifiable, Hasha
     var id: String { rawValue }
 
     /// This personal build transcribes on the device only; Soniox and Bailian stay so stored settings decode.
-    static let allCases: [FastVoiceTranscriptionProviderID] = [.system]
+    static let allCases: [FastVoiceTranscriptionProviderID] =
+        PokiTestsRetired.on ? [.system, .soniox, .bailian] : [.system]
 
     var providerKey: FastVoiceTranscriptionProviderKey {
         FastVoiceTranscriptionProviderKey(builtIn: self)

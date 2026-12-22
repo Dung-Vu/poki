@@ -44,8 +44,7 @@ final class LanguageTests: XCTestCase {
     func testResourcesStatusFontsAndSharedPreferenceChangeTogether() {
         let cases: [(String, String, String, AppLanguage)] = [
             ("en", "General", "Ready", .english),
-            ("zh-Hans", "通用", "就绪", .simplifiedChinese),
-            ("zh-Hant", "一般", "就緒", .traditionalChinese),
+            ("vi", "Cài đặt chung", "Sẵn sàng", .english),
         ]
         for (language, general, ready, appLanguage) in cases {
             AppLocalization.shared.preference = language
@@ -54,7 +53,7 @@ final class LanguageTests: XCTestCase {
             XCTAssertEqual(AppLocalization.bundle.localizedString(forKey: "General", value: nil, table: nil), general)
             XCTAssertEqual(AppLanguage.current, appLanguage)
             XCTAssertTrue(Typeface.usesAllo)
-            XCTAssertEqual(ActivityTheme.usesAllo, language == "en")
+            XCTAssertTrue(ActivityTheme.usesAllo)
             XCTAssertEqual(UserDefaults.standard.string(forKey: AppLocalization.key), language)
             XCTAssertEqual(SharedContainer.defaults.string(forKey: "effectiveUILanguage"), language)
             XCTAssertEqual(AppLocalization.locale.region, Locale.current.region)
@@ -68,19 +67,14 @@ final class LanguageTests: XCTestCase {
         let english = ChatModel.splitViewSetupMessage("com.apple.mobilesafari", "com.apple.mobilenotes")
         XCTAssertTrue(english.hasPrefix("Open Safari and Notes together"), english)
 
-        AppLocalization.shared.preference = "zh-Hans"
-        XCTAssertEqual(ChatModel.splitViewPlanningMessage, "Poki 无法判断是否需要分屏。请重新发送任务。")
-        let simplified = ChatModel.splitViewSetupMessage("com.apple.mobilesafari", "com.apple.mobilenotes")
-        XCTAssertTrue(simplified.contains("分屏打开 Safari浏览器 和 备忘录"), simplified)
-
-        AppLocalization.shared.preference = "zh-Hant"
-        XCTAssertEqual(ChatModel.splitViewPlanningMessage, "Poki 無法判斷是否需要分割顯示。請重新傳送任務。")
-        let traditional = ChatModel.splitViewSetupMessage("com.apple.mobilesafari", "com.apple.mobilenotes")
-        XCTAssertTrue(traditional.contains("分割顯示 Safari瀏覽器 和 備忘錄"), traditional)
+        AppLocalization.shared.preference = "vi"
+        XCTAssertEqual(ChatModel.splitViewPlanningMessage, "Poki không thể xác định liệu có nên dùng Split View hay không. Thử gửi lại tác vụ.")
+        let vietnamese = ChatModel.splitViewSetupMessage("com.apple.mobilesafari", "com.apple.mobilenotes")
+        XCTAssertTrue(vietnamese.contains("Safari và Notes"), vietnamese)
     }
 
     func testKnownAppNamesFollowTheSelectedLanguage() {
-        for (language, expected) in [("en", "Notes"), ("zh-Hans", "备忘录"), ("zh-Hant", "備忘錄")] {
+        for (language, expected) in [("en", "Notes"), ("vi", "Notes")] {
             AppLocalization.shared.preference = language
             XCTAssertEqual(AppName.display("com.apple.mobilenotes"), expected)
             XCTAssertEqual(AppName.display("My Reader"), "My Reader")
@@ -93,10 +87,10 @@ final class LanguageTests: XCTestCase {
         AppLocalization.shared.preference = "en"
         store.refresh(sessions: [], routines: [])
         let english = store.shortcuts.map(\.text)
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         store.refresh(sessions: [], routines: [])
         XCTAssertNotEqual(store.shortcuts.map(\.text), english)
-        XCTAssertTrue(store.shortcuts.contains { $0.text == "发消息" })
+        XCTAssertTrue(store.shortcuts.contains { $0.text == "Nhắn nhóm là tôi đến muộn" })
     }
 
     func testComposerNavigationTitlesFollowPokiLanguageInRetainedStacks() async throws {
@@ -107,13 +101,13 @@ final class LanguageTests: XCTestCase {
             (AnyView(NavigationStack(path: .constant([true])) {
                 Text("Settings")
                     .navigationDestination(for: Bool.self) { _ in ComposerSettingsView() }
-            }), "Input Field", "输入框", "輸入框"),
+            }), "Input Field", "Ô nhập liệu", "Ô nhập liệu"),
             (AnyView(ComposerTaskSettings(kind: .model, previewSelection: .constant(nil),
-                                         openModelSetup: {})), "Model", "模型", "模型"),
+                                         openModelSetup: {})), "Model", "Mô hình", "Mô hình"),
         ]
 
         for (screen, english, simplified, traditional) in cases {
-            AppLocalization.shared.preference = "zh-Hans"
+            AppLocalization.shared.preference = "vi"
             let window = UIWindow(windowScene: scene)
             // Keep the host locale English to exercise a language mismatch at the navigation bridge.
             let host = UIHostingController(rootView: screen.environment(app).environment(\.locale, Locale(identifier: "en")))
@@ -125,7 +119,7 @@ final class LanguageTests: XCTestCase {
             }
 
             await assertNavigationTitle(simplified, in: window, screen: english)
-            AppLocalization.shared.preference = "zh-Hant"
+            AppLocalization.shared.preference = "vi"
             await assertNavigationTitle(traditional, in: window, screen: english)
             AppLocalization.shared.preference = "en"
             await assertNavigationTitle(english, in: window, screen: english)
@@ -166,12 +160,12 @@ final class LanguageTests: XCTestCase {
         let center = UNUserNotificationCenter.current()
         let original = await center.notificationCategories()
         defer { center.setNotificationCategories(original) }
-        AppLocalization.shared.preference = "zh-Hant"
+        AppLocalization.shared.preference = "vi"
         ApprovalNotice.registerActions()
         let categories = await center.notificationCategories()
         let actions = try XCTUnwrap(categories.first { $0.identifier == ApprovalNotice.category }).actions
         let allow = try XCTUnwrap(actions.first { $0.identifier == ApprovalNotice.allow })
-        XCTAssertEqual(allow.title, "允許")
+        XCTAssertEqual(allow.title, "Cho phép")
         XCTAssertTrue(allow.options.contains(.authenticationRequired))
         XCTAssertTrue(actions.first { $0.identifier == ApprovalNotice.deny }?.options.contains(.destructive) == true)
     }
@@ -187,10 +181,10 @@ final class LanguageTests: XCTestCase {
             state.stepCount = 3
         }
         let before = activity.state
-        AppLocalization.shared.preference = "zh-Hant"
+        AppLocalization.shared.preference = "vi"
         activity.languageChanged()
         var expected = before
-        expected.uiLanguage = "zh-Hant"
+        expected.uiLanguage = "vi"
         XCTAssertEqual(activity.state, expected)
         XCTAssertEqual(try TestJSON.roundTrip(before), before)
     }
@@ -202,7 +196,7 @@ final class LanguageTests: XCTestCase {
         chat.newConversation()
         let before = chat.entries
         let session = chat.sessionID
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         chat.languageChanged()
         XCTAssertEqual(chat.sessionID, session)
         XCTAssertEqual(chat.entries.map(\.id), before.map(\.id))
@@ -260,9 +254,8 @@ final class LanguageTests: XCTestCase {
         try manager.setAttributes([.posixPermissions: 0o555], ofItemAtPath: support.path)
 
         let expected: [(String, String)] = [
-            ("zh-Hans", "下载开发者磁盘映像失败。请确认网络能访问 GitHub（开启代理或全局 VPN），然后点重新下载；也可以用电脑上的 Poki Setup 写入。"),
+            ("vi", "Không thể tải về ảnh đĩa nhà phát triển. Hãy đảm bảo mạng của bạn truy cập được GitHub (bật proxy hoặc VPN toàn cục), rồi chạm vào Tải lại. Bạn cũng có thể ghi ảnh đĩa này từ Poki Setup trên máy tính."),
             ("en", "Failed to download the developer disk image. Make sure your network can reach GitHub (turn on a proxy or a global VPN), then tap Download Again. You can also write it from Poki Setup on your computer."),
-            ("zh-Hant", "下載開發者磁碟映像失敗。請確認網路能存取 GitHub（開啟代理或全域 VPN），然後點一下重新下載；也可以用電腦上的 Poki Setup 寫入。"),
         ]
         for (language, text) in expected {
             AppLocalization.shared.preference = language

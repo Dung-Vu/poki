@@ -3689,7 +3689,8 @@ static NSString *PKDaemonReply(NSTimeInterval seconds, void (^send)(void (^)(NSE
         NSString *label = [PKText([node label]) stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         if (label.length && [type isEqualToString:@"StaticText"]) {
             title |= [label caseInsensitiveCompare:@"Enter Passcode"] == NSOrderedSame ||
-                [label isEqualToString:@"输入密码"] || [label isEqualToString:@"輸入密碼"];
+                [label isEqualToString:@"输入密码"] || [label isEqualToString:@"輸入密碼"] ||
+                [label caseInsensitiveCompare:@"Nhập mật mã"] == NSOrderedSame;
         }
         BOOL key = [type isEqualToString:@"Button"] || [type isEqualToString:@"Key"];
         if (label.length && key && [node respondsToSelector:@selector(isEnabled)] && [node isEnabled]) {

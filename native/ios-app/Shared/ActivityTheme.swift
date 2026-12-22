@@ -152,13 +152,12 @@ struct ActivityTheme {
     /// The island's outline, always: the system draws it only over a dark background.
     var outline = Site.boardBlue
 
-    /// Allo for English (Rounded for the lines that lead, Text for the ones under them); the system
+    /// Allo for English and Vietnamese (Rounded for the lines that lead, Text for the ones under them); the system
     /// font for Chinese. With a custom font the Lock Screen and the island laid Chinese lines out
     /// narrower than they drew them, cutting off their ends (seen with Geist on the iPhone 17 Pro
     /// simulator).
     static var usesAllo: Bool {
-        let lang = AppLocalization.language
-        return lang.hasPrefix("en")
+        ["en", "vi"].contains { AppLocalization.language.hasPrefix($0) }
     }
     private static func font(_ face: Typeface.Face, _ weight: Font.Weight, _ size: CGFloat) -> Font {
         usesAllo ? .custom(Typeface.name(face, weight), size: size) : .system(size: size, weight: weight)

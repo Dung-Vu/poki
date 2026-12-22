@@ -23,7 +23,7 @@ enum Typeface {
     #else
     /// The widget extension keeps the system font for Chinese: with a custom font the Lock Screen and
     /// the island laid Chinese lines out narrower than they drew them, cutting off their ends.
-    static var usesAllo: Bool { AppLocalization.language.hasPrefix("en") }
+    static var usesAllo: Bool { ["en", "vi"].contains { AppLocalization.language.hasPrefix($0) } }
     #endif
 
     /// The cut nearest to a weight. Allo Rounded starts at Medium, as prominent text is never lighter.

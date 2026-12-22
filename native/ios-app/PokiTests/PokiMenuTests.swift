@@ -51,6 +51,7 @@ final class PokiMenuTests: XCTestCase {
     }
 
     func testReopeningMenuReusesAvailabilityUntilTheKeyChanges() throws {
+        ModelKeys.setSelectedProvider(.anthropic, in: storage.storage)
         let app = TestAppFactory.makeApp(storage: storage.storage)
         let identifier = "account-menu"
         let window = try host.show(

@@ -1,12 +1,66 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Search all messages": {},
-    "Showing the first 150 results. Refine the search to see more.": {},
-    "You": {},
-    "Task": {},
-    "Browser": {},
-    "Searching messages…": {}
+    "Search all messages": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm tất cả tin nhắn"
+          }
+        }
+      }
+    },
+    "Showing the first 150 results. Refine the search to see more.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang hiển thị 150 kết quả đầu tiên. Thu hẹp tìm kiếm để xem thêm."
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn"
+          }
+        }
+      }
+    },
+    "Task": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tác vụ"
+          }
+        }
+      }
+    },
+    "Browser": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình duyệt"
+          }
+        }
+      }
+    },
+    "Searching messages…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tìm tin nhắn…"
+          }
+        }
+      }
+    }
   },
   "version": "1.0"
 }

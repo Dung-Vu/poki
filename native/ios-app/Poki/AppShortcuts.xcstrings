@@ -1,13 +1,76 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "${applicationName} Voice" : {},
-    "Give ${applicationName} a task" : {},
-    "Hey ${applicationName}" : {},
-    "Hi ${applicationName}" : {},
-    "Send a task to ${applicationName}" : {},
-    "Start talking to ${applicationName}" : {},
-    "Talk to ${applicationName}" : {}
+    "${applicationName} Voice" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giọng nói ${applicationName}"
+          }
+        }
+      }
+    },
+    "Give ${applicationName} a task" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giao tác vụ cho ${applicationName}"
+          }
+        }
+      }
+    },
+    "Hey ${applicationName}" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Này ${applicationName}"
+          }
+        }
+      }
+    },
+    "Hi ${applicationName}" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chào ${applicationName}"
+          }
+        }
+      }
+    },
+    "Send a task to ${applicationName}" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gửi tác vụ cho ${applicationName}"
+          }
+        }
+      }
+    },
+    "Start talking to ${applicationName}" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bắt đầu nói chuyện với ${applicationName}"
+          }
+        }
+      }
+    },
+    "Talk to ${applicationName}" : {
+      "localizations" : {
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nói chuyện với ${applicationName}"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }

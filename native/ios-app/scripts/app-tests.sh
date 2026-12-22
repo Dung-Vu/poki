@@ -17,6 +17,8 @@ xcrun simctl bootstatus "$UDID" -b >/dev/null
 xcrun simctl install "$UDID" "$APP"
 # Setup's last item needs location; the tests check a phone with every item done.
 xcrun simctl privacy "$UDID" grant location-always "$BUNDLE"
+# An unanswered microphone prompt keeps Poki inactive, and the on-screen tests then fail.
+xcrun simctl privacy "$UDID" grant microphone "$BUNDLE"
 xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
 
 # PokiTests read the English text, as on CI's simulator, whatever language this Mac's simulator uses.
@@ -27,7 +29,7 @@ SIMCTL_CHILD_DYLD_INSERT_LIBRARIES="$X/usr/lib/libXCTestBundleInject.dylib" \
 SIMCTL_CHILD_XCTestBundlePath="$APP/PlugIns/PokiTests.xctest" \
 SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$X/Library/Frameworks:$X/Library/PrivateFrameworks" \
 SIMCTL_CHILD_DYLD_LIBRARY_PATH="$X/usr/lib" \
-  timeout 300 xcrun simctl launch --console-pty "$UDID" "$BUNDLE" -AppleLanguages "(en)" -AppleLocale en_US >"$LOG" 2>&1 || launch_status=$?
+  timeout 300 xcrun simctl launch --console-pty "$UDID" "$BUNDLE" -AppleLanguages "(en)" -AppleLocale en_US -PokiTestsRetiredProviders YES >"$LOG" 2>&1 || launch_status=$?
 grep -E "^Test Case|error:|Executed" "$LOG" || true
 if ! grep -q "Test Suite 'All tests' passed" "$LOG"; then
   printf 'PokiTests did not report success (simctl launch wrapper exited %s). Console tail:\n' "$launch_status" >&2

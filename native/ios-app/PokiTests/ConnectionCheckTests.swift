@@ -184,9 +184,9 @@ final class ConnectionCheckTests: XCTestCase {
         XCTAssertTrue(doubled.passed)
         XCTAssertEqual(doubled.words, "Connection works. Model: house-model-2026-11")
 
-        AppLocalization.shared.preference = "zh-Hant"
-        XCTAssertEqual(works.words, "連線正常，回應模型：house-model-2026-11")
-        XCTAssertEqual(rejected.words, "金鑰無效，請確認金鑰已完整複製。")
+        AppLocalization.shared.preference = "vi"
+        XCTAssertEqual(works.words, "Kết nối thành công. Mô hình: house-model-2026-11")
+        XCTAssertEqual(rejected.words, "Key không hợp lệ. Hãy kiểm tra xem bạn đã sao chép đầy đủ chưa.")
 
         for result in [works, rejected, noModel, late] {
             XCTAssertFalse(result.words.contains(key))
