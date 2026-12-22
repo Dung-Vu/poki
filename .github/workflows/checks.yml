@@ -25,6 +25,13 @@ jobs:
       - name: AGY Bridge tests
         run: node --test bridge/agy/test/*.test.mjs
 
+  translations:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every string is translated
+        run: python3 native/ios-app/scripts/check-translations.py
+
   rust-lockfiles:
     runs-on: ubuntu-24.04
     steps:
