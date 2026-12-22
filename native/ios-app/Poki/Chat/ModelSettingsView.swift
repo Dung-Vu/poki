@@ -265,7 +265,7 @@ private struct AccountDetail: View {
                     } else if provider == .chatgpt {
                         Text("Poki uses this ChatGPT sign-in for both text chat and live voice.")
                     } else if !ModelAccounts.canTalkLive(provider) {
-                        Text("Live voice runs on OpenAI, Gemini, ChatGPT, or a custom endpoint with the Realtime API.")
+                        Text("Fast Voice works with any chat model. Standard Voice needs a Gemini key or a custom endpoint with the Realtime API.")
                     }
                 }
                 .settingsFooter()
@@ -443,7 +443,7 @@ struct AddAccount: View {
                     }
                 } footer: {
                     Group {
-                        Text("Chat works with every provider. Decisions work with the built-in providers. Voice works with ChatGPT, OpenAI, Gemini, or a custom endpoint with the Realtime API. Add as many custom endpoints as you like. Local is always there.")
+                        Text("Chat and Fast Voice work with every provider. Standard Voice needs Gemini or a custom endpoint with the Realtime API. Add as many custom endpoints as you like. Local is always there.")
                     }
                     .settingsFooter()
                 }

@@ -1,7 +1,8 @@
 import Foundation
 
 /// Persisted settings for Fast Voice mode and its optional Soniox API key.
-/// The mode toggle is stored in UserDefaults under `voice.` (backed up by `SettingsVault`).
+/// The mode toggle is stored in UserDefaults under `voice.` (backed up by `SettingsVault`). Until the owner
+/// picks a mode, Fast Voice is on whenever no live voice account is: it needs only the chat model.
 /// The Soniox API key is stored strictly in the Keychain and never written to UserDefaults or logs.
 enum FastVoiceSettings {
     static let enabledKey = "voice.fast.enabled"
@@ -13,7 +14,12 @@ enum FastVoiceSettings {
     }
 
     static func isEnabled(in storage: PokiStorage = .live) -> Bool {
-        storage.defaults.bool(forKey: enabledKey)
+        chosen(in: storage) ?? (VoiceDirect.account(in: storage) == nil)
+    }
+
+    /// The mode the owner picked, nil until they pick one.
+    static func chosen(in storage: PokiStorage = .live) -> Bool? {
+        storage.defaults.object(forKey: enabledKey) as? Bool
     }
 
     static func setEnabled(_ enabled: Bool, in storage: PokiStorage = .live) {

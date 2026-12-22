@@ -11,9 +11,23 @@ struct FastVoiceTranscriptionSettingsSection: View {
     @State private var region: BailianASRRegion = .beijing
     @State private var workspaceID = ""
     @State private var onDeviceStatus: SystemOnDeviceSpeechAvailability = .available
+    @State private var spokenLanguage: SpokenLanguage = .automatic
 
     var body: some View {
         VStack(spacing: 0) {
+            VoiceSettingsRow(title: Text("Spoken Language"), symbol: "globe") {
+                Picker("Spoken Language", selection: Binding(get: { spokenLanguage }, set: { language in
+                    SpokenLanguage.select(language, in: storage)
+                    refresh()
+                })) {
+                    Text("Automatic").tag(SpokenLanguage.automatic)
+                    Text(verbatim: "Tiếng Việt").tag(SpokenLanguage.vietnamese)
+                    Text(verbatim: "English").tag(SpokenLanguage.english)
+                }
+                .labelsHidden().tint(Color(.secondaryLabel))
+                .accessibilityIdentifier("voice.fast.spokenLanguage")
+            }
+            VoiceRowDivider()
             Button { choosingProvider = true } label: {
                 let missing = provider != .system && !hasKey
                 VoiceSettingsRow(title: Text("Transcription"), symbol: "waveform.and.mic", warns: missing) {
@@ -46,7 +60,7 @@ struct FastVoiceTranscriptionSettingsSection: View {
         .sheet(isPresented: $choosingProvider) { providerChoices }
         .onAppear(perform: refresh)
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { onDeviceStatus = checker.checkAvailability() }
+            if phase == .active { onDeviceStatus = checker.checkAvailability(locale: SpokenLanguage.locale(in: storage)) }
         }
     }
 
@@ -131,7 +145,8 @@ struct FastVoiceTranscriptionSettingsSection: View {
         hasKey = FastVoiceTranscriptionStore.hasAPIKey(for: provider, storage: storage)
         region = FastVoiceTranscriptionStore.bailianRegion(in: storage)
         workspaceID = FastVoiceTranscriptionStore.bailianWorkspaceID(in: storage)
-        onDeviceStatus = checker.checkAvailability()
+        spokenLanguage = SpokenLanguage.selected(in: storage)
+        onDeviceStatus = checker.checkAvailability(locale: SpokenLanguage.locale(in: storage))
     }
 
     private var onDeviceStatusLabel: String {

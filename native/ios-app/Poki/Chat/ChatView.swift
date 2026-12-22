@@ -1660,15 +1660,19 @@ struct ComposerInputView: View {
     private static let fileNotice = "composer.file"
     private static let dictationNotice = "composer.dictation"
 
-    /// Talk with Poki with no voice key (or Live Voice off): what it is missing, and where to add it.
+    /// Talk with Poki that cannot start: Fast Voice with no chat model to run on, or Standard Voice with no
+    /// live voice account, which Fast Voice can stand in for right away.
     private func postVoiceKeyNotice() {
-        let off = (ModelKeys.hasKey(.openai) || ModelKeys.hasKey(.gemini)) && VoiceDirect.account == nil
+        let missingModel = voice.fastVoiceEnabled
         notices.post(Notice(id: Self.voiceKeyNotice, style: .warning,
-                            title: AppLocalization.text(off ? LocalizedStringResource("Live Voice Is Off") : LocalizedStringResource("No Voice Key Set Up")),
-                            message: AppLocalization.text(off ? LocalizedStringResource("Turn it on in Settings. Dictate works without it.")
-                                                              : LocalizedStringResource("Talk needs ChatGPT, an OpenAI key, or a Gemini key. Dictate works without one.")),
-                            actionTitle: AppLocalization.text(off ? LocalizedStringResource("Open Settings") : LocalizedStringResource("Add Key"))),
-                     action: { needsKey = false; openVoiceKey() }, onDismiss: { needsKey = false })
+                            title: AppLocalization.text(missingModel ? LocalizedStringResource("No Chat Model Set Up") : LocalizedStringResource("Standard Voice Needs a Gemini Key")),
+                            message: AppLocalization.text(missingModel ? LocalizedStringResource("Voice runs on your chat model. Set one up first.")
+                                                                       : LocalizedStringResource("Fast Voice works now with your chat model, no key needed.")),
+                            actionTitle: AppLocalization.text(missingModel ? LocalizedStringResource("Choose Model") : LocalizedStringResource("Use Fast Voice"))),
+                     action: {
+                         needsKey = false
+                         if missingModel { openModel() } else { voice.selectMode(fast: true); openVoice() }
+                     }, onDismiss: { needsKey = false })
     }
 
     private func showVoiceFailure(_ state: TalkState) {

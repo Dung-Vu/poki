@@ -1058,10 +1058,13 @@ enum VoiceTaskRelationClassifier {
         "算了", "算了吧", "取消", "取消任务", "不要做了", "不用做了", "停止操作", "停止任务",
         "stop", "stop now", "stop it", "stop here", "stop right there", "cancel", "cancel that",
         "never mind", "abort", "stop doing that", "that's enough",
+        "dừng", "dừng lại", "dừng đi", "dừng lại đi", "ngừng", "ngừng lại", "thôi", "thôi đi", "thôi dừng lại",
+        "hủy", "huỷ", "hủy đi", "huỷ đi", "khoan", "khoan đã", "đủ rồi", "đừng làm nữa",
     ]
     private static let continuePhrases: Set<String> = [
         "继续", "接着", "接着做", "继续做", "继续吧", "往下做", "恢复",
         "continue", "resume", "keep going", "go on", "carry on", "proceed",
+        "tiếp tục", "tiếp tục đi", "tiếp đi", "làm tiếp", "làm tiếp đi",
     ]
     private static let dictationVerbs = [
         "写上", "写入", "写一句", "写进", "输入", "打字", "打上", "填入", "填上",

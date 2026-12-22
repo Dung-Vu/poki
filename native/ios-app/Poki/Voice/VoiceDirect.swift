@@ -560,7 +560,7 @@ final class Dictation: NSObject, AVSpeechSynthesizerDelegate {
     /// A failed network connection's recording stays on this iPhone.
     static func transcribeLocally(_ audio: AVAudioPCMBuffer) async throws -> String {
         guard SFSpeechRecognizer.authorizationStatus() == .authorized,
-              let recognizer = SFSpeechRecognizer(), recognizer.isAvailable,
+              let recognizer = SFSpeechRecognizer(locale: SpokenLanguage.locale()) ?? SFSpeechRecognizer(), recognizer.isAvailable,
               recognizer.supportsOnDeviceRecognition else { return "" }
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.requiresOnDeviceRecognition = true
@@ -591,7 +591,7 @@ final class Dictation: NSObject, AVSpeechSynthesizerDelegate {
     func listen() throws {
         speaker.stopSpeaking(at: .immediate)
         heard = ""
-        guard let recognizer = SFSpeechRecognizer(), recognizer.isAvailable else { throw VoiceError.realtime(0, AppLocalization.text(LocalizedStringResource("Speech recognition is not available right now."))) }
+        guard let recognizer = SFSpeechRecognizer(locale: SpokenLanguage.locale()) ?? SFSpeechRecognizer(), recognizer.isAvailable else { throw VoiceError.realtime(0, AppLocalization.text(LocalizedStringResource("Speech recognition is not available right now."))) }
         let audio = AVAudioSession.sharedInstance()
         try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
         try audio.setActive(true)

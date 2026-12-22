@@ -21,6 +21,8 @@ enum FastVoiceActionEvent: Equatable, Sendable {
     /// `completedAtUptime` carries the monotonic timestamp captured immediately after input completion,
     /// excluding any post-action screen refresh or reread.
     case inputCommitted(isTyping: Bool, completedAtUptime: TimeInterval?)
+    /// What the model said back to the owner with `done "<answer>"`, to show and read out loud.
+    case answered(String)
 }
 
 enum FastVoiceStreamFinishReason: Equatable, Sendable {
@@ -54,12 +56,14 @@ enum FastVoiceFastPath {
     private static let multiStepMarkers = [
         "然后", "接着", "并且", "再", "并", "顺便", "同时", "和",
         " and ", " then ", " after ", " also ",
+        " rồi ", " và ", " sau đó ", " xong ",
         ";", "；", "、",
     ]
 
     private static let questionMarkers = [
         "?", "？", "吗", "多少", "什么", "哪里", "为什么", "怎么",
         "what ", "how ", "why ", "where ", "who ", "when ",
+        " gì", " không", "bao nhiêu", "tại sao", "vì sao", "thế nào", "ở đâu", "khi nào", "là ai",
     ]
 
     /// Characters stripped from the edges of an utterance before matching. Question marks are
@@ -72,25 +76,29 @@ enum FastVoiceFastPath {
         "请", "請", "嗯", "好", "哎",
         "hey poki", "ok poki", "okay poki", "poki",
         "please", "okay", "ok", "hey",
+        "làm ơn", "giúp tôi", "giúp mình", "hãy", "poki ơi",
     ]
 
     private static let openPrefixes = [
         "open ", "launch ", "start ",
         "打开", "打開", "启动", "啟動", "开启", "開啟", "进入", "進入",
+        "mở ", "vào ", "khởi động ",
     ]
 
     private static let openTargetLeadingFillers = [
-        "一下", "一个", "一個", "下", "个", "個", "the ",
+        "一下", "一个", "一個", "下", "个", "個", "the ", "ứng dụng ", "app ",
     ]
 
     private static let openTargetTrailingFillers = [
         "一下", "吧", "呀", "啊", "呢", " app", "应用", "應用", "软件", "軟體", "程序", "程式",
+        " lên", " đi", " giúp tôi", " giúp mình",
     ]
 
     /// Common-noun aliases that remain valid for exact single-clause opens ("打开文件", "open home")
     /// but are too ambiguous to match as prefixes of longer utterances ("打开文件夹里的图", "open home page").
     private static let ambiguousLeadingAppPrefixes: Set<String> = [
         "home", "red", "files", "文件", "檔案", "家庭", "商店", "健康",
+        "lịch", "nhà", "ảnh", "ví", "tệp", "thư", "đồng hồ", "điện thoại", "sức khỏe", "sức khoẻ",
     ]
 
     private static let leadingAppAlternativePrefixes = [
@@ -253,6 +261,22 @@ enum FastVoiceFastPath {
         "yelp": "com.yelp.yelpiphone",
         "starbucks": "com.starbucks.mystarbucks", "星巴克": "com.starbucks.mystarbucks",
         "asana": "com.asana.Asana",
+
+        // Vietnamese names of Apple's apps
+        "máy tính": "com.apple.calculator", "cài đặt": "com.apple.Preferences",
+        "ảnh": "com.apple.mobileslideshow", "thư viện ảnh": "com.apple.mobileslideshow",
+        "máy ảnh": "com.apple.camera", "camera chụp ảnh": "com.apple.camera",
+        "đồng hồ": "com.apple.mobiletimer", "báo thức": "com.apple.mobiletimer",
+        "ghi chú": "com.apple.mobilenotes", "tin nhắn": "com.apple.MobileSMS",
+        "điện thoại": "com.apple.mobilephone", "bản đồ": "com.apple.Maps",
+        "thời tiết": "com.apple.weather", "lịch": "com.apple.mobilecal",
+        "lời nhắc": "com.apple.reminders", "nhắc nhở": "com.apple.reminders",
+        "thư": "com.apple.mobilemail",
+        "nhạc": "com.apple.Music", "tệp": "com.apple.DocumentsApp",
+        "phím tắt": "com.apple.shortcuts", "danh bạ": "com.apple.MobileAddressBook",
+        "ví": "com.apple.Passbook", "sức khỏe": "com.apple.Health", "sức khoẻ": "com.apple.Health",
+        "tìm": "com.apple.findmy", "ghi âm": "com.apple.VoiceMemos", "dịch": "com.apple.Translate",
+        "cổ phiếu": "com.apple.stocks", "nhà": "com.apple.Home",
     ]
 
     /// Cues indicating a streaming partial is likely screen-dependent rather than a direct app launch.
@@ -262,10 +286,12 @@ enum FastVoiceFastPath {
         "发", "写", "输入", "回复", "播放", "买", "付", "转", "删", "改", "选", "切", "关",
         " and ", " then ", " after ", " also ",
         " search", " send", " tap", " click", " type", " message", " find", " play", " scroll", " swipe",
+        " tìm", " gửi", " nhắn", " gõ", " bấm", " chạm", " cuộn", " xóa", " xoá", " rồi ", " và ",
         "?", "？",
     ]
 
     private static let screenIndependentPartialPrefixes = [
+        "mở ", "về màn hình chính",
         "打开", "打開", "启动", "啟動", "开启", "開啟",
         "open", "launch", "start",
         "回桌面", "回到桌面", "回主屏", "回到主屏", "返回桌面", "返回主屏",
@@ -273,25 +299,25 @@ enum FastVoiceFastPath {
     ]
 
     private static let settingsPageAliases: [(phrases: [String], page: String)] = [
-        (["wi-fi", "wifi", "无线局域网", "无线网", "無線網路"], "wifi"),
+        (["wi-fi", "wifi", "mạng", "无线局域网", "无线网", "無線網路"], "wifi"),
         (["bluetooth", "蓝牙", "藍牙"], "bluetooth"),
-        (["cellular", "蜂窝网络", "移动数据", "行動服務"], "cellular"),
-        (["hotspot", "个人热点", "個人熱點"], "personal_hotspot"),
+        (["cellular", "di động", "dữ liệu di động", "蜂窝网络", "移动数据", "行動服務"], "cellular"),
+        (["hotspot", "điểm truy cập cá nhân", "个人热点", "個人熱點"], "personal_hotspot"),
         (["vpn"], "vpn"),
-        (["notifications", "通知"], "notifications"),
-        (["sounds", "声音", "声音与触感", "聲音與觸覺回饋"], "sounds"),
-        (["focus", "专注模式", "专心模式", "專注模式"], "focus"),
-        (["screen time", "屏幕使用时间", "螢幕使用時間"], "screen_time"),
-        (["general", "通用", "一般"], "general"),
-        (["about", "关于本机", "關於本機"], "about"),
-        (["software update", "软件更新", "系統更新", "軟體更新"], "software_update"),
-        (["keyboard", "键盘", "鍵盤"], "keyboard"),
-        (["display", "显示与亮度", "螢幕顯示與亮度"], "display"),
-        (["accessibility", "辅助功能", "輔助使用"], "accessibility"),
-        (["wallpaper", "墙纸", "背景圖片"], "wallpaper"),
-        (["battery", "电池", "電池"], "battery"),
-        (["privacy", "隐私", "隐私与安全性", "隱私權與安全性"], "privacy"),
-        (["location", "定位服务", "定位服務"], "location"),
+        (["notifications", "thông báo", "通知"], "notifications"),
+        (["sounds", "âm thanh", "声音", "声音与触感", "聲音與觸覺回饋"], "sounds"),
+        (["focus", "tập trung", "专注模式", "专心模式", "專注模式"], "focus"),
+        (["screen time", "thời gian sử dụng", "屏幕使用时间", "螢幕使用時間"], "screen_time"),
+        (["general", "chung", "cài đặt chung", "通用", "一般"], "general"),
+        (["about", "giới thiệu", "关于本机", "關於本機"], "about"),
+        (["software update", "cập nhật phần mềm", "软件更新", "系統更新", "軟體更新"], "software_update"),
+        (["keyboard", "bàn phím", "键盘", "鍵盤"], "keyboard"),
+        (["display", "màn hình", "màn hình và độ sáng", "显示与亮度", "螢幕顯示與亮度"], "display"),
+        (["accessibility", "trợ năng", "辅助功能", "輔助使用"], "accessibility"),
+        (["wallpaper", "hình nền", "墙纸", "背景圖片"], "wallpaper"),
+        (["battery", "pin", "电池", "電池"], "battery"),
+        (["privacy", "quyền riêng tư", "隐私", "隐私与安全性", "隱私權與安全性"], "privacy"),
+        (["location", "định vị", "定位服务", "定位服務"], "location"),
     ]
 
     static func resolveAppBundleID(_ rawTarget: String) -> String? {
@@ -480,19 +506,23 @@ enum FastVoiceFastPath {
 
         switch clauseLower {
         case "回到主屏幕", "回主屏幕", "回主屏", "回到主屏", "回桌面", "回到桌面", "返回桌面", "返回主屏幕",
-             "go home", "home", "home screen", "go to home screen":
+             "go home", "home", "home screen", "go to home screen",
+             "về màn hình chính", "ra màn hình chính", "quay lại màn hình chính", "quay về màn hình chính":
             return .goHome
 
         case "返回", "返回上一页", "返回上一頁", "上一页", "上一頁", "后退", "後退",
-             "back", "go back", "previous page":
+             "back", "go back", "previous page",
+             "quay lại", "trở lại", "trang trước":
             return .back
 
         case "向下滚动", "向下滾動", "往下滑", "往下滚", "往下滚动", "下滑", "翻下一页", "下一页", "下一頁",
-             "scroll down", "swipe up", "page down":
+             "scroll down", "swipe up", "page down",
+             "cuộn xuống", "lướt xuống":
             return .scroll(direction: "up", distance: "scroll")
 
         case "向上滚动", "向上滾動", "往上滑", "往上滚", "往上滚动", "上滑", "翻上一页", "回到顶部",
-             "scroll up", "swipe down", "page up":
+             "scroll up", "swipe down", "page up",
+             "cuộn lên", "lướt lên":
             return .scroll(direction: "down", distance: "scroll")
 
         default:
@@ -574,8 +604,10 @@ enum FastVoiceFastPath {
             .replacingOccurrences(of: "settings", with: "")
             .replacingOccurrences(of: "设置", with: "")
             .replacingOccurrences(of: "設定", with: "")
+            .replacingOccurrences(of: "cài đặt", with: "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         let hasSettingsWord = lower.contains("settings") || lower.contains("设置") || lower.contains("設定")
+            || lower.contains("cài đặt")
         guard hasSettingsWord, !stripped.isEmpty else { return nil }
         for entry in settingsPageAliases where entry.phrases.contains(stripped) {
             return entry.page
@@ -587,8 +619,8 @@ enum FastVoiceFastPath {
 /// Fast Voice action executor running strictly on Poki's in-process PokiCore runner.
 /// Supports read-only partial prewarming, conservative deterministic fast paths, low/no-thinking
 /// streaming line-by-line execution via shared `PokiCore.SingleLineActionParser`, per-line
-/// input dispatch, generation-scoped cancellation/re-entry isolation, and silent completion with
-/// zero TTS playback or spoken summary.
+/// input dispatch, generation-scoped cancellation/re-entry isolation, and silent completion of
+/// actions. Only an answer to the owner's question (`done "<answer>"`) is handed back to be spoken.
 @MainActor
 final class FastVoiceActions {
     typealias ToolRunner = @MainActor (_ name: String, _ argumentsJSON: String) async -> PokiCore.ToolAnswer
@@ -622,7 +654,9 @@ final class FastVoiceActions {
     launch <bundle_id_or_name>
     wait <0..3000>
     done
+    done "<answer>"
     Rules:
+    - If the user asks a question or just talks to you, reply with `done "<answer>"`: one or two short spoken sentences in the user's language, no markdown, no double quotes inside. Answer from Current screen when it shows the answer; open an app first only if the answer needs one. For any other request end with plain `done`.
     - To open an app, output `launch <app_name_or_bundle_id>` directly (works even when Poki is in front). Never press `button home` to open an app.
     - Never output `launch` for an app that is already in front in Current screen.
     - Output strictly ONE `tap` per line; never put two refs on one `tap` line (two numbers after `tap` are parsed as raw screen coordinates).
@@ -1563,8 +1597,11 @@ final class FastVoiceActions {
 
                 case .line(let parsed):
                     switch parsed {
-                    case .done:
+                    case .done(_, let answer):
                         stopStreamNow()
+                        let spoken = answer.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !spoken.isEmpty { onEvent(.answered(String(spoken.prefix(600)))) }
+                        guard isCurrentRun(generation, opCancel: opCancel) else { return .cancelled }
                         record("done")
                         lastCompletedTurnApp = latestScreen.readApp
                         return dispatchedSameScreen ? .dispatched : .completed
