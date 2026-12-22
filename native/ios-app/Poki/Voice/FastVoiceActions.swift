@@ -10,6 +10,8 @@ enum FastVoiceRunOutcome: Equatable, Sendable {
     case dispatched
     case needsOwnerApproval(String)
     case declined(String)
+    /// iOS asked for the passcode to allow automation and it was not entered, so nothing can be done.
+    case automationNotAllowed
     case cancelled
     case failed(String)
 }
@@ -1780,7 +1782,7 @@ final class FastVoiceActions {
         opCancel: PhoneOperationCancellation
     ) -> FastVoiceRunOutcome? {
         guard isCurrentRun(generation, opCancel: opCancel) else { return .cancelled }
-        if answer.automationAuthorizationDeclined { return .declined(answer.text) }
+        if answer.automationAuthorizationDeclined { return .automationNotAllowed }
         if answer.waitingForOwner || answer.manualUnlockRequired { return .needsOwnerApproval(answer.text) }
         if answer.isError {
             let status = Self.toolStatusText(answer.text)
@@ -1956,7 +1958,7 @@ final class FastVoiceActions {
         switch outcome {
         case .declined, .needsOwnerApproval:
             return true
-        case .completed, .dispatched, .failed, .cancelled:
+        case .completed, .dispatched, .failed, .automationNotAllowed, .cancelled:
             return false
         }
     }

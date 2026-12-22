@@ -198,7 +198,7 @@ final class AppModel {
     private(set) var passcodeConfirmationPending = false
     static let passcodeConfirmationMessage: LocalizedStringResource = "To turn on automation, open Settings › Setup and tap Continue."
     /// The note's text (PokiApp's alert). Its translations are looked up by this exact English key.
-    static let passcodeHeadsUpMessage: LocalizedStringResource = "This is the first time Poki starts automation since your iPhone restarted, so iOS will ask for your passcode. It may ask only when Poki first operates the phone. That screen belongs to iOS. Poki can’t see or read what you enter, and it asks only once until the next restart."
+    static let passcodeHeadsUpMessage: LocalizedStringResource = "This is the first time Poki starts automation since your iPhone restarted, so iOS will ask for your passcode. It may ask only when Poki first operates the phone, and again about 8 hours later. That screen belongs to iOS. Poki can’t see or read what you enter."
     private var passcodeHeadsUpReconnect = true
     private var passcodeHeadsUpSeen = 0.0
     private static let automationBootKey = "automationStartedBoot"
@@ -919,7 +919,17 @@ final class AppModel {
     /// overlapping startup with speech instead of waiting until final transcription arrives.
     func warmUpForFastVoice() {
         guard !PhoneOperationCancellation.stopped, setup.loopback != .none, !probeDriven,
-              !InProcessWDA.automationDeclined, !passcodeConfirmationPending else { return }
+              !passcodeConfirmationPending else { return }
+        if InProcessWDA.automationDeclined {
+            // Talking to Poki in front is the owner asking again after a passcode screen they missed.
+            guard inFront else { return }
+            InProcessWDA.gate.withLock { $0.declined = false }
+            switch inProcessSession {
+            case .passcodeMissed, .failed: inProcessSession = .idle
+            default: break
+            }
+            log.add("runner", "Fast Voice opened the microphone: iOS may ask for the passcode again")
+        }
         talkStoppedByOwner = false
         if !sessionOn {
             pendingPrepareForTask = true
@@ -986,7 +996,15 @@ final class AppModel {
         guard !PhoneOperationCancellation.stopped, automationPath == .inProcess, sessionOn, runner.isRunning,
               inProcessSession != .idle, inProcessSession != .open, !autoUnlock.isAttempting else { return }
         if case .closing = inProcessSession { return }
-        if InProcessWDA.automationDeclined || passcodeConfirmationPending { return }
+        if passcodeConfirmationPending { return }
+        if InProcessWDA.automationDeclined {
+            // Say so: left at opening, each step waited for a session that nothing was opening.
+            if inProcessSession == .opening {
+                inProcessSession = .passcodeMissed
+                host.update(runner: coreState(of: runner))
+            }
+            return
+        }
         // The first open since the iPhone restarted is what brings up iOS's passcode screen: with
         // Poki in front, the owner is told just before it (Continue opens; elsewhere the Live
         // Activity asks for it once iOS has held its "allow automation" call for `passcodeEvidence` seconds).

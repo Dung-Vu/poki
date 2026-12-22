@@ -1252,6 +1252,44 @@ final class InProcessPasscodeTests: XCTestCase {
         XCTAssertLessThan(Date().timeIntervalSince(started), 3)
     }
 
+    /// Lets iOS give up on the passcode screen, then ends the talk as Fast Voice does.
+    private func missThePasscode() async {
+        session.holdNextOpen()
+        model.wakeRunner()
+        await waitFor("the simulator's runner check answered") { ["failed", "running"].contains(self.model.runner.state) }
+        model.runnerChanged(RunnerStatus(state: "running"))
+        await waitFor("the open is held") { self.session.isHoldingOpen }
+        session.answer(["ok": false, "code": "com.apple.dt.XCTest.XCTFuture 1000", "detail": "Timed out while enabling automation mode.", "seconds": 60.0])
+        await waitFor("iOS gave up on the passcode") { InProcessWDA.automationDeclined }
+        await standByWhenIdle()
+        session.answer(nil)
+    }
+
+    func testOpeningTheMicrophoneInPokiAsksAgainAfterAMissedPasscode() async {
+        await missThePasscode()
+        let before = session.prepares
+
+        model.warmUpForFastVoice()
+        await waitFor("the simulator's runner check answered") { ["failed", "running"].contains(self.model.runner.state) }
+        model.runnerChanged(RunnerStatus(state: "running"))
+        await waitFor("talking again opened the session") { self.model.hasOpenInProcessSession }
+        XCTAssertEqual(session.prepares, before + 1)
+        XCTAssertFalse(InProcessWDA.automationDeclined)
+    }
+
+    func testAStepAfterAMissedPasscodeSaysSoInsteadOfOpeningForever() async {
+        await missThePasscode()
+        let before = session.prepares
+
+        model.wakeRunner()
+        await waitFor("the simulator's runner check answered") { ["failed", "running"].contains(self.model.runner.state) }
+        model.runnerChanged(RunnerStatus(state: "running"))
+        guard case .automationAuthorizationDeclined = model.host.currentRunner else {
+            return XCTFail(model.host.currentRunner.describe)
+        }
+        XCTAssertEqual(session.prepares, before, "An agent's step never brings the passcode screen back by itself")
+    }
+
     /// Issue 347: an open that is only slow (the session, or its first read) is not iOS asking for
     /// the passcode. Nobody is asked for it until iOS has held its own "allow automation" call.
     func testASlowOpenAloneAsksForNoPasscode() async {
