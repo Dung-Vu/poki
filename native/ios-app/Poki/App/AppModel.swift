@@ -3324,7 +3324,12 @@ final class AppModel {
         let host: String
     }
     private(set) var linkAsk: LinkAsk?
-    private(set) var agyBridgeBanner: String?
+    /// A short-lived note on top of the screen after an AGY Bridge link: what happened, and whether it worked.
+    struct AgyBridgeBanner: Equatable {
+        let message: String
+        let succeeded: Bool
+    }
+    private(set) var agyBridgeBanner: AgyBridgeBanner?
     private var agyBridgeBannerTask: Task<Void, Never>?
 
     /// While one link waits for the owner, another is turned away, not queued and not put in its place:
@@ -3379,17 +3384,17 @@ final class AppModel {
         do {
             let saved = try AgyBridgeLink.apply(link)
             log.add("model", "AGY Bridge (\(link.hostSummary), model \(link.model)) set by link, \(how)")
-            showAgyBridgeBanner("Connected \(link.name) (\(link.model))")
+            showAgyBridgeBanner(AppLocalization.text(LocalizedStringResource("Connected \(link.name) (\(link.model))")), succeeded: true)
             Task { _ = try? await ModelCatalog.refresh(custom: saved.id) }
         } catch {
             log.add("model", "AGY Bridge link could not save key (\(error.localizedDescription))")
-            showAgyBridgeBanner("Could not save AGY Bridge key")
+            showAgyBridgeBanner(AppLocalization.text("Could not save AGY Bridge key"), succeeded: false)
         }
     }
 
-    private func showAgyBridgeBanner(_ message: String) {
+    private func showAgyBridgeBanner(_ message: String, succeeded: Bool) {
         agyBridgeBannerTask?.cancel()
-        agyBridgeBanner = message
+        agyBridgeBanner = AgyBridgeBanner(message: message, succeeded: succeeded)
         agyBridgeBannerTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(4))
             guard !Task.isCancelled else { return }
@@ -3473,7 +3478,7 @@ final class AppModel {
         case "agy-bridge":
             guard let link = AgyBridgeLink(url: url) else {
                 log.add("model", "AGY Bridge link was invalid or incomplete")
-                showAgyBridgeBanner("AGY Bridge link was invalid or incomplete")
+                showAgyBridgeBanner(AppLocalization.text("AGY Bridge link was invalid or incomplete"), succeeded: false)
                 return .ignored
             }
             if scanned {

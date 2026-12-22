@@ -654,9 +654,12 @@ struct KeyEntry: View {
             }
             // A new key picks its provider; the model page's picker switches between providers with keys.
             if provider.wired, !key.isEmpty, provider != .custom {
-                // Ready at once: chat on this account's first fast model, live voice on where it can.
-                ModelKeys.selectedProvider = provider
-                if let first = ModelCatalog.available(provider).first { ModelKeys.selectedModel = first.id }
+                // Ready at once: chat on this account's first fast model, live voice on where it can. In this
+                // personal build a Gemini key is for Gemini Live: chat stays on AGY Bridge when it is set up.
+                if !(provider == .gemini && CustomProviders.current() != nil) {
+                    ModelKeys.selectedProvider = provider
+                    if let first = ModelCatalog.available(provider).first { ModelKeys.selectedModel = first.id }
+                }
                 if provider == .openai, VoiceDirect.account == nil { VoiceDirect.set(.openai, on: true) }
                 if provider == .gemini, VoiceDirect.account == nil, VoiceBridge.saved == nil { VoiceDirect.set(.gemini, on: true) }
                 Task { _ = try? await ModelCatalog.refresh(provider) }

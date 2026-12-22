@@ -28,8 +28,8 @@ final class WhatsNewDecisionTests: XCTestCase {
                 WhatsNewItem(
                     id: "sample",
                     symbol: "sparkles",
-                    title: WhatsNewText(en: "Sample", zhHans: "示例", zhHant: "範例"),
-                    summary: WhatsNewText(en: "Summary", zhHans: "说明", zhHant: "說明")
+                    title: WhatsNewText(en: "Sample"),
+                    summary: WhatsNewText(en: "Summary")
                 )
             ]
         )
@@ -256,16 +256,12 @@ final class WhatsNewDecisionTests: XCTestCase {
         )
     }
 
-    /// Verifies language resolution across English, Simplified Chinese, and Traditional Chinese
-    /// without pinning the current catalog's release number.
-    func testWhatsNewTextResolvesLanguageSelection() {
-        let text = WhatsNewText(en: "English", zhHans: "简体中文", zhHant: "繁體中文")
+    /// The personal fork ships What's New in English for every language.
+    func testWhatsNewTextResolvesToEnglish() {
+        let text = WhatsNewText(en: "English")
         XCTAssertEqual(text.resolved(for: "en"), "English")
-        XCTAssertEqual(text.resolved(for: "fr"), "English")
-        XCTAssertEqual(text.resolved(for: "zh-Hans"), "简体中文")
-        XCTAssertEqual(text.resolved(for: "zh"), "简体中文")
-        XCTAssertEqual(text.resolved(for: "zh-Hant"), "繁體中文")
-        XCTAssertEqual(text.resolved(for: "zh-HK"), "繁體中文")
+        XCTAssertEqual(text.resolved(for: "vi"), "English")
+        XCTAssertEqual(text.resolved(for: "zh-Hans"), "English")
     }
 
     func testSmarterLiveVoiceCopyMatchesStopCancellationBehavior() throws {
@@ -273,12 +269,6 @@ final class WhatsNewDecisionTests: XCTestCase {
         XCTAssertFalse(item.summary.en.contains("mutes voice, not tasks"), item.summary.en)
         XCTAssertTrue(item.summary.en.contains("to cancel tasks"), item.summary.en)
         XCTAssertTrue(item.summary.en.contains("to pause voice"), item.summary.en)
-        XCTAssertFalse(item.summary.zhHans.contains("只静音不误停任务"), item.summary.zhHans)
-        XCTAssertTrue(item.summary.zhHans.contains("取消任务"), item.summary.zhHans)
-        XCTAssertTrue(item.summary.zhHans.contains("仅暂停播报"), item.summary.zhHans)
-        XCTAssertFalse(item.summary.zhHant.contains("只靜音不誤停任務"), item.summary.zhHant)
-        XCTAssertTrue(item.summary.zhHant.contains("取消任務"), item.summary.zhHant)
-        XCTAssertTrue(item.summary.zhHant.contains("僅暫停播報"), item.summary.zhHant)
     }
 
     func testCurrentCatalogOrderAndTightenedOutcomeCopy() throws {
@@ -287,7 +277,6 @@ final class WhatsNewDecisionTests: XCTestCase {
         XCTAssertEqual(
             catalog.items.map(\.id),
             [
-                "chatgpt-sign-in",
                 "faster-phone-actions",
                 "watch-and-ask",
                 "smarter-live-voice",
@@ -303,8 +292,8 @@ final class WhatsNewDecisionTests: XCTestCase {
         let forbiddenPunctuation = ["——", "—", " -- ", " · ", " • ", " ・ "]
         for item in catalog.items {
             let texts = [
-                item.title.en, item.title.zhHans, item.title.zhHant,
-                item.summary.en, item.summary.zhHans, item.summary.zhHant,
+                item.title.en,
+                item.summary.en,
             ]
             for text in texts {
                 XCTAssertFalse(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, item.id)
@@ -316,22 +305,14 @@ final class WhatsNewDecisionTests: XCTestCase {
 
         let speed = try XCTUnwrap(catalog.items.first { $0.id == "faster-phone-actions" })
         XCTAssertEqual(speed.title.en, "Faster Phone Actions")
-        XCTAssertEqual(speed.title.zhHans, "操作全面提速")
-        XCTAssertEqual(speed.title.zhHant, "操作全面提速")
         XCTAssertFalse(speed.title.en.contains("50%"), speed.title.en)
-        XCTAssertFalse(speed.title.zhHans.contains("50%"), speed.title.zhHans)
-        XCTAssertFalse(speed.title.zhHant.contains("50%"), speed.title.zhHant)
         XCTAssertFalse(speed.summary.en.contains("50%"), speed.summary.en)
         XCTAssertTrue(speed.summary.en.contains("respond noticeably faster"), speed.summary.en)
 
         let richCards = try XCTUnwrap(catalog.items.first { $0.id == "rich-result-cards" })
         XCTAssertFalse(richCards.summary.en.contains("fixing fare"), richCards.summary.en)
-        XCTAssertFalse(richCards.summary.zhHans.contains("修复 12306"), richCards.summary.zhHans)
-        XCTAssertFalse(richCards.summary.zhHant.contains("修復 12306"), richCards.summary.zhHant)
 
         let ipadFixes = try XCTUnwrap(catalog.items.first { $0.id == "ipad-and-duo-fixes" })
         XCTAssertFalse(ipadFixes.summary.en.contains("Fixed iPadOS"), ipadFixes.summary.en)
-        XCTAssertFalse(ipadFixes.summary.zhHans.contains("修复 iPadOS"), ipadFixes.summary.zhHans)
-        XCTAssertFalse(ipadFixes.summary.zhHant.contains("修復 iPadOS"), ipadFixes.summary.zhHant)
     }
 }

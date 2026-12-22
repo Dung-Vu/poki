@@ -51,11 +51,6 @@ targets:
         # would collide with the app icon of the same name in Poki/AppIcons.
         excludes: [LaunchArt/**, ConnectorIcons/**]
       - path: Shared
-      # The gym scorecard (native/ios-gym/check), run in-process by the Debug probe's `gym` mode.
-      - path: ../ios-gym/check/GymScorecard.swift
-        group: Poki/Debug
-      - path: ../../src/data/voice-behavior-spec.json
-        buildPhase: resources
     info:
       path: Poki/Info.plist
       properties:
@@ -68,7 +63,7 @@ targets:
         # English, Simplified Chinese and Traditional Chinese (Shared/Localizable.xcstrings, Poki/InfoPlist.xcstrings); Poki
         # follows the iPhone's language.
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, zh-Hans, zh-Hant]
+        CFBundleLocalizations: [en]
         # The status bar follows the system appearance: dark text in Light Mode, white in Dark Mode.
         UIStatusBarStyle: UIStatusBarStyleDefault
         # Display links may run at the display's full rate (120 a second on ProMotion iPhones): the
@@ -222,7 +217,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         PokiAppGroup: $(POKI_APP_GROUP)
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, zh-Hans, zh-Hant]
+        CFBundleLocalizations: [en]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
         UIAppFonts: [AlloText-Regular.ttf, AlloText-Medium.ttf, AlloText-SemiBold.ttf, AlloText-Bold.ttf, AlloText-ExtraBold.ttf, AlloRounded-Medium.ttf, AlloRounded-SemiBold.ttf, AlloRounded-Bold.ttf, AlloRounded-ExtraBold.ttf, AlloRounded-Black.ttf]

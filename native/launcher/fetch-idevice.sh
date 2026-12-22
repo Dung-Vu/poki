@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# Prepares the idevice checkout PokiLauncher builds against: the revision bin/setup pins, with
-# native/patches/*.patch applied, in .deps/idevice-launcher. bin/setup's own .deps/idevice stays an
-# unmodified checkout, so setup and `poki update` keep working next to it. Safe to run again.
+# Prepares the idevice checkout PokiLauncher builds against: the pinned revision below, with
+# native/patches/*.patch applied, in .deps/idevice-launcher. Safe to run again.
 #   native/launcher/fetch-idevice.sh
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-revision="$(sed -n 's/^revision=//p' "$root/bin/setup")"
+# Pinned idevice revision (was in bin/setup before the personal fork dropped the MCP tooling).
+revision="89702099f4d7552f704f93b4526756abda319ceb"
 dir="$root/.deps/idevice-launcher"
 patches=("$root"/native/patches/*.patch)
-[ -n "$revision" ] || { echo "no idevice revision in bin/setup" >&2; exit 1; }
 
 if [ -e "$dir" ]; then
   if [ "$(git -C "$dir" rev-parse HEAD 2>/dev/null)" != "$revision" ]; then

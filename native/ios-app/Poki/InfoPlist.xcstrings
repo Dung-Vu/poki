@@ -10,18 +10,6 @@
             "state" : "new",
             "value" : "Poki"
           }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki"
-          }
         }
       }
     },
@@ -33,18 +21,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki adds pictures you fetch from your paired Mac to Photos so you can attach them to a message."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 将你从已配对的 Mac 取回的图片存入照片，方便你在消息中添加附件。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 會將你從已配對的 Mac 取回的圖片存入照片，方便你在訊息中加入附件。"
           }
         }
       }
@@ -58,18 +34,6 @@
             "state" : "translated",
             "value" : "Poki shows your recent photos when you add to a message, so you can send one with a tap."
           }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加到消息时，Poki 会显示你最近的照片，轻点即可发送。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "加入訊息時，Poki 會顯示你最近的照片，輕點即可傳送。"
-          }
         }
       }
     },
@@ -81,18 +45,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki uses the camera to take photos for messages and scan QR codes to connect your Mac."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 使用相机拍照发送消息，也可以扫码连接你的 Mac。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 使用相機拍照傳送訊息，也可以掃碼連接你的 Mac。"
           }
         }
       }
@@ -106,18 +58,6 @@
             "state" : "translated",
             "value" : "Poki uses Face ID to unlock Screen History, so only you can open it."
           }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 使用面容 ID 解锁屏幕记录，确保只有你能打开。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 使用 Face ID 解鎖螢幕記錄，確保只有你能打開。"
-          }
         }
       }
     },
@@ -129,18 +69,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki uses your local network to connect to your Mac and trusted agents."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 使用本地网络连接你的 Mac 和受信任的智能体。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 使用區域網路連接你的 Mac 和受信任的代理程式。"
           }
         }
       }
@@ -154,18 +82,6 @@
             "state" : "translated",
             "value" : "Poki stays active in the background while on so agents can reach this iPhone. Poki never records or sends your location."
           }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 开启时会在后台保持运行，以便智能体连接此 iPhone。Poki 不会记录或发送你的位置。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 開啟時會在背景保持執行，以便智慧體連線此 iPhone。Poki 不會記錄或傳送你的位置。"
-          }
         }
       }
     },
@@ -177,18 +93,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki stays active in the background while on so agents can reach this iPhone. Poki never records or sends your location."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 开启时会在后台保持运行，以便智能体连接此 iPhone。Poki 不会记录或发送你的位置。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 開啟時會在背景保持執行，以便智慧體連線此 iPhone。Poki 不會記錄或傳送你的位置。"
           }
         }
       }
@@ -202,18 +106,6 @@
             "state" : "translated",
             "value" : "Poki listens to app audio you choose to share so it can answer questions about it."
           }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 会听你选择共享的 App 声音，用来回答相关问题。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 會聽你選擇共享的 App 聲音，用來回答相關問題。"
-          }
         }
       }
     },
@@ -226,18 +118,6 @@
             "state" : "translated",
             "value" : "Poki listens when you talk in Voice and sends the audio to OpenAI to understand your request."
           }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你在“语音”中与 Poki 交谈时，Poki 会收音并将音频发给 OpenAI 以理解你的请求。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你在「語音」中與 Poki 交談時，Poki 會收音並將音訊傳送給 OpenAI 以理解你的請求。"
-          }
         }
       }
     },
@@ -249,18 +129,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poki uses speech recognition for dictation, on-device Fast Voice fallback, transcribing app audio on this iPhone, and turning your recording into a text task if live voice cannot connect."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 使用语音识别进行听写、极速语音无密钥本地备用、转写此 iPhone 上的 App 声音，以及在实时语音无法连接时将录音转为文字任务。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poki 使用語音辨識進行聽寫、極速語音無金鑰本機備用、轉寫此 iPhone 上的 App 聲音，以及在即時語音無法連線時將錄音轉為文字任務。"
           }
         }
       }

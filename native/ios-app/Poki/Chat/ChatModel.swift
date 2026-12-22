@@ -837,7 +837,7 @@ final class ChatModel {
         let model = ModelKeys.selectedModel
         let quickRequest = SpeedOptions.instant && kind == .poki && asking && !again && !inSplitView && !app.hasVisibleDuoCompanion
             && replyingTo == nil && continuation == nil && countedScroll == nil && thumbnails.isEmpty && documents.isEmpty && lastImages.isEmpty
-            && !Self.direct ? QuickRequest.match(text) : nil
+            ? QuickRequest.match(text) : nil
         // The first message names the chat: a few words from the chat's own model, in the background.
         if quickRequest == nil, kind == .poki, !again, entries.filter({ if case .you = $0.kind { return true }; return false }).count == 1,
            let piModel = provider.piModel(model) {
@@ -855,23 +855,6 @@ final class ChatModel {
         let images = lastImages
         let namedApps = chooseWorkspace && kind == .poki && app.canPlanSplitView
             ? AppIconStore.bundleIDs(namedIn: text) : []
-        if !inSplitView, namedApps.count < 2, Self.direct, provider == .anthropic || provider == .openai, let key {
-            let context = Harness.taskInstructions(for: taskRequest,
-                                                   asking: taskAsks,
-                                                   includeMemoryAttribution: !SkillStore.shared.notes.isEmpty,
-                                                   includeCountedScroll: countedScroll != nil,
-                                                   includeCountedScrollReply: kind == .poki && countedScroll != nil)
-            let instructions = [context.text, restoredContext, continuation].compactMap { $0 }.joined(separator: "\n\n")
-            // Another model starts a new conversation on the model's side; the chat on screen stays.
-            if client?.signature != "\(provider.rawValue)/\(model)" {
-                client = provider == .openai ? OpenAIClient(key: key, model: model) : AnthropicClient(key: key, model: model)
-            }
-            guard let client else { return nil }
-            return PreparedSend(text: text, you: you, message: message, runSession: runSession, provider: provider, model: model,
-                                continuation: continuation, countedScroll: countedScroll, isRetry: again,
-                                inSplitView: inSplitView, asking: taskAsks, images: images, namedApps: namedApps,
-                                engine: .direct(client, instructions, context.notes))
-        }
         guard let piModel = provider.piModel(model) else {
             add(.note(.problem(AppLocalization.text(LocalizedStringResource("pi has no model \(model) for \(provider.name).")))))
             return nil
@@ -1214,10 +1197,6 @@ final class ChatModel {
         loop = next
         return next
     }
-
-    /// Every provider runs on pi. `-chatEngine direct` sends Anthropic and OpenAI through their own APIs
-    /// instead; that code goes once the phone acceptance with the owner's OpenAI key has passed on pi.
-    private static var direct: Bool { UserDefaults.standard.string(forKey: "chatEngine") == "direct" }
 
     private var captureTaskID = UUID()
 

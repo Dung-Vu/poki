@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "cli", "bridge", "app/src-tauri"]
+members = ["core", "cli", "bridge"]
 default-members = ["core", "cli", "bridge"]
 
 [workspace.package]

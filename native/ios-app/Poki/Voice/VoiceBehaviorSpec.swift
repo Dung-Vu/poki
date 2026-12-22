@@ -111,11 +111,7 @@ struct VoiceBehaviorSpec: Decodable, Sendable {
         #if DEBUG
         let sourceSpec = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .appendingPathComponent("src/data/voice-behavior-spec.json")
+            .appendingPathComponent("voice-behavior-spec.json")
         if let data = try? Data(contentsOf: sourceSpec),
            let decoded = try? JSONDecoder().decode(VoiceBehaviorSpec.self, from: data) {
             return decoded

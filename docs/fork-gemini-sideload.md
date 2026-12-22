@@ -55,12 +55,12 @@ Workflow [`.github/workflows/fork-build-external-ipa.yml`](../.github/workflows/
 | Tự gia hạn mỗi 7 ngày (Apple ID miễn phí) | Tự kiểm tra mỗi 6 giờ khi còn ≤ 2 ngày (nếu giữ app mở trên Mac/PC) | Gia hạn qua Wi-Fi/USB của Sideloadly |
 | Phù hợp khi | Muốn một công cụ lo trọn bộ cài + DDI + gia hạn | Đã quen dùng Sideloadly và muốn tự quản lý ký |
 
-### Cách A: Cài bằng Poki Setup (Mac/Windows)
+### Cách A: Cài bằng Poki Setup (Mac)
 
-1. Tải **Poki Setup** (`.dmg` cho macOS hoặc `.exe` cho Windows) từ bản phát hành mới nhất (xem [`desktop/README.md`](../desktop/README.md)).
+1. Tải **Poki Setup** (`.dmg` cho macOS) từ bản phát hành mới nhất của upstream (xem [`desktop/README.md`](../desktop/README.md)).
 2. Giải nén artifact `PokiExternal-unsigned` sao cho **`PokiExternal.ipa` và `Poki-signing.zip` nằm trong cùng một thư mục**.
 3. Cắm iPhone qua cáp USB, mở khóa và nhấn **Trust**, đăng nhập **Apple Account** trước (qua giao diện Poki Setup hoặc CLI `login`), sau đó chọn một trong hai cách:
-   - **Qua giao diện Poki Setup**: Đăng nhập GitHub tại **Developer → GitHub Account** để mở khóa mục **Test Builds**, rồi vào **Developer → Test Builds → Install IPA File** (`Install IPA File…` trên Windows) → chọn `PokiExternal.ipa` (Poki Setup tự nhận `Poki-signing.zip` nằm cạnh).
+   - **Qua giao diện Poki Setup**: Đăng nhập GitHub tại **Developer → GitHub Account** để mở khóa mục **Test Builds**, rồi vào **Developer → Test Builds → Install IPA File** → chọn `PokiExternal.ipa` (Poki Setup tự nhận `Poki-signing.zip` nằm cạnh).
    - **Qua CLI tích hợp trên macOS *(không cần đăng nhập GitHub)***:
      ```sh
      POKI_SETUP="/Applications/Poki Setup.app/Contents/MacOS/poki-setup"
@@ -103,75 +103,26 @@ Vì bản External không nhúng `PokiTunnel`, Poki cần một ứng dụng VPN
 
 ---
 
-## 3. Cấu hình Google Gemini
+## 3. Cấu hình AI: AGY Bridge cho chat, Gemini cho voice
 
-### 3.1. Tạo Gemini API Key
+Bản fork cá nhân chỉ còn 2 provider: **Custom Endpoint** (dùng cho AGY Bridge) và **Gemini** (dùng cho Gemini Live). Các provider Anthropic, OpenAI, ChatGPT, DeepSeek, OpenRouter đã bị ẩn khỏi app.
 
-- Tạo API key (bắt đầu bằng `AIza…`) tại [Google AI Studio](https://aistudio.google.com).
-- Gói miễn phí hoạt động ngay (có giới hạn TPM; dữ liệu free tier có thể được Google dùng để cải thiện sản phẩm). Gói **Google AI Pro / Ultra** bao gồm hạn mức credit API hàng tháng trong AI Studio (paid tier không dùng dữ liệu để huấn luyện mô hình).
+### 3.1. Chat qua AGY Bridge (mặc định)
 
-### 3.2. Chat, Vision & Decisions trên app iOS (Gemini tích hợp sẵn)
+1. Trên Mac, chạy AGY Bridge (đã cài sẵn dạng LaunchAgent `com.bonario.poki-agy-bridge`, hoặc chạy tay `node bridge/agy/server.mjs`, xem [`bridge/agy/README.md`](../bridge/agy/README.md)).
+2. Lấy link 1 chạm: `node bridge/agy/print-link.mjs`, mở link `poki://agy-bridge?...` trên iPhone (hoặc quét QR) rồi nhấn **Allow**.
+3. Hoặc trong app: **Settings → Models → Add Provider → Custom Endpoint → Scan AGY Bridge QR**.
+4. Poki lưu địa chỉ `.local` của Mac và các địa chỉ dự phòng (Tailscale/LAN), key lưu trong Keychain, model mặc định `gemini-helium-medium`.
 
-1. Mở Poki → mở ngăn hội thoại → **Settings → Models → Add Provider → Gemini**.
-2. Dán Gemini API key (`AIza…`) → nhấn **Test Connection** → **Save**. Key được lưu trong Keychain trên iPhone và chỉ gửi trực tiếp tới Google.
-3. Poki tự chọn Gemini cho Chat, bật sẵn các model đa phương thức đọc ảnh màn hình (như `gemini-4-hydrogen`, `gemini-4-carbon`, `gemini-3.8-flash`; ngoài ra có `gemini-4-argon` và tự tải thêm danh sách model khả dụng từ `/v1beta/models`).
-4. Vào **Settings → Models → In Use** để chọn model riêng cho **Chat**, **Voice**, và **Decisions** (hoặc bấm vào **Gemini** trong danh sách Providers để bật/tắt từng model).
+### 3.2. Gemini Live (voice realtime, cần Gemini API key)
 
-### 3.3. Standard Voice — Gemini Live (đàm thoại hai chiều thời gian thực)
+`agy` chỉ trao đổi **chữ** nên AGY Bridge không chuyển được voice realtime. Muốn hội thoại giọng nói tự nhiên thì cần key Gemini riêng:
 
-- Khi bạn lưu Gemini API key (và chưa chọn nhà cung cấp Live Voice khác), Poki tự động kích hoạt **Gemini Live**.
-- Vào **Settings → Voice Interaction** → chọn **Standard Voice**:
-  - **Voice Model**: chọn `Gemini 4 Live` (`gemini-4-live`), `Gemini 3.8 Live` (`gemini-3.8-live`) hoặc các model hỗ trợ `bidiGenerateContent` được phát hiện từ key của bạn.
-  - **Playback Voice**: chọn giọng phản hồi của Gemini.
-- Nếu kết nối báo lỗi `429` (giới hạn tốc độ/quota) hoặc `1008` (từ chối phiên), hãy kiểm tra quyền truy cập model hoặc trạng thái billing/credit trên Google AI Studio.
+1. Tạo API key (`AIza…`) tại [Google AI Studio](https://aistudio.google.com).
+2. **Settings → Models → Add Provider → Gemini**, dán key, **Test Connection**, **Save**.
+3. **Settings → Voice Interaction → Standard Voice**, chọn model Live (ví dụ `gemini-4-live`) và giọng đọc.
+4. Khi đã có AGY Bridge, lưu key Gemini chỉ bật Gemini Live, Chat vẫn ở AGY. Đổi model chat tại **Settings → Models → In Use → Chat**.
 
-### 3.4. Fast Voice (nhận diện giọng nói tức thì + thực thi bằng Gemini)
+### 3.3. Fast Voice (không cần key, chạy với AGY)
 
-Vào **Settings → Voice Interaction** → chọn **Fast Voice**:
-
-- **Transcription**:
-  - Chọn **System Dictation** (*On-Device Dictation*): nhận diện giọng nói hoàn toàn trên iPhone, **không cần thêm API key** (yêu cầu cấp quyền **Microphone** & **Speech Recognition**, và đã tải gói ngôn ngữ Dictation tương ứng trong Cài đặt iOS).
-  - Hoặc chọn **Soniox** / **Alibaba Cloud Bailian** nếu muốn dùng STT đám mây (nhập API key riêng tại mục này).
-- **Execution Model**: chọn model Gemini phản hồi nhanh (`Gemini 4 Hydrogen`, `Gemini 4 Carbon`, hoặc `Gemini 3.8 Flash` — Poki tự chọn mức suy luận thấp nhất mà model hỗ trợ để tối ưu độ trễ lệnh thoại).
-
-### 3.5. Custom Endpoint (Proxy / Gateway tương thích OpenAI cho Gemini)
-
-Nếu bạn cần đi qua proxy/gateway (như LiteLLM, Cloudflare AI Gateway, server nội bộ) hoặc muốn gọi **endpoint tương thích OpenAI của Gemini**:
-
-1. Vào **Settings → Models → Add Provider → Custom Endpoint**.
-2. Điền thông tin:
-   - **Name**: tên hiển thị tùy chọn (ví dụ `Gemini OpenAI Proxy`).
-   - **Address**: URL gốc, ví dụ `https://generativelanguage.googleapis.com/v1beta/openai` hoặc `https://<proxy-cua-ban>/v1`.
-   - **API**: chọn **Chat Completions** (hoặc để **Automatic**). Có thể thêm **Backup Addresses** để tự chuyển dự phòng khi địa chỉ chính không phản hồi.
-   - **Key**: dán API key tương ứng → nhấn **Test Connection** → **Save**, sau đó chọn model từ danh sách hoặc nhập model ID thủ công.
-3. *Lưu ý*: Custom Endpoint dùng cho **Chat** (và Live Voice chỉ khi endpoint hỗ trợ OpenAI Realtime API). Mục **Decisions** chỉ sử dụng các provider tích hợp (như **Gemini** native hoặc **Local**).
-
-### 3.6. Chạy Poki Agent CLI với Gemini (`agent/`)
-
-Trên máy Mac (Node.js 24+), cài phụ thuộc và khởi động MCP daemon ở một cửa sổ Terminal:
-
-```sh
-./bin/setup
-npm ci --prefix agent
-
-export POKI_MCP_STATE_DIR="$PWD/agent/.runtime/mcp"
-node src/daemon.mjs --port 0
-```
-
-Ở cửa sổ Terminal thứ hai (cùng `POKI_MCP_STATE_DIR`), thiết lập biến môi trường Gemini — luôn đặt qua biến môi trường, không ghi key vào file cấu hình hay git:
-
-```sh
-export PATH="$PWD/bin:$PATH"
-export POKI_MCP_STATE_DIR="$PWD/agent/.runtime/mcp"
-export POKI_AGENT_AUTH=gemini
-export GEMINI_API_KEY='<your-gemini-api-key>'    # hoặc GOOGLE_API_KEY
-# Mặc định là gemini-3.8-flash; có thể ghi đè qua POKI_AGENT_MODEL hoặc --model (vd. gemini-2.5-flash, gemini-3.1-pro-preview, gemini-4-argon)
-export POKI_AGENT_MODEL='gemini-3.8-flash'
-# Tùy chọn: chỉ chấp nhận endpoint chính thức của Google Gemini (v1beta/v1/v1alpha) hoặc loopback HTTP cục bộ (127.0.0.1 / localhost / [::1])
-# export GEMINI_BASE_URL='https://generativelanguage.googleapis.com/v1beta'
-
-poki status
-poki 'Mở Settings và đọc phiên bản iOS.'
-```
-
-> Khi không đặt `POKI_AGENT_AUTH` và `OPENAI_API_KEY`, chỉ cần đặt `GEMINI_API_KEY` (hoặc `GOOGLE_API_KEY`) là Poki Agent tự chọn chế độ `gemini`. Cấu hình kênh (`imessage.json`, `telegram.json`) cũng hỗ trợ `"auth": "gemini"` (key vẫn giữ trong biến môi trường). Chi tiết thêm xem tại [`agent/README.md`](../agent/README.md).
+**Settings → Voice Interaction → Fast Voice**: iOS tự nhận giọng nói ngay trên máy (*On-Device Dictation*, cần quyền **Microphone** và **Speech Recognition**), gửi chữ cho model chat (AGY Bridge), rồi đọc câu trả lời bằng giọng của iOS. Soniox và Bailian đã bị bỏ khỏi bản này.

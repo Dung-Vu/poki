@@ -1,0 +1,41 @@
+name: Checks
+
+# Light checks for the personal fork. The iPhone app itself is built by fork-build-external-ipa.yml.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  agy-bridge:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: AGY Bridge tests
+        run: node --test bridge/agy/test/*.test.mjs
+
+  rust-lockfiles:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lockfiles match the manifests
+        run: |
+          cargo metadata --locked --format-version 1 --manifest-path desktop/Cargo.toml > /dev/null
+          native/launcher/fetch-idevice.sh
+          cargo metadata --locked --format-version 1 --manifest-path native/launcher/Cargo.toml > /dev/null
+      - name: Linux build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+      - name: Poki Setup core and CLI compile
+        # cargo metadata does not read include_str! inputs; compiling catches a file the crates embed.
+        run: cargo check --locked -p poki-setup-core -p poki-setup-cli --manifest-path desktop/Cargo.toml
