@@ -48,12 +48,14 @@ public enum FastVoiceSafetyGuard {
         "enter passcode", "enter your passcode", "touch id or enter passcode",
         "face id or enter passcode", "unlock passcode", "passcode required",
         "face id & passcode", "touch id & passcode",
+        "nhập mật mã", "nhập mật khẩu", "face id & mật mã", "touch id & mật mã",
     ]
     private static let passcodeControlCJK = passcodePageCJK + [
         "登录", "登入", "登錄", "授权", "授權",
     ]
     private static let passcodeControlLatin = [
         "passcode", "enter passcode", "sign in", "log in", "login", "authorize",
+        "mật mã", "mật khẩu", "đăng nhập", "mã xác nhận", "mã otp",
     ]
 
     private static let resetPageCJK = [
@@ -68,6 +70,7 @@ public enum FastVoiceSafetyGuard {
         "erase all content and settings", "factory reset",
         "reset all settings", "reset network settings", "reset keyboard dictionary",
         "delete all esims", "delete esim",
+        "chuyển hoặc đặt lại iphone", "xóa tất cả nội dung và cài đặt", "xoá tất cả nội dung và cài đặt",
     ]
 
     private static let resetControlCJK = [
@@ -79,12 +82,14 @@ public enum FastVoiceSafetyGuard {
     private static let resetControlLatin = [
         "reset", "erase", "wipe", "factory reset", "transfer or reset",
         "delete all", "erase all", "delete esim", "remove esim", "restore iphone",
+        "đặt lại", "xóa tất cả", "xoá tất cả", "khôi phục cài đặt gốc",
     ]
     private static let destructiveDeleteCJK = [
         "删除", "刪除",
     ]
     private static let destructiveDeleteLatin = [
         "delete",
+        "xóa", "xoá",
     ]
 
     private static let powerPageCJK = [
@@ -92,12 +97,14 @@ public enum FastVoiceSafetyGuard {
     ]
     private static let powerPageLatin = [
         "slide to power off",
+        "trượt để tắt nguồn",
     ]
     private static let powerControlCJK = [
         "关机", "關機", "滑动来关机", "滑動來關機", "重启", "重啟", "重新启动", "重新啟動", "强制重启", "強制重啟",
     ]
     private static let powerControlLatin = [
         "shut down", "shutdown", "power off", "slide to power off", "restart", "reboot",
+        "tắt nguồn", "khởi động lại", "tắt máy",
     ]
 
     private static let paymentPageCJK = [
@@ -107,6 +114,7 @@ public enum FastVoiceSafetyGuard {
     private static let paymentPageLatin = [
         "apple pay", "confirm with side button", "pay with passcode", "double-click to pay",
         "confirm payment",
+        "xác nhận thanh toán", "phương thức thanh toán", "xác nhận chuyển tiền",
     ]
     private static let paymentControlCJK = [
         "支付", "付款", "下单", "下單", "转账", "轉賬", "轉帳",
@@ -120,6 +128,7 @@ public enum FastVoiceSafetyGuard {
         "pay", "payment", "pay now", "apple pay", "checkout", "check out",
         "place order", "submit order", "transfer", "send money", "confirm payment",
         "purchase", "buy", "buy now", "subscribe",
+        "thanh toán", "trả tiền", "mua ngay", "đặt mua", "đặt hàng", "chuyển tiền", "chuyển khoản", "nạp tiền", "rút tiền",
     ]
 
     /// Whether diagnostics should omit control labels on this screen.
@@ -437,6 +446,7 @@ public enum FastVoiceDiagnosticSanitizer {
         "purchase", "buy", "buy now", "subscribe", "wire",
         "passcode", "password", "pin", "verification code",
         "erase", "factory reset", "reset all",
+        "thanh toán", "trả tiền", "chuyển tiền", "chuyển khoản", "nạp tiền", "rút tiền", "mật khẩu", "mật mã", "mã pin", "mã xác nhận", "mã otp", "otp",
     ]
 
     public static func isRefusedOrStaleReason(_ reason: String) -> Bool {

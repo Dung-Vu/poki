@@ -6,18 +6,20 @@ import Foundation
 /// longer text is not an action (seen on the phone: "Contact photo for Best Buy" was taken for a payment).
 public struct SensitivityRules: Sendable, Equatable {
     public var secureFields = true
-    public var payments: [String] = ["pay", "payment", "buy", "purchase", "subscribe", "checkout", "place order", "transfer", "send money", "confirm payment", "apple pay", "支付", "付款", "购买", "订阅", "转账", "确认支付", "下单", "購買", "訂閱", "轉賬", "轉帳", "確認支付", "下單"]
-    public var deletions: [String] = ["delete", "remove", "erase", "reset", "delete all", "删除", "移除", "抹掉", "清空", "还原", "刪除", "還原"]
-    public var sending: [String] = ["send", "post", "reply", "发送", "回复", "发布", "發送", "回覆", "發布"]
+    public var payments: [String] = ["pay", "payment", "buy", "purchase", "subscribe", "checkout", "place order", "transfer", "send money", "confirm payment", "apple pay", "支付", "付款", "购买", "订阅", "转账", "确认支付", "下单", "購買", "訂閱", "轉賬", "轉帳", "確認支付", "下單",
+                                     "thanh toán", "trả tiền", "mua", "đặt mua", "đặt hàng", "chuyển tiền", "chuyển khoản", "nạp tiền", "rút tiền", "đăng ký gói"]
+    public var deletions: [String] = ["delete", "remove", "erase", "reset", "delete all", "删除", "移除", "抹掉", "清空", "还原", "刪除", "還原",
+                                      "xóa", "xoá", "gỡ", "gỡ bỏ", "loại bỏ", "tẩy", "đặt lại"]
+    public var sending: [String] = ["send", "post", "reply", "发送", "回复", "发布", "發送", "回覆", "發布", "gửi", "trả lời", "đăng bài", "đăng tin"]
     /// Apps where every input needs approval (banking, wallets).
     public var guardedApps: [String] = ["com.apple.Passbook"]
     /// Words that place a call wherever they are tapped.
-    public var calling: [String] = ["call", "拨打", "呼叫", "撥打"]
+    public var calling: [String] = ["call", "拨打", "呼叫", "撥打", "gọi"]
     /// Apps where tapping anything can place a call (a contact in Favorites or Recents rings it). FaceTime is
     /// here rather than a word: Settings lists a "FaceTime" row that places no call.
     public var callingApps: [String] = ["com.apple.mobilephone", "com.apple.facetime"]
     /// Apps where tapping a sending word needs approval.
-    public var messagingApps: [String] = ["com.apple.MobileSMS", "com.apple.mobilemail", "com.tencent.xin", "net.whatsapp.WhatsApp", "ph.telegra.Telegraph", "com.burbn.instagram", "com.atebits.Tweetie2", "com.facebook.Messenger", "com.hammerandchisel.discord", "com.tinyspeck.chatlyio"]
+    public var messagingApps: [String] = ["com.apple.MobileSMS", "com.apple.mobilemail", "com.tencent.xin", "net.whatsapp.WhatsApp", "ph.telegra.Telegraph", "com.burbn.instagram", "com.atebits.Tweetie2", "com.facebook.Messenger", "com.hammerandchisel.discord", "com.tinyspeck.chatlyio", "vn.com.vng.zingalo"]
     public var enabled = true
     public init() {}
 
@@ -49,9 +51,11 @@ public struct SensitivityRules: Sendable, Equatable {
     private static let contextContainerTokens = ["contextmenu", "actionsheet", "confirmationdialog", "alertdialog"]
     private static let cancelLabels: Set<String> = [
         "cancel", "取消", "暂不", "不删除", "保留", "keep", "don't delete", "dont delete", "not now",
+        "hủy", "huỷ", "không xóa", "không xoá", "giữ lại", "để sau",
     ]
     private static let confirmationPromptTokens = [
         "？", "?", "确认", "确定", "是否", "无法恢复", "永久", "confirm", "sure", "cannot be undone", "permanently", "irreversible",
+        "xác nhận", "chắc chắn", "không thể hoàn tác", "vĩnh viễn",
     ]
 
     private static func containsCJK(_ text: String) -> Bool {
