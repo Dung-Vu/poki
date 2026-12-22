@@ -3,13 +3,13 @@ import Foundation
 /// One-tap configuration link for a local or Tailscale AGY Bridge (`poki://agy-bridge?...`).
 ///
 /// Format:
-/// `poki://agy-bridge?url=http%3A%2F%2Fmy-mac.local%3A8792%2Fv1&backup=http%3A%2F%2F100.x.x.x%3A8792%2Fv1&model=gemini-4-hydrogen-low&token=<secret>`
+/// `poki://agy-bridge?url=http%3A%2F%2Fmy-mac.local%3A8792%2Fv1&backup=http%3A%2F%2F100.x.x.x%3A8792%2Fv1&model=gemini-helium-medium&token=<secret>`
 ///
 /// The token is kept out of logs and saved only to the iPhone Keychain after the owner confirms
 /// the link in `LinkAskAlert` (or scans it directly with Poki's scanner).
 struct AgyBridgeLink: Equatable, Sendable {
     static let defaultName = "AGY Bridge"
-    static let defaultModel = "gemini-4-hydrogen-low"
+    static let defaultModel = "gemini-helium-medium"
     static let minimumTokenLength = 16
     /// Deterministic provider ID so tapping a fresh link updates AGY Bridge in place without duplicates.
     static let providerID = UUID(uuidString: "A67B1D6E-8792-4A67-B1D6-000000008792")!

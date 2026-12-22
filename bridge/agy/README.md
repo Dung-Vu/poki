@@ -27,7 +27,7 @@ Once the bridge is running on your Mac:
 node bridge/agy/print-link.mjs
 ```
 
-Open the printed `poki://agy-bridge?...` link on your iPhone (or scan it as a QR code) and tap **Allow** in Poki. Poki saves the Mac `.local` primary address, Tailscale/LAN backup addresses, Keychain bearer token, and selects `gemini-4-hydrogen-low` as your active chat model automatically.
+Open the printed `poki://agy-bridge?...` link on your iPhone (or scan it as a QR code) and tap **Allow** in Poki. Poki saves the Mac `.local` primary address, Tailscale/LAN backup addresses, Keychain bearer token, and selects `gemini-helium-medium` as your active chat model automatically.
 
 You can also add it manually in Poki under **Settings › Models › Add Provider › Custom Endpoint** (**API:** `Chat Completions`, **Address:** `http://<mac>.local:8792/v1` or `http://<tailscale-ip>:8792/v1`, **Key:** your `AGY_BRIDGE_TOKEN`).
 

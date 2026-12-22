@@ -112,7 +112,7 @@ Bản fork cá nhân chỉ còn 2 provider: **Custom Endpoint** (dùng cho AGY B
 1. Trên Mac, chạy AGY Bridge (đã cài sẵn dạng LaunchAgent `com.bonario.poki-agy-bridge`, hoặc chạy tay `node bridge/agy/server.mjs`, xem [`bridge/agy/README.md`](../bridge/agy/README.md)).
 2. Lấy link 1 chạm: `node bridge/agy/print-link.mjs`, mở link `poki://agy-bridge?...` trên iPhone (hoặc quét QR) rồi nhấn **Allow**.
 3. Hoặc trong app: **Settings → Models → Add Provider → Custom Endpoint → Scan AGY Bridge QR**.
-4. Poki lưu địa chỉ `.local` của Mac và các địa chỉ dự phòng (Tailscale/LAN), key lưu trong Keychain, model mặc định `gemini-4-hydrogen-low`.
+4. Poki lưu địa chỉ `.local` của Mac và các địa chỉ dự phòng (Tailscale/LAN), key lưu trong Keychain, model mặc định `gemini-helium-medium`.
 
 ### 3.2. Gemini Live (voice realtime, cần Gemini API key)
 

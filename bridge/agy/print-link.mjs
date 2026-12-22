@@ -50,7 +50,7 @@ if (token.length < 16) {
 }
 
 const port = Number(process.env.AGY_BRIDGE_PORT) || 8792;
-const model = (process.env.AGY_BRIDGE_DEFAULT_MODEL || "gemini-4-hydrogen-low").trim();
+const model = (process.env.AGY_BRIDGE_DEFAULT_MODEL || "gemini-helium-medium").trim();
 const primary = process.env.AGY_BRIDGE_PRIMARY_URL || `http://${detectLocalHost()}:${port}/v1`;
 const backups = [];
 const tailscale = detectTailscaleIPv4();

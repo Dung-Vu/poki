@@ -75,8 +75,8 @@ final class AgyBridgeLinkTests: XCTestCase {
 
     func testPreferredDiscoveredModelAndDiscoveryErrorMapping() {
         XCTAssertEqual(
-            CustomProviders.preferredDiscoveredModel(from: ["gemini-4-neon-high", "gemini-4-hydrogen-low", "gemini-4-carbon-low"]),
-            "gemini-4-hydrogen-low"
+            CustomProviders.preferredDiscoveredModel(from: ["gemini-4-neon-high", "gemini-4-hydrogen-low", "gemini-helium-medium"]),
+            "gemini-helium-medium"
         )
         XCTAssertEqual(CustomProviders.preferredDiscoveredModel(from: ["custom-model-a"]), "custom-model-a")
         XCTAssertNil(CustomProviders.preferredDiscoveredModel(from: []))
