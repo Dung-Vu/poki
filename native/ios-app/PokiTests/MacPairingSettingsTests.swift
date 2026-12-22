@@ -993,7 +993,7 @@ final class MacPairingSettingsTests: XCTestCase {
             guard MacForwardStore.load(in: .live)?.displayName == "Mac A" else { return false }
             let texts = self.recognizedStrings(in: renderHostImage()).map(\.text)
             return texts.contains { $0.contains("Connection Management") }
-                && texts.contains { $0.replacingOccurrences(of: " ", with: "").contains("MacA") }
+                && texts.contains { $0.range(of: "(Mac|Мас) ?A", options: .regularExpression) != nil }
                 && texts.contains { $0.contains("2 ready") }
         }
         XCTAssertTrue(
@@ -1003,7 +1003,7 @@ final class MacPairingSettingsTests: XCTestCase {
         let detailAImage = captureHost("r101_detail_switched_mac_a")
         let detailATexts = recognizedStrings(in: detailAImage).map(\.text)
         XCTAssertTrue(detailATexts.contains { $0.contains("Connection Management") }, "Must stay on Mac Detail Page; saw: \(detailATexts)")
-        XCTAssertTrue(detailATexts.contains { $0.replacingOccurrences(of: " ", with: "").contains("MacA") }, "Mac Detail Page must update to Mac A; saw: \(detailATexts)")
+        XCTAssertTrue(detailATexts.contains { $0.range(of: "(Mac|Мас) ?A", options: .regularExpression) != nil }, "Mac Detail Page must update to Mac A; saw: \(detailATexts)")
         XCTAssertTrue(detailATexts.contains { $0.contains("2 ready") }, "Mac Detail Page must refresh tool count for Mac A; saw: \(detailATexts)")
         XCTAssertEqual(MacForwardStore.load(in: .live)?.displayName, "Mac A")
 
@@ -1017,7 +1017,7 @@ final class MacPairingSettingsTests: XCTestCase {
         let detailExpiredTexts = recognizedStrings(in: detailExpiredImage).map(\.text)
         XCTAssertTrue(detailExpiredTexts.contains { $0.contains("expired") }, "Mac Detail Page must show expired-code failure banner; saw: \(detailExpiredTexts)")
         XCTAssertTrue(
-            detailExpiredTexts.contains { $0.replacingOccurrences(of: " ", with: "").contains("MacA") },
+            detailExpiredTexts.contains { $0.range(of: "(Mac|Мас) ?A", options: .regularExpression) != nil },
             "Mac Detail Page must preserve Mac A; saw: \(detailExpiredTexts)"
         )
         XCTAssertEqual(MacForwardStore.load(in: .live)?.displayName, "Mac A")
