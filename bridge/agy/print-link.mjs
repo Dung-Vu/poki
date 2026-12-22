@@ -8,6 +8,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir, hostname, networkInterfaces } from "node:os";
 import { join } from "node:path";
 
+import { pickLanIPv4 } from "./lib/lan.mjs";
+
 function tryExec(bin, args) {
   try {
     return execFileSync(bin, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
@@ -21,17 +23,6 @@ function detectLocalHost() {
   if (local) return `${local}.local`;
   const host = hostname();
   return host.endsWith(".local") ? host : `${host}.local`;
-}
-
-function detectLanIPv4() {
-  for (const entries of Object.values(networkInterfaces())) {
-    for (const info of entries ?? []) {
-      if (info.family === "IPv4" && !info.internal && !info.address.startsWith("100.")) {
-        return info.address;
-      }
-    }
-  }
-  return "";
 }
 
 function detectTailscaleIPv4() {
@@ -54,7 +45,7 @@ const model = (process.env.AGY_BRIDGE_DEFAULT_MODEL || "gemini-helium-medium").t
 const primary = process.env.AGY_BRIDGE_PRIMARY_URL || `http://${detectLocalHost()}:${port}/v1`;
 const backups = [];
 const tailscale = detectTailscaleIPv4();
-const lan = detectLanIPv4();
+const lan = pickLanIPv4(networkInterfaces());
 if (tailscale) backups.push(`http://${tailscale}:${port}/v1`);
 if (lan) backups.push(`http://${lan}:${port}/v1`);
 

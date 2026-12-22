@@ -2247,9 +2247,10 @@ final class FastVoiceActions {
         options.signal = cancel
         options.sessionId = PiLoop.sessionCacheKey(for: provider, model: model, sessionID: sessionID)
         options.headers = openCodeSessionHeaders(model: model, sessionId: sessionID, headers: options.headers)
-        if provider == .custom {
+        let endpoint = provider == .custom ? CustomEndpointClient(for: model, sessionID: sessionID) : nil
+        if let endpoint {
             options.identity = PiLoop.clientIdentity()
-            options.httpClient = CustomEndpointClient(for: model, sessionID: sessionID)
+            options.httpClient = endpoint
         }
         if provider.signsIn, model.provider == "openai-codex" {
             options.httpClient = ChatGPTAccount.ResponsesClient(
@@ -2325,7 +2326,8 @@ final class FastVoiceActions {
                         completed.withLock { $0 = true }
                         let errorText = message.errorMessage ?? "Fast Voice model error"
                         diagnosticClient.recordFallbackModelError(errorText)
-                        continuation.yield(.error(errorText))
+                        let unreachable = endpoint?.seen?.transportIssue == .noAddressAnswered
+                        continuation.yield(.error(unreachable ? CustomEndpointClient.TransportIssue.noAddressAnswered.words : errorText))
                         continuation.finish()
                         return
                     case .done(let reason, _):

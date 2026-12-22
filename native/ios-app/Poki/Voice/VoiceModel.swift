@@ -6397,6 +6397,10 @@ extension VoiceModel {
                 }
                 if case .failed(let reason) = outcome {
                     self.fastVoiceLiveCaption = reason
+                    // Another app is often in front by now, so the caption alone would go unseen.
+                    if reason == CustomEndpointClient.TransportIssue.noAddressAnswered.words, !self.muted, !self.quietMode {
+                        self.fastVoiceSpeaker.speak(reason)
+                    }
                 } else {
                     self.fastVoiceLiveCaption = spokenAnswer
                     if let spokenAnswer, !self.muted, !self.quietMode { self.fastVoiceSpeaker.speak(spokenAnswer) }

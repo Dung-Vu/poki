@@ -55,6 +55,8 @@ final class VietnameseVoiceTests: XCTestCase {
         XCTAssertEqual(FastVoiceFastPath.match("Mở máy tính"), .openApp(bundleID: "com.apple.calculator"))
         XCTAssertEqual(FastVoiceFastPath.match("mở ứng dụng ghi chú lên"), .openApp(bundleID: "com.apple.mobilenotes"))
         XCTAssertEqual(FastVoiceFastPath.match("Mở cài đặt."), .openApp(bundleID: "com.apple.Preferences"))
+        XCTAssertEqual(FastVoiceFastPath.match("Mở Zalo"), .openApp(bundleID: "vn.com.vng.zingalo"))
+        XCTAssertEqual(FastVoiceFastPath.match("mở MoMo lên"), .openApp(bundleID: "com.mservice.com.vn.MoMoTransfer"))
         XCTAssertEqual(FastVoiceFastPath.match("mở cài đặt pin"), .openSettingsPage(page: "battery"))
         XCTAssertEqual(FastVoiceFastPath.match("về màn hình chính"), .goHome)
         XCTAssertEqual(FastVoiceFastPath.match("quay lại"), .back)

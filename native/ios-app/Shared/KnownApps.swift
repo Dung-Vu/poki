@@ -81,7 +81,7 @@ enum KnownApps {
 
     /// Apple's apps, the apps people in mainland China use every day, and the apps the English home
     /// page's pills name and their common neighbours. Icons fetched on Nov 11 to 13 2026 (AppIcons.md).
-    static let all: [KnownApp] = apple + china + english
+    static let all: [KnownApp] = apple + china + english + vietnam
 
     private static let apple: [KnownApp] = [
         KnownApp("com.apple.MobileSMS", icon: "messages", "Messages", "信息", "訊息"),
@@ -171,7 +171,7 @@ enum KnownApps {
         KnownApp("com.google.ios.youtube", icon: "youtube", "YouTube", category: .social),
         KnownApp("com.google.chrome.ios", icon: "chrome", "Chrome", aliases: ["Google Chrome"], category: .system),
         KnownApp("com.spotify.client", icon: "spotify", "Spotify", category: .social),
-        KnownApp("com.zhiliaoapp.musically", icon: "tiktok", "TikTok", category: .social),
+        KnownApp("com.zhiliaoapp.musically", icon: "tiktok", "TikTok", otherIDs: ["com.ss.iphone.ugc.Ame"], category: .social),
         KnownApp("com.google.Gmail", icon: "gmail", "Gmail", category: .system),
         KnownApp("com.google.Maps", icon: "google-maps", "Google Maps", "Google 地图", "Google 地圖", category: .lifestyle),
         KnownApp("com.amazon.Amazon", icon: "amazon", "Amazon", category: .lifestyle),
@@ -195,6 +195,26 @@ enum KnownApps {
         KnownApp("com.toyopagroup.picaboo", icon: "snapchat", "Snapchat", category: .social),
         KnownApp("com.burbn.barcelona", icon: "threads", "Threads", category: .social),
         KnownApp("com.contextoptional.OpenTable", icon: "opentable", "OpenTable", category: .lifestyle),
+    ]
+
+    /// Apps people in Vietnam use every day, checked in the App Store's Vietnamese catalog (Dec 23 2026).
+    private static let vietnam: [KnownApp] = [
+        KnownApp("vn.com.vng.zingalo", icon: nil, "Zalo", aliases: ["Za lo", "Za lô"], category: .social),
+        KnownApp("com.mservice.com.vn.MoMoTransfer", icon: nil, "MoMo", aliases: ["Mô mô"], category: .lifestyle),
+        KnownApp("com.beeasy.shopee.vn", icon: nil, "Shopee", aliases: ["Sốp pi"], category: .lifestyle),
+        KnownApp("com.vietnamesports.toppay", icon: nil, "ShopeePay", category: .lifestyle),
+        KnownApp("vn.foody.DeliveryNow", icon: nil, "ShopeeFood", aliases: ["Shopee Food"], category: .lifestyle),
+        KnownApp("com.grabtaxi.iphone", icon: nil, "Grab", category: .lifestyle),
+        KnownApp("com.gsm.customer", icon: nil, "Green SM", aliases: ["Xanh SM"], category: .lifestyle),
+        KnownApp("com.LazadaSEA.Lazada", icon: nil, "Lazada", category: .lifestyle),
+        KnownApp("vn.tiki.app.Tiki", icon: nil, "Tiki", category: .lifestyle),
+        KnownApp("vng.com.vn.zingmp3-lite", icon: nil, "Zing MP3", category: .social),
+        KnownApp("com.nct.nhaccuatui", icon: nil, "NhacCuaTui", aliases: ["Nhạc của tui"], category: .social),
+        KnownApp("com.vcb.VCB", icon: nil, "VCB Digibank", aliases: ["Vietcombank"], category: .lifestyle),
+        KnownApp("com.vietinbank.mobilebanking", icon: nil, "VietinBank", aliases: ["VietinBank iPay"], category: .lifestyle),
+        KnownApp("com.mbmobile", icon: nil, "MB Bank", category: .lifestyle),
+        KnownApp("vn.com.techcombank.bb.app", icon: nil, "Techcombank", category: .lifestyle),
+        KnownApp("vn.com.vneid", icon: nil, "VNeID", category: .system),
     ]
 
     /// Default quick-pick bundle IDs shown in the composer's `+` menu when no recent history exists.

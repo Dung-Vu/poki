@@ -11,7 +11,8 @@ import PiSwiftAI
 /// It moves a request to a provider's next address when one can't be reached: no connection, or a
 /// gateway error (502, 503, 504) before any of the answer. The addresses are tried in the provider's
 /// order, each once per request; the model's words are never sent twice, since a request that got an
-/// answer is not repeated.
+/// answer is not repeated. A Mac's plain-HTTP addresses are checked first, all within a moment, and the
+/// one that answers goes first (AddressRace), so a dead address costs no wait.
 ///
 /// It also keeps what the address answered to the last request, for Poki's log when the request
 /// fails: the address without its query, the HTTP status and content type, and for an error the
@@ -19,7 +20,7 @@ import PiSwiftAI
 /// never kept, only how many events it had and whether it ended.
 final class CustomEndpointClient: ProviderHTTPClient, @unchecked Sendable {
     enum TransportIssue: Equatable, Sendable {
-        case insecureHTTP, tls, reachability
+        case insecureHTTP, tls, reachability, noAddressAnswered
 
         init?(_ code: URLError.Code) {
             switch code {
@@ -45,8 +46,15 @@ final class CustomEndpointClient: ProviderHTTPClient, @unchecked Sendable {
                 AppLocalization.text("Poki couldn’t establish a secure connection. Use the hostname on the server’s certificate and check that iOS trusts it.")
             case .reachability:
                 AppLocalization.text("Check the server address and port. If you use Tailscale, make sure it’s connected on this iPhone.")
+            case .noAddressAnswered:
+                AppLocalization.text("Poki can’t reach your Mac. Make sure it’s awake, and that this iPhone is on the same Wi-Fi or connected to Tailscale.")
             }
         }
+    }
+
+    /// None of the Mac's addresses answered. Not a URLError, so it is told to the owner, not tried again.
+    struct NoAddressAnswered: LocalizedError {
+        var errorDescription: String? { TransportIssue.noAddressAnswered.words }
     }
 
     struct Seen: Equatable, Sendable {
@@ -80,6 +88,7 @@ final class CustomEndpointClient: ProviderHTTPClient, @unchecked Sendable {
     }
 
     private let inner: any ProviderHTTPClient
+    private let race: AddressRace
     private let lock = NSLock()
     private var last: Seen?
     /// The address requests are made for, and the ones to move them to, in order.
@@ -89,8 +98,9 @@ final class CustomEndpointClient: ProviderHTTPClient, @unchecked Sendable {
     private let conversationSessionID: String?
 
     init(inner: any ProviderHTTPClient = DefaultProviderHTTPClient(), primary: String? = nil,
-         backups: [String] = [], conversationSessionID: String? = nil) {
+         backups: [String] = [], conversationSessionID: String? = nil, race: AddressRace = AddressRace()) {
         self.inner = inner
+        self.race = race
         self.primary = primary.map(ModelCatalog.normalizedAddress)
         self.backups = backups.map(ModelCatalog.normalizedAddress).filter { !$0.isEmpty }
         self.conversationSessionID = conversationSessionID
@@ -148,7 +158,7 @@ final class CustomEndpointClient: ProviderHTTPClient, @unchecked Sendable {
     static func movable(_ error: Error) -> Bool {
         guard let code = (error as? URLError)?.code else { return false }
         return [.cannotFindHost, .cannotConnectToHost, .dnsLookupFailed, .networkConnectionLost, .timedOut,
-                .secureConnectionFailed, .notConnectedToInternet].contains(code)
+                .secureConnectionFailed, .notConnectedToInternet, .appTransportSecurityRequiresSecureConnection].contains(code)
     }
 
     /// What the address answered to the last request, or nil before the first.
@@ -209,6 +219,7 @@ final class CustomEndpointClient: ProviderHTTPClient, @unchecked Sendable {
                 attempts.append(Self.scopedForDestination(next))
             }
         }
+        if primary != nil { attempts = try await answeringFirst(attempts) }
         var tried: [String] = []
         var response: ProviderHTTPResponse?
         for (index, attempt) in attempts.enumerated() {
@@ -267,6 +278,31 @@ final class CustomEndpointClient: ProviderHTTPClient, @unchecked Sendable {
             continuation.onTermination = { _ in task.cancel() }
         }
         return ProviderHTTPResponse(statusCode: response.statusCode, headers: response.headers, body: repairedBody)
+    }
+
+    /// The attempts with the address that answers now in front, sent to the numeric address it answered at.
+    private func answeringFirst(_ attempts: [URLRequest]) async throws -> [URLRequest] {
+        let urls = attempts.compactMap(\.url)
+        guard urls.count == attempts.count, AddressRace.applies(to: urls) else { return attempts }
+        let started = ContinuousClock.now
+        let found = await race.first(of: urls)
+        if Task.isCancelled { throw URLError(.cancelled) }
+        let ms = Int((ContinuousClock.now - started) / .milliseconds(1))
+        guard let found else {
+            lock.withLock {
+                last = Seen(url: Self.shown(urls.first))
+                last?.failure = "none of \(urls.count) addresses answered in \(ms) ms"
+                last?.transportIssue = .noAddressAnswered
+            }
+            await AppLog.shared.add("model", "no answer from \(urls.map { Self.shown($0) }.joined(separator: ", ")) in \(ms) ms")
+            throw NoAddressAnswered()
+        }
+        await AppLog.shared.add("model", "\(Self.shown(found.url)) answered in \(ms) ms")
+        var ordered = attempts
+        var first = ordered.remove(at: found.index)
+        first.url = found.url
+        ordered.insert(first, at: 0)
+        return ordered
     }
 
     private func noteFailure(_ error: Error) -> String {
