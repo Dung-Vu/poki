@@ -1038,7 +1038,7 @@ final class GeminiVoiceTests: XCTestCase {
         XCTAssertTrue(en.contains("$10") && en.contains("$100") && en.contains("$5"))
         XCTAssertTrue(en.lowercased().contains("not used to train"))
 
-        for language in ["zh-Hans", "zh-Hant"] {
+        for language in ["vi"] {
             AppLocalization.shared.preference = language
             let localized = ModelProvider.gemini.keyHelp
             XCTAssertNotEqual(localized, en, language)

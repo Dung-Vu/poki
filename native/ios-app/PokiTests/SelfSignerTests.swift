@@ -425,16 +425,16 @@ final class SelfSignerTests: XCTestCase {
         let expired = "That verification code has expired. Enter the newest 6-digit code, or request a new code."
         let incomplete = "Apple verified the code, but did not finish opening the session. Sign in again to start a fresh session."
 
-        AppLocalization.shared.preference = "zh-Hans"
-        let zhWrong = SelfSigner.localizedErrorText(wrong)
-        let zhExpired = SelfSigner.localizedErrorText(expired)
-        let zhIncomplete = SelfSigner.localizedErrorText(incomplete)
-        XCTAssertTrue(zhWrong.contains("验证码不对"), zhWrong)
-        XCTAssertFalse(zhWrong.contains("已过期"), zhWrong)
-        XCTAssertTrue(zhExpired.contains("已过期") && zhExpired.contains("最新"), zhExpired)
-        XCTAssertTrue(zhIncomplete.contains("重新登录"), zhIncomplete)
-        XCTAssertNotEqual(zhWrong, zhExpired)
-        XCTAssertNotEqual(zhWrong, zhIncomplete)
+        AppLocalization.shared.preference = "vi"
+        let viWrong = SelfSigner.localizedErrorText(wrong)
+        let viExpired = SelfSigner.localizedErrorText(expired)
+        let viIncomplete = SelfSigner.localizedErrorText(incomplete)
+        XCTAssertTrue(viWrong.contains("không đúng"), viWrong)
+        XCTAssertFalse(viWrong.contains("hết hạn"), viWrong)
+        XCTAssertTrue(viExpired.contains("hết hạn") && viExpired.contains("mới nhất"), viExpired)
+        XCTAssertTrue(viIncomplete.contains("đăng nhập lại"), viIncomplete)
+        XCTAssertNotEqual(viWrong, viExpired)
+        XCTAssertNotEqual(viWrong, viIncomplete)
     }
 
     func testIncompleteSessionAfterVerificationRequiresManualSignInAndBlocksTeamsAndRenewal() async {

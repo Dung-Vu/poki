@@ -31,7 +31,7 @@ final class SettingsRowLayoutTests: XCTestCase {
             "enterprise-very-long-custom-model-name-that-exceeds-row-width-2026",
         ]
 
-        for (localeCode, expectedTitle) in [("zh-Hans", "模型"), ("en", "Models")] {
+        for (localeCode, expectedTitle) in [("vi", "Mô hình"), ("en", "Models")] {
             AppLocalization.shared.preference = localeCode
             let locale = AppLocalization.locale
 
@@ -200,7 +200,7 @@ final class SettingsRowLayoutTests: XCTestCase {
         ModelKeys.choose(.custom, model: choiceID, in: store)
         XCTAssertEqual(ModelKeys.selectedModelName(in: store), rawModel)
 
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         let app = TestAppFactory.makeApp(storage: store)
         let chat = ChatModel(app: app)
         defer { app.stopSession() }
@@ -219,7 +219,7 @@ final class SettingsRowLayoutTests: XCTestCase {
         let setupRow = try XCTUnwrap(TestAccessibility.element(identifier: "details.hands", in: window))
         let modelRow = try XCTUnwrap(TestAccessibility.element(identifier: "details.accountsAndModels", in: window))
         let rowTexts = TestAccessibility.visibleTexts(in: modelRow)
-        XCTAssertTrue(rowTexts.contains { $0.contains("模型") }, "Expected Settings Models title, got: \(rowTexts)")
+        XCTAssertTrue(rowTexts.contains { $0.contains("Mô hình") }, "Expected Settings Models title, got: \(rowTexts)")
         XCTAssertTrue(rowTexts.contains { $0.contains("v4.1-flash") }, "Expected short model name without provider prefix, got: \(rowTexts)")
         XCTAssertFalse(rowTexts.contains { $0.contains("workbuddy/") }, "Provider prefix must not appear on Settings Models row, got: \(rowTexts)")
         XCTAssertLessThanOrEqual(

@@ -485,12 +485,12 @@ final class MacPairingSettingsTests: XCTestCase {
         XCTAssertEqual(voice.macForward.sessionSnapshot, activeSnapshot, "Failed probe must never clear active voice session tools")
 
         // Discovery 401 banner must stay distinct from exchange expired-code 401 copy.
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         let expiredCodeCopy = MacForwardPairingCopy.failureReason(.codeExpired)
         let revokedTokenCopy = MacForwardProbeCopy.unauthorizedBanner()
         XCTAssertNotEqual(expiredCodeCopy, revokedTokenCopy)
-        XCTAssertTrue(expiredCodeCopy.contains("配对码"))
-        XCTAssertTrue(revokedTokenCopy.contains("访问凭证"))
+        XCTAssertTrue(expiredCodeCopy.contains("Mã ghép nối"))
+        XCTAssertTrue(revokedTokenCopy.contains("thông tin xác thực truy cập"))
 
         lock.withLock { mode = "unreachable" }
         let offlineProbe = await voice.probeMacForwardConnection { fixedDate }
@@ -582,7 +582,7 @@ final class MacPairingSettingsTests: XCTestCase {
         }
         app.voice.macForward = MacForwardRuntime(client: MacForwardClient(transport: transport))
 
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         let rendered = try host.show(
             PokiDetailsView(openSetup: {}, path: .constant(NavigationPath()))
                 .environment(app)
@@ -598,7 +598,7 @@ final class MacPairingSettingsTests: XCTestCase {
         let macRowUnpaired = try XCTUnwrap(TestAccessibility.element(identifier: "details.mac", in: rendered))
         let unpairedTexts = TestAccessibility.visibleTexts(in: macRowUnpaired)
         XCTAssertTrue(unpairedTexts.contains { $0.contains("Mac") }, "Got: \(unpairedTexts)")
-        XCTAssertTrue(unpairedTexts.contains { $0.contains("未配对") }, "Got: \(unpairedTexts)")
+        XCTAssertTrue(unpairedTexts.contains { $0.contains("Chưa ghép nối") }, "Got: \(unpairedTexts)")
 
         // External deep link updates the live Settings Home row immediately without pushing/remounting.
         let link = try XCTUnwrap(URL(string: "poki://pair-mac?url=http%3A%2F%2F192.168.1.42%3A47210&code=K7P9-M2X4-N8Q3"))
@@ -618,22 +618,22 @@ final class MacPairingSettingsTests: XCTestCase {
         _ = await app.voice.probeMacForwardConnection()
         TestWindowHost.settle {
             guard let row = TestAccessibility.element(identifier: "details.mac", in: rendered) else { return false }
-            return TestAccessibility.visibleTexts(in: row).contains { $0.contains("无法连接") }
+            return TestAccessibility.visibleTexts(in: row).contains { $0.contains("Không thể kết nối") }
         }
         let macRowOffline = try XCTUnwrap(TestAccessibility.element(identifier: "details.mac", in: rendered))
-        XCTAssertTrue(TestAccessibility.visibleTexts(in: macRowOffline).contains { $0.contains("无法连接") })
+        XCTAssertTrue(TestAccessibility.visibleTexts(in: macRowOffline).contains { $0.contains("Không thể kết nối") })
 
         lock.withLock { probeMode = "unauthorized" }
         _ = await app.voice.probeMacForwardConnection()
         TestWindowHost.settle {
             guard let row = TestAccessibility.element(identifier: "details.mac", in: rendered) else { return false }
-            return TestAccessibility.visibleTexts(in: row).contains { $0.contains("凭证已失效") }
+            return TestAccessibility.visibleTexts(in: row).contains { $0.contains("Thông tin đăng nhập đã hết hạn") }
         }
         let macRowExpired = try XCTUnwrap(TestAccessibility.element(identifier: "details.mac", in: rendered))
-        XCTAssertTrue(TestAccessibility.visibleTexts(in: macRowExpired).contains { $0.contains("凭证已失效") })
+        XCTAssertTrue(TestAccessibility.visibleTexts(in: macRowExpired).contains { $0.contains("Thông tin đăng nhập đã hết hạn") })
     }
 
-    func testMacSettingsCopyFollowsAllThreeLanguages() {
+    func testMacSettingsCopyFollowsBothLanguages() {
         let cases: [(
             language: String,
             notPaired: String,
@@ -653,22 +653,13 @@ final class MacPairingSettingsTests: XCTestCase {
                 "Local Network access is off for Poki. Turn on Local Network in Settings to find and connect to your Mac."
             ),
             (
-                "zh-Hans",
-                "未配对",
-                "无法连接",
-                "凭证已失效",
-                "6个就绪",
-                "Mac已拒绝访问凭证（令牌已撤销或过期）。请重新扫描二维码完成配对。",
-                "Poki的本地网络权限已关闭。请在系统设置中开启“本地网络”权限，以发现并连接Mac。"
-            ),
-            (
-                "zh-Hant",
-                "尚未配對",
-                "無法連線",
-                "憑證已失效",
-                "6個就緒",
-                "Mac已拒絕存取憑證（權杖已撤銷或過期）。請重新掃描行動條碼完成配對。",
-                "Poki的區域網路權限已關閉。請在系統設定中開啟「區域網路」權限，以尋找並連接Mac。"
+                "vi",
+                "Chưa ghép nối",
+                "Không thể kết nối",
+                "Thông tin đăng nhập đã hết hạn",
+                "6 sẵn sàng",
+                "Mac đã từ chối thông tin xác thực truy cập (token đã bị thu hồi hoặc hết hạn). Quét mã QR để ghép nối lại.",
+                "Quyền truy cập Mạng cục bộ của Poki đang tắt. Bật Mạng cục bộ trong Cài đặt để tìm và kết nối với Mac."
             ),
         ]
 
@@ -745,7 +736,7 @@ final class MacPairingSettingsTests: XCTestCase {
             PairingScanner.acceptedURL(from: scannedQRString, accepts: MacForwardPairingLink.isValidPairingURL)
         )
 
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
 
         // Case 1: State 4a (Unable to Connect / Offline) -> tap Scan QR -> expired code & used code
         _ = await app.voice.probeMacForwardConnection()
@@ -774,7 +765,7 @@ final class MacPairingSettingsTests: XCTestCase {
             "Offline page must display scan error banner when scanned code is expired"
         )
         let offlineExpiredTexts = TestAccessibility.visibleTexts(in: offlineExpiredBanner)
-        XCTAssertTrue(offlineExpiredTexts.contains { $0.contains("此配对码已过期") }, "Got: \(offlineExpiredTexts)")
+        XCTAssertTrue(offlineExpiredTexts.contains { $0.contains("Mã ghép nối này đã hết hạn") }, "Got: \(offlineExpiredTexts)")
         captureWindow(offlineWindow, named: "r102_offline_scan_expired")
         XCTAssertEqual(MacForwardStore.load(in: storage), originalMacA, "Failed scan on Offline page must preserve Mac A")
         XCTAssertEqual(
@@ -795,10 +786,10 @@ final class MacPairingSettingsTests: XCTestCase {
         await offlineScanState.handleScannedURL(acceptedScanURL, using: app.voice)
         TestWindowHost.settle {
             guard let banner = TestAccessibility.element(identifier: "mac.settings.scanError", in: offlineWindow) else { return false }
-            return TestAccessibility.visibleTexts(in: banner).contains { $0.contains("此配对码已使用") }
+            return TestAccessibility.visibleTexts(in: banner).contains { $0.contains("Mã ghép nối này đã được sử dụng") }
         }
         let offlineUsedBanner = try XCTUnwrap(TestAccessibility.element(identifier: "mac.settings.scanError", in: offlineWindow))
-        XCTAssertTrue(TestAccessibility.visibleTexts(in: offlineUsedBanner).contains { $0.contains("此配对码已使用") })
+        XCTAssertTrue(TestAccessibility.visibleTexts(in: offlineUsedBanner).contains { $0.contains("Mã ghép nối này đã được sử dụng") })
         XCTAssertEqual(MacForwardStore.load(in: storage), originalMacA)
 
         // Case 2: State 4b (Credentials Expired / HTTP 401) -> tap Scan QR -> used code & expired code, then valid Mac B
@@ -829,9 +820,9 @@ final class MacPairingSettingsTests: XCTestCase {
             "Credentials Expired page must display scan error banner distinct from revoked-token banner"
         )
         let unauthUsedTexts = TestAccessibility.visibleTexts(in: unauthUsedBanner)
-        XCTAssertTrue(unauthUsedTexts.contains { $0.contains("此配对码已使用") }, "Got: \(unauthUsedTexts)")
+        XCTAssertTrue(unauthUsedTexts.contains { $0.contains("Mã ghép nối này đã được sử dụng") }, "Got: \(unauthUsedTexts)")
         let revokedBanner = try XCTUnwrap(TestAccessibility.element(identifier: "mac.settings.unauthorizedBanner", in: unauthWindow))
-        XCTAssertTrue(TestAccessibility.visibleTexts(in: revokedBanner).contains { $0.contains("访问凭证") })
+        XCTAssertTrue(TestAccessibility.visibleTexts(in: revokedBanner).contains { $0.contains("thông tin xác thực truy cập") })
         captureWindow(unauthWindow, named: "r102_unauth_scan_used")
         XCTAssertEqual(MacForwardStore.load(in: storage), originalMacA)
         XCTAssertEqual(try Keychain.read("macForward.bearerToken", storage: storage), Data(originalMacA.token.utf8))
@@ -848,10 +839,10 @@ final class MacPairingSettingsTests: XCTestCase {
         await unauthScanState.handleScannedURL(acceptedScanURL, using: app.voice)
         TestWindowHost.settle {
             guard let banner = TestAccessibility.element(identifier: "mac.settings.scanError", in: unauthWindow) else { return false }
-            return TestAccessibility.visibleTexts(in: banner).contains { $0.contains("此配对码已过期") }
+            return TestAccessibility.visibleTexts(in: banner).contains { $0.contains("Mã ghép nối này đã hết hạn") }
         }
         let unauthExpiredBanner = try XCTUnwrap(TestAccessibility.element(identifier: "mac.settings.scanError", in: unauthWindow))
-        XCTAssertTrue(TestAccessibility.visibleTexts(in: unauthExpiredBanner).contains { $0.contains("此配对码已过期") })
+        XCTAssertTrue(TestAccessibility.visibleTexts(in: unauthExpiredBanner).contains { $0.contains("Mã ghép nối này đã hết hạn") })
         XCTAssertEqual(MacForwardStore.load(in: storage), originalMacA)
 
         // Follow-up valid re-scan succeeds, clears error, and switches to Mac B.
@@ -882,7 +873,8 @@ final class MacPairingSettingsTests: XCTestCase {
             try FileManager.default.createDirectory(atPath: shotsDir, withIntermediateDirectories: true)
         }
 
-        AppLocalization.shared.preference = "zh-Hans"
+        // Vision misreads Vietnamese accents, and this test is about navigation, so it runs in English.
+        AppLocalization.shared.preference = "en"
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let hostWindow = try XCTUnwrap(scene.windows.first { $0.rootViewController != nil && $0 !== self.host.window })
         hostWindow.makeKeyAndVisible()
@@ -939,7 +931,7 @@ final class MacPairingSettingsTests: XCTestCase {
         )
         let homeAImage = captureHost("r101_home_paired_mac_a")
         let homeATexts = recognizedStrings(in: homeAImage).map(\.text)
-        XCTAssertTrue(homeATexts.contains { $0.contains("设置") }, "Must remain on Settings Home; saw: \(homeATexts)")
+        XCTAssertTrue(homeATexts.contains { $0.contains("How Poki Works") }, "Must remain on Settings Home; saw: \(homeATexts)")
         XCTAssertTrue(homeATexts.contains { $0.contains("Mac A") }, "Settings Home must visibly update to Mac A; saw: \(homeATexts)")
 
         // 2. Settings Home: switch Mac A -> Mac B via formal external link -> stays on Settings Home and updates to Mac B.
@@ -957,14 +949,15 @@ final class MacPairingSettingsTests: XCTestCase {
         // 3. Settings Home: invalid/expired external link -> stays on Settings Home, shows failure banner, preserves Mac B.
         try await openExternalURL(urlExpired)
         await TestWindowHost.settleAsync(for: 4) {
-            self.recognizedStrings(in: renderHostImage()).contains { $0.text.contains("已过期") }
+            self.recognizedStrings(in: renderHostImage()).contains { $0.text.contains("expired") }
         }
         XCTAssertTrue(rootVC.presentedViewController === settingsVC, "Invalid pairing link must keep Settings Home open")
         let homeExpiredImage = captureHost("r101_home_expired_preserves_b")
         let homeExpiredTexts = recognizedStrings(in: homeExpiredImage).map(\.text)
-        XCTAssertTrue(homeExpiredTexts.contains { $0.contains("已过期") }, "Settings Home must visibly show expired-code banner; saw: \(homeExpiredTexts)")
+        XCTAssertTrue(homeExpiredTexts.contains { $0.contains("expired") }, "Settings Home must visibly show expired-code banner; saw: \(homeExpiredTexts)")
         XCTAssertTrue(
-            homeExpiredTexts.contains { $0.replacingOccurrences(of: " ", with: "").contains("MacB") },
+            homeExpiredTexts.contains { $0.range(of: "(Mac|Мас) ?B", options: .regularExpression) != nil },
+            // Vision sometimes reads "Mac" in Cyrillic letters.
             "Settings Home must preserve Mac B; saw: \(homeExpiredTexts)"
         )
         XCTAssertEqual(MacForwardStore.load(in: .live)?.displayName, "Mac B")
@@ -988,20 +981,20 @@ final class MacPairingSettingsTests: XCTestCase {
         collectionView.delegate?.collectionView?(collectionView, didSelectItemAt: macIndexPath)
         await TestWindowHost.settleAsync(for: 4) {
             let texts = self.recognizedStrings(in: renderHostImage()).map(\.text)
-            return texts.contains { $0.contains("连接管理") } && texts.contains { $0.contains("3个就绪") }
+            return texts.contains { $0.contains("Connection Management") } && texts.contains { $0.contains("3 ready") }
         }
         let detailBTexts = recognizedStrings(in: renderHostImage()).map(\.text)
-        XCTAssertTrue(detailBTexts.contains { $0.contains("连接管理") }, "Must push into Mac Detail Page; saw: \(detailBTexts)")
-        XCTAssertTrue(detailBTexts.contains { $0.replacingOccurrences(of: " ", with: "").contains("MacB") }, "Mac Detail Page must show Mac B; saw: \(detailBTexts)")
+        XCTAssertTrue(detailBTexts.contains { $0.contains("Connection Management") }, "Must push into Mac Detail Page; saw: \(detailBTexts)")
+        XCTAssertTrue(detailBTexts.contains { $0.range(of: "(Mac|Мас) ?B", options: .regularExpression) != nil }, "Mac Detail Page must show Mac B; saw: \(detailBTexts)")
 
         // 5. Mac Detail Page: switch Mac B -> Mac A via formal external link -> stays on Mac Detail Page and updates to Mac A (2 tools).
         try await openExternalURL(urlA)
         await TestWindowHost.settleAsync(for: 4) {
             guard MacForwardStore.load(in: .live)?.displayName == "Mac A" else { return false }
             let texts = self.recognizedStrings(in: renderHostImage()).map(\.text)
-            return texts.contains { $0.contains("连接管理") }
+            return texts.contains { $0.contains("Connection Management") }
                 && texts.contains { $0.replacingOccurrences(of: " ", with: "").contains("MacA") }
-                && texts.contains { $0.contains("2个就绪") }
+                && texts.contains { $0.contains("2 ready") }
         }
         XCTAssertTrue(
             rootVC.presentedViewController === settingsVC,
@@ -1009,20 +1002,20 @@ final class MacPairingSettingsTests: XCTestCase {
         )
         let detailAImage = captureHost("r101_detail_switched_mac_a")
         let detailATexts = recognizedStrings(in: detailAImage).map(\.text)
-        XCTAssertTrue(detailATexts.contains { $0.contains("连接管理") }, "Must stay on Mac Detail Page; saw: \(detailATexts)")
+        XCTAssertTrue(detailATexts.contains { $0.contains("Connection Management") }, "Must stay on Mac Detail Page; saw: \(detailATexts)")
         XCTAssertTrue(detailATexts.contains { $0.replacingOccurrences(of: " ", with: "").contains("MacA") }, "Mac Detail Page must update to Mac A; saw: \(detailATexts)")
-        XCTAssertTrue(detailATexts.contains { $0.contains("2个就绪") }, "Mac Detail Page must refresh tool count for Mac A; saw: \(detailATexts)")
+        XCTAssertTrue(detailATexts.contains { $0.contains("2 ready") }, "Mac Detail Page must refresh tool count for Mac A; saw: \(detailATexts)")
         XCTAssertEqual(MacForwardStore.load(in: .live)?.displayName, "Mac A")
 
         // 6. Mac Detail Page: invalid/expired external link -> stays on Mac Detail Page, shows failure banner, preserves Mac A.
         try await openExternalURL(urlExpired)
         await TestWindowHost.settleAsync(for: 4) {
-            self.recognizedStrings(in: renderHostImage()).contains { $0.text.contains("已过期") }
+            self.recognizedStrings(in: renderHostImage()).contains { $0.text.contains("expired") }
         }
         XCTAssertTrue(rootVC.presentedViewController === settingsVC, "Invalid pairing link must keep Mac Detail Page open")
         let detailExpiredImage = captureHost("r101_detail_expired_preserves_a")
         let detailExpiredTexts = recognizedStrings(in: detailExpiredImage).map(\.text)
-        XCTAssertTrue(detailExpiredTexts.contains { $0.contains("已过期") }, "Mac Detail Page must show expired-code failure banner; saw: \(detailExpiredTexts)")
+        XCTAssertTrue(detailExpiredTexts.contains { $0.contains("expired") }, "Mac Detail Page must show expired-code failure banner; saw: \(detailExpiredTexts)")
         XCTAssertTrue(
             detailExpiredTexts.contains { $0.replacingOccurrences(of: " ", with: "").contains("MacA") },
             "Mac Detail Page must preserve Mac A; saw: \(detailExpiredTexts)"
@@ -1057,7 +1050,7 @@ final class MacPairingSettingsTests: XCTestCase {
         guard let cgImage = image.cgImage else { return [] }
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.recognitionLanguages = ["zh-Hans", "en-US"]
+        request.recognitionLanguages = ["vi-VT", "en-US"]
         request.usesLanguageCorrection = false
         let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
         try? handler.perform([request])

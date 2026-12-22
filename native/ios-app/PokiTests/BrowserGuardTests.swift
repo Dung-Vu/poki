@@ -160,7 +160,7 @@ final class BrowserGuardTests: XCTestCase {
         let opened = await WebTools.perform("web_open", arguments: Self.json(["url": "http://127.0.0.1:\(server.port)/"]))
         XCTAssertFalse(opened.isError, opened.text)
 
-        AppLocalization.shared.preference = "zh-Hans"
+        AppLocalization.shared.preference = "vi"
         let read = await WebTools.perform("web_read", arguments: "{}")
         XCTAssertTrue(read.text.contains("Public notes"), read.text)
         let found = await WebTools.perform("web_read", arguments: Self.json(["find": "notes"]))
@@ -168,9 +168,9 @@ final class BrowserGuardTests: XCTestCase {
         let refused = await WebTools.perform("web_click", arguments: "{}")
         XCTAssertEqual(refused.text, "web_click needs a ref from the latest page read.")
 
-        AppLocalization.shared.preference = "zh-Hant"
+        AppLocalization.shared.preference = "vi"
         _ = await WebTools.perform("web_read", arguments: "{}")
-        XCTAssertEqual(PokiBrowser.shared.steps.map(\.text), ["Open 127.0.0.1", "读取页面", "查找“notes”", "讀取頁面"])
+        XCTAssertEqual(PokiBrowser.shared.steps.map(\.text), ["Open 127.0.0.1", "Đọc trang", "Tìm “notes”", "Đọc trang"])
     }
 
     func testCloseThenOpenReadsTheNewPageAndCloseClearsIt() async throws {

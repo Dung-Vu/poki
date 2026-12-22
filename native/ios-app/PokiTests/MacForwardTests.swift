@@ -817,8 +817,7 @@ final class MacForwardTests: XCTestCase {
 
         let cases: [(language: String, transfer: String, checking: String)] = [
             ("en", "Running on Mac: transfer latest quote", "Checking paired Mac"),
-            ("zh-Hans", "正在 Mac 上执行：转移最新报价", "正在检查已配对的 Mac"),
-            ("zh-Hant", "正在 Mac 上執行：轉移最新報價", "正在檢查已配對的 Mac"),
+            ("vi", "Đang chạy trên Mac: chuyển báo giá mới nhất", "Đang kiểm tra Mac đã ghép nối"),
         ]
 
         for expected in cases {
@@ -1023,28 +1022,16 @@ final class MacForwardTests: XCTestCase {
                 "This pairing link is missing the pairing code."
             ),
             (
-                "zh-Hans",
-                "已连接到 Studio Mac",
-                "正在连接到 Studio Mac…",
-                "无法连接到 Mac",
-                "此配对码已使用。请在 Mac 上重新生成配对码。",
-                "此配对码已过期。请在 Mac 上重新生成配对码。",
-                "无法连接到 192.168.1.103:47210 上的 Mac。请确认 Poki CLI 正在同一网络下运行。",
-                "此配对链接缺少 Mac 地址。",
-                "此配对链接中的 Mac 地址无效。",
-                "此配对链接缺少配对码。"
-            ),
-            (
-                "zh-Hant",
-                "已連線到 Studio Mac",
-                "正在連線到 Studio Mac…",
-                "無法連線到 Mac",
-                "此配對碼已使用。請在 Mac 上重新產生配對碼。",
-                "此配對碼已過期。請在 Mac 上重新產生配對碼。",
-                "無法連線到 192.168.1.103:47210 上的 Mac。請確認 Poki CLI 正在同一網路下執行。",
-                "此配對連結缺少 Mac 位址。",
-                "此配對連結中的 Mac 位址無效。",
-                "此配對連結缺少配對碼。"
+                "vi",
+                "Đã kết nối với Studio Mac",
+                "Đang kết nối với Studio Mac…",
+                "Không thể kết nối với Mac",
+                "Mã ghép nối này đã được sử dụng. Hãy tạo mã mới trên Mac.",
+                "Mã ghép nối này đã hết hạn. Hãy tạo mã mới trên Mac.",
+                "Không thể kết nối với Mac tại 192.168.1.103:47210. Đảm bảo Poki CLI đang chạy trên cùng mạng.",
+                "Liên kết ghép nối này thiếu địa chỉ Mac.",
+                "Liên kết ghép nối này có địa chỉ Mac không hợp lệ.",
+                "Liên kết ghép nối này thiếu mã ghép nối."
             ),
         ]
 

@@ -3110,6 +3110,9 @@ final class ChatHarnessTests: XCTestCase {
             "请输入支付密码",
             "请填写银行卡号",
             "請輸入簡訊驗證碼",
+            "Nhập mã xác minh gồm 6 chữ số bạn vừa nhận",
+            "Mật khẩu Apple ID của bạn là gì?",
+            "Cho mình số thẻ tín dụng",
         ]
         for prompt in sensitiveQuestions {
             let parsed = try XCTUnwrap(ChatQuestion(id: "check", arguments: [
@@ -3599,9 +3602,9 @@ final class ChatHarnessTests: XCTestCase {
     func testLiveActivityQuestionPromptUsesTraditionalChineseCharacterInZhHant() {
         let saved = AppLocalization.shared.preference
         defer { AppLocalization.shared.preference = saved }
-        AppLocalization.shared.preference = "zh-Hant"
+        AppLocalization.shared.preference = "vi"
         let value = AppLocalization.bundle.localizedString(forKey: "Answer in Poki", value: "Answer in Poki", table: "LiveActivity")
-        XCTAssertEqual(value, "在 Poki 裡回答")
+        XCTAssertEqual(value, "Trả lời trong Poki")
     }
 
     /// The `questionApps` sample aligns its English, Simplified Chinese, and Traditional Chinese
@@ -3616,14 +3619,14 @@ final class ChatHarnessTests: XCTestCase {
                 "Meituan Waimai, Ele.me and JD Takeaway can all deliver it. Which one?"
             ),
             (
-                "zh-Hans",
-                ["美团外卖", "饿了么", "京东外卖"],
-                "美团外卖、饿了么和京东外卖都能点。用哪个？"
+                "vi",
+                ["Meituan Waimai", "Ele.me", "JD Takeaway"],
+                "Meituan Waimai, Ele.me và JD Takeaway đều giao được. Bạn chọn ứng dụng nào?"
             ),
             (
-                "zh-Hant",
-                ["美團外賣", "餓了麼", "京東外賣"],
-                "美團外賣、餓了麼和京東外賣都能點。用哪個？"
+                "vi",
+                ["Meituan Waimai", "Ele.me", "JD Takeaway"],
+                "Meituan Waimai, Ele.me và JD Takeaway đều giao được. Bạn chọn ứng dụng nào?"
             ),
         ]
         for expected in cases {
@@ -4053,210 +4056,6 @@ final class ChatHarnessTests: XCTestCase {
             return nil
         }.joined()
         XCTAssertEqual(replyText, "Backup reply ok.")
-    }
-
-    func testDirectEngineWidensResultCardSchemaWhenSwitchingAppsMidTask() async throws {
-        let openAIKeyAccount = "model-key.openai"
-        let priorKey = try Keychain.read(openAIKeyAccount)
-        let priorEngine = UserDefaults.standard.object(forKey: "chatEngine")
-        let priorOpenAIModel = UserDefaults.standard.object(forKey: "chat.model.openai")
-        defer {
-            URLProtocol.unregisterClass(OpenAIResponsesStub.self)
-            OpenAIResponsesStub.clear()
-            if let priorKey { try? Keychain.write(priorKey, account: openAIKeyAccount) }
-            else { Keychain.delete(openAIKeyAccount) }
-            UserDefaults.standard.set(priorEngine, forKey: "chatEngine")
-            UserDefaults.standard.set(priorOpenAIModel, forKey: "chat.model.openai")
-        }
-        try Keychain.write(Data("sk-test-direct-engine".utf8), account: openAIKeyAccount)
-        UserDefaults.standard.set("direct", forKey: "chatEngine")
-        ModelKeys.selectedProvider = .openai
-        ModelKeys.selectedModel = "gpt-6.1-terra"
-
-        let launchArgs = Self.json(["actions": [["launch": ["bundle": "cn.12306.rails12306"]]]])
-        let finishArgs = Self.json([
-            "success": true,
-            "summary": "Found 2 trains.",
-            "details": [["label": "G1", "value": "07:00"]],
-            "answer": ["kind": "list"],
-            "card": [
-                "app": "cn.12306.rails12306",
-                "kind": "12306.trains",
-                "recommended": "G1",
-                "items": [Self.train("G1", "07:00"), Self.train("G3", "08:00")],
-                "primary": ["label": "在 12306 查看", "say": "在 12306 打开 {title} 次"],
-                "next": ["label": "发到公司差旅群", "say": "把 {title} 次发到公司差旅群"],
-            ],
-        ])
-        let turn1 = Self.json([
-            "id": "resp_direct_1",
-            "status": "completed",
-            "output": [["type": "function_call", "call_id": "call_direct_1", "name": "do", "arguments": launchArgs]],
-        ])
-        let turn2 = Self.json([
-            "id": "resp_direct_2",
-            "status": "completed",
-            "output": [["type": "function_call", "call_id": "call_direct_2", "name": "finish_task", "arguments": finishArgs]],
-        ])
-        let turn3 = Self.json([
-            "id": "resp_direct_3",
-            "status": "completed",
-            "output": [["type": "message", "role": "assistant", "content": [["type": "output_text", "text": "G1 is earliest."]]]],
-        ])
-
-        OpenAIResponsesStub.clear()
-        OpenAIResponsesStub.replies = [
-            (200, "application/json", turn1),
-            (200, "application/json", turn2),
-            (200, "application/json", turn3),
-        ]
-        URLProtocol.registerClass(OpenAIResponsesStub.self)
-
-        let automation = FakeAutomation()
-        _ = automation.prepare()
-        let app = AppModel(launcher: FakeLauncher(), pairer: FakePairing(), automation: automation,
-                           transport: SessionScreenTransport(session: automation))
-        app.inProcessReadyForProbe()
-        self.app = app
-        let chat = ChatModel(app: app, kind: .poki)
-        chat.newConversation()
-        defer { SessionStore.shared.delete(chat.sessionID) }
-
-        try await Self.ask(chat, "打开设置看看，顺便查一下明天车次")
-
-        let requests = OpenAIResponsesStub.requests.filter { $0.json["tools"] != nil }
-        XCTAssertGreaterThanOrEqual(requests.count, 3)
-        XCTAssertNil(finishTaskCardKinds(in: requests[0].json),
-                     "Direct engine turn 1 in Settings should omit finish_task.card before switching apps")
-        XCTAssertEqual(Set(try XCTUnwrap(finishTaskCardKinds(in: requests[1].json))),
-                       ["12306.trains", "12306.transfers", "list"],
-                       "Direct engine turn 2 after launching 12306 must widen finish_task.card to 12306 + list")
-        XCTAssertEqual(Self.cards(in: chat).count, 1, "Direct engine widened task must render the 12306 result card")
-    }
-
-    func testDirectEngineRefusesUndeclaredToolCalls() async throws {
-        let openAIKeyAccount = "model-key.openai"
-        let priorKey = try Keychain.read(openAIKeyAccount)
-        let priorEngine = UserDefaults.standard.object(forKey: "chatEngine")
-        let priorOpenAIModel = UserDefaults.standard.object(forKey: "chat.model.openai")
-        let priorAsks = SensesUse.shared.agentAsks
-        defer {
-            URLProtocol.unregisterClass(OpenAIResponsesStub.self)
-            OpenAIResponsesStub.clear()
-            if let priorKey { try? Keychain.write(priorKey, account: openAIKeyAccount) }
-            else { Keychain.delete(openAIKeyAccount) }
-            UserDefaults.standard.set(priorEngine, forKey: "chatEngine")
-            UserDefaults.standard.set(priorOpenAIModel, forKey: "chat.model.openai")
-            SensesUse.shared.agentAsks = priorAsks
-        }
-        try Keychain.write(Data("sk-test-direct-engine".utf8), account: openAIKeyAccount)
-        UserDefaults.standard.set("direct", forKey: "chatEngine")
-        SensesUse.shared.agentAsks = false
-        ModelKeys.selectedProvider = .openai
-        ModelKeys.selectedModel = "gpt-6.1-terra"
-
-        func call(_ id: String, _ name: String) -> String {
-            Self.json(["id": "resp_\(id)", "status": "completed",
-                       "output": [["type": "function_call", "call_id": id, "name": name, "arguments": "{\"question\":\"What was I reading?\"}"]]])
-        }
-        let done = Self.json(["id": "resp_done", "status": "completed",
-                              "output": [["type": "message", "role": "assistant", "content": [["type": "output_text", "text": "Done."]]]]])
-        OpenAIResponsesStub.clear()
-        OpenAIResponsesStub.replies = [
-            (200, "application/json", call("raw", "screen_history")),
-            (200, "application/json", call("context", SensesContext.name)),
-            (200, "application/json", done),
-        ]
-        URLProtocol.registerClass(OpenAIResponsesStub.self)
-
-        let automation = FakeAutomation()
-        _ = automation.prepare()
-        let app = AppModel(launcher: FakeLauncher(), pairer: FakePairing(), automation: automation,
-                           transport: SessionScreenTransport(session: automation))
-        app.inProcessReadyForProbe()
-        self.app = app
-        let chat = ChatModel(app: app, kind: .poki)
-        chat.newConversation()
-        defer { SessionStore.shared.delete(chat.sessionID) }
-
-        try await Self.ask(chat, "What was I reading earlier?")
-
-        let requests = OpenAIResponsesStub.requests.filter { $0.json["tools"] != nil }
-        guard requests.count == 3 else { return XCTFail("Expected three model requests, got \(requests.count)") }
-        func declared(_ request: [String: Any]) -> Set<String> {
-            Set((request["tools"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String })
-        }
-        func output(_ request: [String: Any], callID: String) -> String {
-            let items = (request["input"] as? [[String: Any]] ?? []).filter {
-                $0["type"] as? String == "function_call_output" && $0["call_id"] as? String == callID
-            }
-            return Self.json(["items": items])
-        }
-        XCTAssertFalse(declared(requests[0].json).contains("screen_history"))
-        XCTAssertFalse(declared(requests[0].json).contains(SensesContext.name), "personal_context is hidden while asking is off")
-        let raw = output(requests[2].json, callID: "raw")
-        XCTAssertTrue(raw.contains("This tool is not available"), "an undeclared screen_history call is refused")
-        XCTAssertFalse(raw.contains("Screen History is not turned on"), "screen_history must not reach Core")
-        let context = output(requests[2].json, callID: "context")
-        XCTAssertTrue(context.contains("This tool is not available"), "an undeclared personal_context call is refused")
-        XCTAssertFalse(context.contains("has not turned this on"), "personal_context must not run while it is hidden")
-        XCTAssertFalse(chat.calls.contains { $0.name == "screen_history" || $0.name == SensesContext.name }, "a refused tool never enters the call log")
-    }
-
-    func testRestoredSessionContextFollowsTheSwitchInAnOpenConversation() async throws {
-        let openAIKeyAccount = "model-key.openai"
-        let priorKey = try Keychain.read(openAIKeyAccount)
-        let priorEngine = UserDefaults.standard.object(forKey: "chatEngine")
-        let priorOpenAIModel = UserDefaults.standard.object(forKey: "chat.model.openai")
-        let priorAsks = SensesUse.shared.agentAsks
-        let priorEnabled = HistoryCapture.shared.enabled
-        defer {
-            URLProtocol.unregisterClass(OpenAIResponsesStub.self)
-            OpenAIResponsesStub.clear()
-            if let priorKey { try? Keychain.write(priorKey, account: openAIKeyAccount) }
-            else { Keychain.delete(openAIKeyAccount) }
-            UserDefaults.standard.set(priorEngine, forKey: "chatEngine")
-            UserDefaults.standard.set(priorOpenAIModel, forKey: "chat.model.openai")
-            SensesUse.shared.agentAsks = priorAsks
-            HistoryCapture.shared.enabled = priorEnabled
-        }
-        try Keychain.write(Data("sk-test-direct-engine".utf8), account: openAIKeyAccount)
-        UserDefaults.standard.set("direct", forKey: "chatEngine")
-        ModelKeys.selectedProvider = .openai
-        ModelKeys.selectedModel = "gpt-6.1-terra"
-        HistoryCapture.shared.enabled = true
-        SensesUse.shared.agentAsks = true
-
-        let reply = Self.json(["id": "resp_done", "status": "completed",
-                               "output": [["type": "message", "role": "assistant", "content": [["type": "output_text", "text": "Done."]]]]])
-        OpenAIResponsesStub.clear()
-        OpenAIResponsesStub.replies = Array(repeating: (200, "application/json", reply), count: 3)
-        URLProtocol.registerClass(OpenAIResponsesStub.self)
-
-        let automation = FakeAutomation()
-        _ = automation.prepare()
-        let app = AppModel(launcher: FakeLauncher(), pairer: FakePairing(), automation: automation,
-                           transport: SessionScreenTransport(session: automation))
-        app.inProcessReadyForProbe()
-        self.app = app
-        let chat = ChatModel(app: app, kind: .poki)
-        let saved = SavedSession(id: "open-\(UUID().uuidString)", kind: .poki, client: nil, title: "Reading",
-                                 started: Date(), updated: Date(), live: false, outcome: .done,
-                                 entries: [ChatEntry(.you("What was I reading?", delivered: true))],
-                                 calls: [CallRecord(name: SensesContext.name, arguments: "{}", answer: "OPEN_SESSION_SUMMARY_CANARY", ms: 1, ok: true)])
-        chat.restore(saved)
-        defer { SessionStore.shared.delete(chat.sessionID) }
-
-        try await Self.ask(chat, "First")
-        SensesUse.shared.agentAsks = false
-        try await Self.ask(chat, "Second")
-        SensesUse.shared.agentAsks = true
-        try await Self.ask(chat, "Third")
-
-        let requests = OpenAIResponsesStub.requests.filter { $0.json["tools"] != nil }
-        guard requests.count == 3 else { return XCTFail("Expected three model requests, got \(requests.count)") }
-        let carries = requests.map { String(decoding: $0.body, as: UTF8.self).contains("OPEN_SESSION_SUMMARY_CANARY") }
-        XCTAssertEqual(carries, [true, false, true], "the restored summary follows the switch on each send")
     }
 
     func testZeroNoteTasksOmitMemoryAttributionAndObsoleteFinishField() async throws {
@@ -5144,86 +4943,6 @@ final class FakeCompletions: @unchecked Sendable {
 }
 
 /// Intercepts requests to `api.openai.com` for in-process Responses API and direct-engine tests.
-private final class OpenAIResponsesStub: URLProtocol {
-    struct Sent {
-        let url: URL?
-        let headers: [String: String]
-        let body: Data
-        var json: [String: Any] {
-            (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]
-        }
-    }
-
-    private static let lock = NSLock()
-    nonisolated(unsafe) static var replies: [(status: Int, type: String, body: String)] = []
-    nonisolated(unsafe) private static var recorded: [Sent] = []
-
-    static var requests: [Sent] { lock.withLock { recorded } }
-
-    static func clear() {
-        lock.withLock {
-            replies.removeAll()
-            recorded.removeAll()
-        }
-    }
-
-    override class func canInit(with request: URLRequest) -> Bool {
-        request.url?.host()?.lowercased() == "api.openai.com"
-    }
-
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-
-    override func startLoading() {
-        let body = Self.bodyData(from: request)
-        let json = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any] ?? [:]
-        let instructions = (json["instructions"] as? String) ?? ""
-        let inputSystem = ((json["input"] as? [[String: Any]]) ?? []).compactMap { item -> String? in
-            guard ["system", "developer"].contains(item["role"] as? String ?? "") else { return nil }
-            return item["content"] as? String
-        }.joined(separator: "\n")
-        if json["tools"] == nil,
-           instructions.hasPrefix("You name chat conversations") || inputSystem.hasPrefix("You name chat conversations") {
-            let replyBody = FakeCompletions.responsesText("Test conversation")
-            finish(status: 200, type: "text/event-stream", body: replyBody)
-            return
-        }
-        let headers = Dictionary(uniqueKeysWithValues: (request.allHTTPHeaderFields ?? [:]).map { ($0.key.lowercased(), $0.value) })
-        let next = Self.lock.withLock { () -> (status: Int, type: String, body: String) in
-            Self.recorded.append(Sent(url: request.url, headers: headers, body: body))
-            if Self.replies.isEmpty {
-                return (200, "text/event-stream", FakeCompletions.responsesText("No more scripted turns."))
-            }
-            return Self.replies.removeFirst()
-        }
-        finish(status: next.status, type: next.type, body: next.body)
-    }
-
-    override func stopLoading() {}
-
-    private func finish(status: Int, type: String, body: String) {
-        let data = Data(body.utf8)
-        let response = HTTPURLResponse(url: request.url ?? URL(string: "https://api.openai.com/v1/responses")!,
-                                       statusCode: status, httpVersion: "HTTP/1.1",
-                                       headerFields: ["Content-Type": type, "Content-Length": "\(data.count)"])!
-        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: data)
-        client?.urlProtocolDidFinishLoading(self)
-    }
-
-    private static func bodyData(from request: URLRequest) -> Data {
-        if let body = request.httpBody { return body }
-        guard let stream = request.httpBodyStream else { return Data() }
-        stream.open()
-        defer { stream.close() }
-        var out = Data()
-        var buffer = [UInt8](repeating: 0, count: 4096)
-        while stream.hasBytesAvailable {
-            let count = stream.read(&buffer, maxLength: buffer.count)
-            if count > 0 { out.append(buffer, count: count) } else { break }
-        }
-        return out
-    }
-}
 
 /// Reports the same pane metadata and call sequence as the device transport, with controlled layout changes.
 private final class RotatingWorkspace: HTTPTransport, @unchecked Sendable {

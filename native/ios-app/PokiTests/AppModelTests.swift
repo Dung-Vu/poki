@@ -118,11 +118,11 @@ final class FakePairing: DevicePairing {
 
 @MainActor
 final class AppModelTests: XCTestCase {
-    func testVoiceShortcutGreetingsInBothChineseCatalogs() throws {
-        for language in ["zh-Hans", "zh-Hant"] {
+    func testVoiceShortcutGreetingsInTheVietnameseCatalog() throws {
+        for language in ["vi"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for (phrase, greeting) in [("Hi", "嗨"), ("Hey", "嘿")] {
+            for (phrase, greeting) in [("Hi", "Chào "), ("Hey", "Này ")] {
                 let key = phrase + " ${applicationName}"
                 XCTAssertEqual(bundle.localizedString(forKey: key, value: nil, table: "AppShortcuts"), greeting + "${applicationName}")
             }
@@ -606,7 +606,7 @@ final class PasscodeTests: XCTestCase {
     /// catalog had no entry for the body's exact text. Looked up in the built app's own tables.
     func testPasscodeNoteBodyIsTranslated() throws {
         let key = AppModel.passcodeHeadsUpMessage.key
-        for language in ["zh-Hans", "zh-Hant"] {
+        for language in ["vi"] {
             let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
             let table = try XCTUnwrap(Bundle(path: path), language)
             let text = table.localizedString(forKey: key, value: "untranslated", table: nil)
@@ -1834,13 +1834,13 @@ final class InProcessPasscodeTests: XCTestCase {
         let blocked = TalkState.failed("runner: \(first.agentState.describe)\nNothing was sent.")
         let other = InProcessSession.failed(code: "session_failed", detail: "open_poki_first")
         let failure = TalkState.failed("runner: \(other.agentState.describe)")
-        await withLocalization("zh-Hans") {
-            XCTAssertEqual(blocked.word, "请先打开 Poki")
-            XCTAssertEqual(blocked.reason, "开机后需要在 Poki 前台发起一次操作并按系统提示允许")
+        await withLocalization("vi") {
+            XCTAssertEqual(blocked.word, "Mở Poki trước")
+            XCTAssertEqual(blocked.reason, "Sau khi khởi động lại iPhone, hãy bắt đầu một tác vụ trong Poki và chạm Cho phép khi được hỏi.")
             let notices = NoticeQueue()
             var opened = false
             notices.postVoiceFailure(blocked, openPoki: { opened = true }, retry: { XCTFail("Must not restart voice") })
-            XCTAssertEqual(notices.current?.actionTitle, "打开 Poki")
+            XCTAssertEqual(notices.current?.actionTitle, "Mở Poki")
             if let notice = notices.current { notices.act(notice.id) }
             XCTAssertTrue(opened)
 
@@ -1855,8 +1855,8 @@ final class InProcessPasscodeTests: XCTestCase {
             XCTAssertFalse(face.shieldsTaps)
 
             notices.postVoiceFailure(failure, openPoki: { XCTFail("Unexpected open") }, retry: {})
-            XCTAssertEqual(notices.current?.actionTitle, "重试")
-            XCTAssertEqual(failure.word, "出现错误")
+            XCTAssertEqual(notices.current?.actionTitle, "Thử lại")
+            XCTAssertEqual(failure.word, "Lỗi")
             XCTAssertEqual(failure.reason, "runner: \(other.agentState.describe)")
         }
     }

@@ -20,19 +20,15 @@ final class HomeGreetingTests: XCTestCase {
         XCTAssertEqual(HomeGreeting.hello(at: at(2)), "Up late.")
     }
 
-    /// In Chinese the hello runs on into the question with a comma, not a full stop: 「下午好，需要 Poki 做什么？」.
-    func testTheChineseHelloEndsWithAComma() throws {
+    /// The hello and the question read as one sentence each in Vietnamese too.
+    func testTheVietnameseHelloFollowsTheHour() {
         let previous = AppLocalization.shared.preference
-        AppLocalization.shared.preference = "en"
+        AppLocalization.shared.preference = "vi"
         defer { AppLocalization.shared.preference = previous }
-        for language in ["zh-Hans", "zh-Hant"] {
-            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
-            let bundle = try XCTUnwrap(Bundle(path: path))
-            for hour in [8, 15, 20, 2] {
-                let hello = bundle.localizedString(forKey: HomeGreeting.hello(at: at(hour)), value: nil, table: nil)
-                XCTAssertTrue(hello.hasSuffix("，"), "\(language) at \(hour): \(hello)")
-            }
-        }
+        XCTAssertEqual(HomeGreeting.hello(at: at(8)), "Chào buổi sáng.")
+        XCTAssertEqual(HomeGreeting.hello(at: at(15)), "Chào buổi chiều.")
+        XCTAssertEqual(HomeGreeting.hello(at: at(20)), "Chào buổi tối.")
+        XCTAssertTrue(HomeGreeting.spoken(at: at(8)).hasPrefix("Chào buổi sáng. "))
     }
 
     /// Drawn as the home page draws it, in light and in dark: two lines of type with a gap between,

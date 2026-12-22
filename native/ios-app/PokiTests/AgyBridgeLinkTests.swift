@@ -3,21 +3,14 @@ import XCTest
 
 @MainActor
 final class AgyBridgeLinkTests: XCTestCase {
-    private var storage: PokiStorage!
-    private var suiteName: String!
+    private var isolated: IsolatedTestStorage!
+    private var storage: PokiStorage { isolated.storage }
 
-    override func setUp() {
-        suiteName = "poki.test.agybridge.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suiteName)!
-        storage = PokiStorage(defaults: defaults, keychainService: "poki.test.\(UUID().uuidString)")
-    }
+    override func setUp() async throws { isolated = try IsolatedTestStorage(prefix: "agy-bridge") }
 
-    override func tearDown() {
-        if let saved = CustomProviders.provider(AgyBridgeLink.providerID, storage: storage) {
-            CustomProviders.remove(saved.id, storage: storage)
-        }
-        UserDefaults.standard.removePersistentDomain(forName: suiteName)
-        storage = nil
+    override func tearDown() async throws {
+        try isolated.tearDown()
+        isolated = nil
     }
 
     func testParsesLocalAndTailscaleLink() throws {
@@ -54,7 +47,7 @@ final class AgyBridgeLinkTests: XCTestCase {
         XCTAssertEqual(saved1.endpoints.map(\.api), [.chatCompletions, .chatCompletions])
         XCTAssertEqual(CustomProviders.key(saved1.id, storage: storage), token1)
         XCTAssertEqual(ModelKeys.selectedProvider(in: storage), .custom)
-        XCTAssertEqual(ModelKeys.selectedModel(in: storage), CustomProviders.choiceID(saved1.id, "gemini-4-hydrogen-low"))
+        XCTAssertEqual(ModelKeys.selectedModel(in: storage), CustomProviders.choiceID(saved1.id, AgyBridgeLink.defaultModel))
 
         // Re-applying updates in place without duplicating the provider.
         let token2 = "dddd4444eeee5555ffff6666"

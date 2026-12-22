@@ -65,8 +65,7 @@ final class GreetingTests: XCTestCase {
     func testApprovalCopyMatchesScopedDeletionRuleAcrossLocalizations() {
         let checks: [(lang: String, menuOrDialogToken: String, sensitiveDeleteToken: String, noTreeToken: String, matchingDeleteToken: String, paymentToken: String, walletToken: String)] = [
             ("en", "menus and confirmation dialogs", "menus or confirmation dialogs", "full screen details are unavailable", "matching deletions", "Payments", "Wallet"),
-            ("zh-Hans", "菜单和确认弹窗中的删除", "菜单或确认弹窗中的删除", "缺少完整页面信息时", "符合条件的删除", "付款", "钱包"),
-            ("zh-Hant", "選單和確認彈窗中的刪除", "選單或確認彈窗中的刪除", "缺少完整頁面資訊時", "符合條件的刪除", "付款", "錢包"),
+            ("vi", "xóa trong menu và hộp thoại xác nhận", "xóa trong menu hoặc hộp thoại xác nhận", "không có đủ chi tiết màn hình", "thao tác xóa tương ứng", "giao dịch thanh toán", "Ví"),
         ]
 
         for check in checks {

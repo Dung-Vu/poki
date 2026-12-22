@@ -2590,10 +2590,8 @@ extension VoiceModelTests {
         let expected: [(language: String, connecting: String, step: String, interrupted: String, reason: String, lost: String)] = [
             ("en", "Connecting", "Using the phone", "Interrupted", "Check the network, then try again.",
              "Connection lost. Nothing is sent again. Talk again to hear how running steps ended."),
-            ("zh-Hans", "正在连接", "正在操作手机", "已打断", "请检查网络后重试。",
-             "连接中断。已发出的内容不会重发，重新对话可以了解步骤的结果。"),
-            ("zh-Hant", "正在連線", "正在操作手機", "已打斷", "請檢查網路後再試。",
-             "連線中斷。已送出的內容不會重送，重新對話可以了解步驟的結果。"),
+            ("vi", "Đang kết nối", "Đang dùng điện thoại", "Bị gián đoạn", "Kiểm tra mạng rồi thử lại.",
+             "Mất kết nối. Không có gì được gửi lại. Nói lại để nghe kết quả các bước đang chạy."),
         ]
         for words in expected {
             await withLocalization(words.language) {
@@ -2607,7 +2605,7 @@ extension VoiceModelTests {
                             ["type": "input_audio_buffer.speech_started"], ["type": "input_audio_buffer.speech_stopped"])
                 h.link.playToolCall("c1", "do", arguments: #"{"goal":"open Settings"}"#, responseID: "r1")
                 await h.time.settle()
-                AppLocalization.shared.preference = words.language == "en" ? "zh-Hans" : "en"
+                AppLocalization.shared.preference = words.language == "en" ? "vi" : "en"
                 XCTAssertEqual(h.voice.lines.last { $0.role == .tool }?.text, words.step, words.language)
                 AppLocalization.shared.preference = words.language
 
@@ -2626,13 +2624,11 @@ extension VoiceModelTests {
     func testWhyATalkCouldNotStartFollowsTheLanguageChosenInPoki() async {
         await withURLProtocols([BridgeTroubleStub.self]) {
             let expected: [(language: String, noModel: String, gone: String, slow: String)] = [
-                ("en", "Set up Poki's model first (an OpenAI key talks fastest), or enter a voice bridge address from your Mac.",
+                ("en", "Set up a chat model in Settings › Models first. Fast Voice talks through it and needs no voice key.",
                  "Copy the voice bridge address again from your Mac. This address wasn’t recognized.",
                  "The voice connection took too long. Check the network, then try again."),
-                ("zh-Hans", "请先设置 Poki 的模型（用 OpenAI 密钥对话最快），或输入 Mac 上的语音桥接地址。",
-                 "请从 Mac 重新拷贝语音桥接地址。当前地址无法识别。", "语音连接超时。请检查网络后重试。"),
-                ("zh-Hant", "請先設定 Poki 的模型（用 OpenAI 金鑰對話最快），或輸入 Mac 上的語音橋接地址。",
-                 "請從 Mac 重新複製語音橋接位址。目前位址無法識別。", "語音連線逾時。請檢查網路後再試。"),
+                ("vi", "Hãy thiết lập mô hình trò chuyện trong Cài đặt › Mô hình trước. Giọng nói nhanh dùng mô hình đó và không cần key riêng.",
+                 "Hãy sao chép lại địa chỉ cầu nối giọng nói từ máy Mac. Địa chỉ này không được nhận dạng.", "Kết nối giọng nói mất quá nhiều thời gian. Hãy kiểm tra mạng rồi thử lại."),
             ]
             for words in expected {
                 await withLocalization(words.language) {
@@ -3052,7 +3048,7 @@ extension VoiceModelTests {
     func testTheLiveVoiceSpeaksTheLanguageChosenInPoki() {
         let saved = AppLocalization.shared.preference
         defer { AppLocalization.shared.preference = saved }
-        for (language, name) in [("zh-Hans", "Chinese, Simplified"), ("en", "English")] {
+        for (language, name) in [("vi", "Vietnamese"), ("en", "English")] {
             AppLocalization.shared.preference = language
             let instructions = VoiceDirect.session["instructions"] as? String ?? ""
             XCTAssertTrue(instructions.contains("Speak \(name), the language of Poki's interface, from your first sentence on."), language)
@@ -4433,9 +4429,8 @@ extension VoiceModelTests {
         let expectedLiveVoice = ["Executor", "Language", "Brevity", "Evidence", "Interruption", "Recovery"]
         let expectedCodexVoice = ["Executor", "Language", "Brevity", "Evidence", "Interruption"]
         let budgets: [(language: String, name: String, realtime: Int, liveVoice: Int, liveExecutor: Int, codexVoice: Int, codexExecutor: Int)] = [
-            ("zh-Hans", "Chinese, Simplified", 2944, 1451, 2882, 870, 2755),
+            ("vi", "Vietnamese", 2935, 1442, 2873, 861, 2746),
             ("en", "English", 2932, 1439, 2870, 858, 2743),
-            ("zh-Hant", "Chinese, Traditional", 2945, 1452, 2883, 871, 2756),
         ]
 
         try await withURLProtocols([OpenAIStub.self]) {
@@ -4480,31 +4475,31 @@ extension VoiceModelTests {
 
     func testHiddenToolsAreNotPromisedInDirectVoicePrompts() async throws {
         try await withURLProtocols([OpenAIStub.self]) {
-            try await withLocalization("zh-Hans") {
+            try await withLocalization("vi") {
                 let realtimeSession = VoiceDirect.session(in: storage.storage)
                 let realtimeTools = try XCTUnwrap(realtimeSession["tools"] as? [[String: Any]]).compactMap { $0["name"] as? String }
                 let realtimePrompt = try XCTUnwrap(realtimeSession["instructions"] as? String)
                 XCTAssertFalse(realtimeTools.contains(VoiceDirect.cancelCurrentTask))
                 XCTAssertFalse(realtimePrompt.contains(VoiceDirect.cancelCurrentTask))
-                XCTAssertEqual(realtimePrompt, VoiceBehaviorSpec.shared.build(role: .realtime, language: "zh-Hans", tools: realtimeTools, host: .phone).text)
+                XCTAssertEqual(realtimePrompt, VoiceBehaviorSpec.shared.build(role: .realtime, language: "vi", tools: realtimeTools, host: .phone).text)
 
                 _ = try await VoiceDirect.exchangeLiveOffer("offer", model: "gpt-live-1.1", apiKey: "sk-test")
                 let liveSession = try XCTUnwrap(OpenAIStub.session)
                 let liveBackend = try XCTUnwrap((liveSession["delegation"] as? [String: Any])?["responses"] as? [String: Any])
                 let liveTools = try XCTUnwrap(liveBackend["tools"] as? [[String: Any]]).compactMap { $0["name"] as? String }
                 XCTAssertTrue(liveTools.contains(VoiceDirect.cancelCurrentTask))
-                XCTAssertEqual(liveSession["instructions"] as? String, VoiceBehaviorSpec.shared.build(role: .liveVoice, language: "zh-Hans", tools: liveTools, host: .phone).text)
-                XCTAssertEqual(liveBackend["instructions"] as? String, VoiceBehaviorSpec.shared.build(role: .liveExecutor, language: "zh-Hans", tools: liveTools, host: .phone).text)
+                XCTAssertEqual(liveSession["instructions"] as? String, VoiceBehaviorSpec.shared.build(role: .liveVoice, language: "vi", tools: liveTools, host: .phone).text)
+                XCTAssertEqual(liveBackend["instructions"] as? String, VoiceBehaviorSpec.shared.build(role: .liveExecutor, language: "vi", tools: liveTools, host: .phone).text)
 
                 let codexTools = VoiceDirect.codexTools.compactMap { $0["name"] as? String }
                 XCTAssertFalse(codexTools.contains(VoiceDirect.cancelCurrentTask))
                 XCTAssertFalse(VoiceDirect.codexFrontendInstructions.contains(VoiceDirect.cancelCurrentTask))
                 XCTAssertFalse(VoiceDirect.codexBackendInstructions.contains(VoiceDirect.cancelCurrentTask))
-                XCTAssertEqual(VoiceDirect.codexFrontendInstructions, VoiceBehaviorSpec.shared.build(role: .codexVoice, language: "zh-Hans", tools: codexTools, host: .phone).text)
-                XCTAssertEqual(VoiceDirect.codexBackendInstructions, VoiceBehaviorSpec.shared.build(role: .codexExecutor, language: "zh-Hans", tools: codexTools, host: .phone).text)
+                XCTAssertEqual(VoiceDirect.codexFrontendInstructions, VoiceBehaviorSpec.shared.build(role: .codexVoice, language: "vi", tools: codexTools, host: .phone).text)
+                XCTAssertEqual(VoiceDirect.codexBackendInstructions, VoiceBehaviorSpec.shared.build(role: .codexExecutor, language: "vi", tools: codexTools, host: .phone).text)
 
                 let omittedToolChecks: [(language: String, tools: [String], forbidden: [String])] = [
-                    ("zh-Hans", ["get_ios_version", "look", "do"], ["open_app", "Settings page"]),
+                    ("vi", ["get_ios_version", "look", "do"], ["open_app", "Settings page"]),
                     ("en", ["get_ios_version", "look", "open_app"], ["one do", "button: \"home\"", "Taps that send"]),
                     ("en", ["get_ios_version", "open_app", "do"], ["Call look first", "latest look"]),
                 ]
@@ -4514,7 +4509,7 @@ extension VoiceModelTests {
                 }
 
                 for role in [VoicePromptRole.liveVoice, .liveExecutor] {
-                    XCTAssertFalse(VoiceBehaviorSpec.shared.build(role: role, language: "zh-Hans", tools: ["get_ios_version", "look", "open_app", "do"], host: .phone).text.contains(VoiceDirect.cancelCurrentTask))
+                    XCTAssertFalse(VoiceBehaviorSpec.shared.build(role: role, language: "vi", tools: ["get_ios_version", "look", "open_app", "do"], host: .phone).text.contains(VoiceDirect.cancelCurrentTask))
 
                     let roleChecks: [(tools: [String], host: VoicePromptHost, forbidden: [String])] = [
                         ([VoiceDirect.cancelCurrentTask], .phone,
@@ -4524,7 +4519,7 @@ extension VoiceModelTests {
                          ["在备忘录输入停", "把停字发过去", "reads and operates the iPhone", "read_screen", "open_app"]),
                     ]
                     for check in roleChecks {
-                        let prompt = VoiceBehaviorSpec.shared.build(role: role, language: "zh-Hans", tools: check.tools, host: check.host).text
+                        let prompt = VoiceBehaviorSpec.shared.build(role: role, language: "vi", tools: check.tools, host: check.host).text
                         XCTAssertTrue(prompt.contains(VoiceDirect.cancelCurrentTask))
                         for forbidden in check.forbidden {
                             XCTAssertFalse(prompt.contains(forbidden), "unexpected promise \(forbidden) for \(role.rawValue)")
