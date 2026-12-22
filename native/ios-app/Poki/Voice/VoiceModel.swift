@@ -6406,6 +6406,8 @@ extension VoiceModel {
                 if !self.fastVoiceUsesMicrophone {
                     self.startNextFastVoiceTranscription(session: number)
                 }
+            case .automationNotAllowed:
+                self.finishFastVoiceSession(session: number, failure: AppLocalization.text("iOS needs your iPhone passcode before Poki can operate the phone. Start Voice again and enter it when iOS asks."))
             case .needsOwnerApproval, .declined, .cancelled:
                 self.finishFastVoiceSession(session: number, failure: nil)
             }

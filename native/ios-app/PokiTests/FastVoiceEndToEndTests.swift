@@ -2847,6 +2847,48 @@ final class FastVoiceEndToEndTests: XCTestCase {
         }
     }
 
+    /// The talk used to end without a word when the passcode for automation was missed.
+    @MainActor
+    func testAMissedAutomationPasscodeEndsTheTalkWithTheReason() async throws {
+        let storage = try IsolatedTestStorage(prefix: "fast-voice-missed-passcode")
+        defer { try? storage.tearDown() }
+        FastVoiceSettings.setEnabled(true, in: storage.storage)
+        ModelKeys.choose(.deepseek, model: "deepseek-flash", in: storage.storage)
+        try ModelKeys.save("test-deepseek-key", for: .deepseek, storage: storage.storage)
+
+        let adapter = E2EAudioSessionAdapter()
+        let engine = E2EAudioEngineAdapter()
+        var recognizers: [E2ESystemRecognizer] = []
+        let voice = VoiceModel(
+            clearTap: { _, _, _ in .clear },
+            phoneTool: { _, _, _ in ("ok", false, nil) },
+            fastVoicePhoneToolResult: { _, _, _ in
+                VoicePhoneResult(text: "runner: failed: the owner did not enter the iPhone passcode\nNothing was sent.",
+                                 failed: true, screen: nil, automationAuthorizationDeclined: true)
+            },
+            readyCue: {},
+            storage: storage.storage,
+            fastVoiceAudioFactory: { FastVoiceAudio(sessionAdapter: adapter, engineAdapter: engine, zeroInputWatchEnabled: false) },
+            fastVoiceTranscriberFactory: { apiKey, onPartial, onFinal, onError in
+                let recognizer = E2ESystemRecognizer()
+                recognizers.append(recognizer)
+                return FastVoiceTranscriber(apiKey: apiKey, systemRecognizerFactory: { recognizer },
+                                            onPartial: onPartial, onFinal: onFinal, onError: onError)
+            }
+        )
+        defer { voice.stop() }
+
+        _ = await voice.start(microphone: true)
+        recognizers[0].emit("Mở máy tính", isFinal: true)
+        await waitForCondition { !voice.isOn }
+
+        XCTAssertFalse(adapter.active)
+        guard case .lost(let reason) = voice.phase else {
+            return XCTFail("The owner must read why nothing happened, got \(voice.phase)")
+        }
+        XCTAssertTrue(reason.contains("passcode"), reason)
+    }
+
     @MainActor
     func testFastVoiceExternalMediaInterruptionDuringWorkingAndStandbyYieldsWithoutReclaiming() async throws {
         try await checkFastActionAudioYield(switchMode: false)

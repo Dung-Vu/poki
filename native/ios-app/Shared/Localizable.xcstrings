@@ -32032,16 +32032,6 @@
         }
       }
     },
-    "This is the first time Poki starts automation since your iPhone restarted, so iOS will ask for your passcode. It may ask only when Poki first operates the phone. That screen belongs to iOS. Poki can’t see or read what you enter, and it asks only once until the next restart.": {
-      "localizations": {
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đây là lần đầu tiên Poki bắt đầu tự động hóa kể từ khi iPhone khởi động lại, nên iOS sẽ yêu cầu mật mã. Có thể iOS chỉ hỏi khi Poki lần đầu điều khiển điện thoại. Màn hình đó thuộc về iOS. Poki không thể thấy hay đọc nội dung bạn nhập, và chỉ hỏi một lần cho đến lần khởi động lại tiếp theo."
-          }
-        }
-      }
-    },
     "This model is on this iPhone and runs here. Choose it under Decisions or Senses on the Models page.": {
       "extractionState": "manual",
       "localizations": {
@@ -37773,6 +37763,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trò chuyện và Giọng nói nhanh dùng được với mọi nhà cung cấp. Giọng nói tiêu chuẩn cần Gemini hoặc endpoint tùy chỉnh có Realtime API. Thêm bao nhiêu endpoint tùy chỉnh tùy thích. Cục bộ luôn có sẵn."
+          }
+        }
+      }
+    },
+    "This is the first time Poki starts automation since your iPhone restarted, so iOS will ask for your passcode. It may ask only when Poki first operates the phone, and again about 8 hours later. That screen belongs to iOS. Poki can’t see or read what you enter.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đây là lần đầu tiên Poki bắt đầu tự động hóa kể từ khi iPhone khởi động lại, nên iOS sẽ yêu cầu mật mã. Có thể iOS chỉ hỏi khi Poki lần đầu điều khiển điện thoại, và hỏi lại sau khoảng 8 giờ. Màn hình đó thuộc về iOS. Poki không thể thấy hay đọc nội dung bạn nhập."
+          }
+        }
+      }
+    },
+    "iOS needs your iPhone passcode before Poki can operate the phone. Start Voice again and enter it when iOS asks.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS cần mật mã iPhone thì Poki mới điều khiển được điện thoại. Hãy bật lại Giọng nói và nhập mật mã khi iOS hỏi."
           }
         }
       }
