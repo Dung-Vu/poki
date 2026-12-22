@@ -4,6 +4,9 @@ import { isValidModelId } from "./models.mjs";
 export const MAX_BRIDGE_IMAGES = 12;
 export const INLINE_TRANSCRIPT_MAX_CHARS = 8_000;
 
+export const TOOL_CALLS_OPEN = "<tool_calls>";
+export const TOOL_CALLS_CLOSE = "</tool_calls>";
+
 const ALLOWED_ROLES = new Set(["system", "developer", "user", "assistant", "tool"]);
 const TOOL_NAME_PATTERN = /^[A-Za-z0-9_.:-]{1,128}$/;
 const DATA_URL_PATTERN = /^data:image\/(jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+/=\r\n\t ]+)$/i;
@@ -287,7 +290,9 @@ export function buildTranscript({
   toolChoice,
   responseFormat,
   useToolSchema,
+  toolStyle = "schema",
 }) {
+  const textStyle = toolStyle === "text";
   const lines = [];
   const leadingSystem = [];
   let dialogueStart = 0;
@@ -300,10 +305,12 @@ export function buildTranscript({
   }
   const dialogueMessages = messages.slice(dialogueStart);
 
-  lines.push(
-    "You are acting strictly as the assistant model behind an OpenAI-compatible Chat Completions API.",
-    "Do NOT execute shell commands, do NOT edit files, and do NOT invoke your own local tools except to read any attached transcript or image files explicitly referenced in the prompt.",
-  );
+  if (!textStyle) {
+    lines.push(
+      "You are acting strictly as the assistant model behind an OpenAI-compatible Chat Completions API.",
+      "Do NOT execute shell commands, do NOT edit files, and do NOT invoke your own local tools except to read any attached transcript or image files explicitly referenced in the prompt.",
+    );
+  }
 
   if (leadingSystem.length > 0) {
     lines.push("", "=== SYSTEM INSTRUCTIONS ===");
@@ -326,22 +333,34 @@ export function buildTranscript({
     lines.push("", "=== TOOL CALLING CONTRACT ===");
     if (isPlainObject(toolChoice) && toolChoice.type === "function") {
       lines.push(
-        `You MUST call the declared tool "${toolChoice.function.name}" in tool_calls (at least 1 call, only this tool name).`,
+        `You MUST call the declared tool "${toolChoice.function.name}" (at least 1 call, only this tool name).`,
       );
     } else if (toolChoice === "required") {
-      lines.push("You MUST invoke at least one declared tool in tool_calls.");
+      lines.push("You MUST call at least one declared tool.");
     } else {
       lines.push(
         "Decide whether to call one or more declared tools or reply directly to the user.",
       );
     }
-    lines.push(
-      'Return JSON matching the required schema: {"assistant_text": string, "tool_calls": [{"name": string, "arguments_json": string}]}.',
-      'Every tool_calls[i].name MUST exactly match one of the declared tool names above.',
-      'Every tool_calls[i].arguments_json MUST be a valid JSON-encoded object string matching that tool\'s parameters schema.',
-      'When you are not calling any tool, return "tool_calls": [] and place your full response in "assistant_text".',
-      'When calling tools, you may leave "assistant_text" as "" unless a brief user-facing note is appropriate.',
-    );
+    if (textStyle) {
+      lines.push(
+        "To reply, write the reply as plain text.",
+        "To call tools, end the message with exactly one block in this form and write nothing after it:",
+        TOOL_CALLS_OPEN,
+        '[{"name":"<declared tool name>","arguments":{}}]',
+        TOOL_CALLS_CLOSE,
+        'The block holds a valid JSON array. "arguments" is an object that matches the parameters schema of that tool.',
+        "Before the block, write text only when a brief user-facing note is appropriate.",
+      );
+    } else {
+      lines.push(
+        'Return JSON matching the required schema: {"assistant_text": string, "tool_calls": [{"name": string, "arguments_json": string}]}.',
+        'Every tool_calls[i].name MUST exactly match one of the declared tool names above.',
+        'Every tool_calls[i].arguments_json MUST be a valid JSON-encoded object string matching that tool\'s parameters schema.',
+        'When you are not calling any tool, return "tool_calls": [] and place your full response in "assistant_text".',
+        'When calling tools, you may leave "assistant_text" as "" unless a brief user-facing note is appropriate.',
+      );
+    }
   } else if (tools.length > 0 && toolChoice === "none") {
     lines.push(
       "",
@@ -354,7 +373,7 @@ export function buildTranscript({
     lines.push(
       "",
       "=== RESPONSE FORMAT ===",
-      useToolSchema
+      useToolSchema && !textStyle
         ? 'When providing final text in "assistant_text", format "assistant_text" as a valid JSON object string.'
         : "Return ONLY a single valid JSON object with no markdown fences and no surrounding commentary.",
     );
@@ -377,10 +396,16 @@ export function buildTranscript({
     } else if (msg.role === "assistant") {
       lines.push("[ASSISTANT]");
       if (msg.text) lines.push(msg.text);
-      for (const tc of msg.toolCalls) {
-        lines.push(
-          `[TOOL_CALL id=${tc.id} name=${tc.name} arguments=${tc.arguments}]`,
+      if (textStyle && msg.toolCalls.length > 0) {
+        // Earlier calls read exactly like the block the model has to write now.
+        const calls = msg.toolCalls.map(
+          (tc) => `{"name":${JSON.stringify(tc.name)},"arguments":${tc.arguments || "{}"}}`,
         );
+        lines.push(TOOL_CALLS_OPEN, `[${calls.join(",")}]`, TOOL_CALLS_CLOSE);
+      } else {
+        for (const tc of msg.toolCalls) {
+          lines.push(`[TOOL_CALL id=${tc.id} name=${tc.name} arguments=${tc.arguments}]`);
+        }
       }
     } else if (msg.role === "tool") {
       const meta = [`tool_call_id=${msg.toolCallId}`];
@@ -393,6 +418,11 @@ export function buildTranscript({
 
   lines.push("Respond now as the ASSISTANT for the next turn.");
   return lines.join("\n").trim() + "\n";
+}
+
+/** The transcript for an engine that gets plain text back, with tool calls in a tagged block. */
+export function buildTextTranscript(request) {
+  return buildTranscript({ ...request, toolStyle: "text" });
 }
 
 export function buildAgyPrompt({
@@ -651,6 +681,159 @@ function makeCallId(idGenerator) {
   return `call_${(raw || randomUUID().replace(/-/g, "")).slice(0, 24)}`;
 }
 
+/** Check the calls a model returned against the declared tools and give them OpenAI's shape. */
+function validateToolCalls(calls, request, idGenerator) {
+  const declaredNames = new Set(request.tools.map((tool) => tool.name));
+  const forcedName =
+    isPlainObject(request.toolChoice) && request.toolChoice.type === "function"
+      ? request.toolChoice.function.name
+      : null;
+
+  const toolCalls = [];
+  for (const call of calls) {
+    if (!isPlainObject(call)) {
+      throw new BridgeUpstreamError("Each returned tool call must be an object.");
+    }
+    if (typeof call.name !== "string" || !declaredNames.has(call.name)) {
+      throw new BridgeUpstreamError(`Model returned undeclared tool "${String(call.name ?? "")}".`);
+    }
+    if (forcedName && call.name !== forcedName) {
+      throw new BridgeUpstreamError(
+        `Model returned tool "${call.name}" instead of required tool "${forcedName}".`,
+      );
+    }
+    if (typeof call.arguments_json !== "string") {
+      throw new BridgeUpstreamError(`Tool "${call.name}" returned non-string arguments_json.`);
+    }
+    let parsedArgs;
+    try {
+      parsedArgs = JSON.parse(call.arguments_json);
+    } catch {
+      throw new BridgeUpstreamError(`Tool "${call.name}" returned invalid JSON in arguments_json.`);
+    }
+    if (!isPlainObject(parsedArgs)) {
+      throw new BridgeUpstreamError(
+        `Tool "${call.name}" arguments_json must decode to a JSON object.`,
+      );
+    }
+    toolCalls.push({
+      id: makeCallId(idGenerator),
+      type: "function",
+      function: { name: call.name, arguments: JSON.stringify(parsedArgs) },
+    });
+  }
+
+  if ((request.toolChoice === "required" || forcedName) && toolCalls.length === 0) {
+    throw new BridgeUpstreamError("Model did not return a required tool call.");
+  }
+  return toolCalls;
+}
+
+// A code fence the model may open right before the block; it belongs to neither the text nor the call.
+const TRAILING_FENCE = /(?:\s*`{1,3}[a-zA-Z]*)?\s*$/;
+
+/**
+ * Returns a function that takes the text so far and gives the part that is new and safe to show: it
+ * holds back whatever may still turn out to be the start of a tool-call block.
+ */
+export function createTextStreamFilter(request) {
+  let sent = 0;
+  // JSON answers are checked as a whole before the client sees them.
+  const buffered = Boolean(request.responseFormat) && request.responseFormat.type !== "text";
+  return (raw) => {
+    if (buffered) return "";
+    const text = raw.trimStart();
+    let end = text.length;
+    if (request.useToolSchema) {
+      const tag = text.indexOf(TOOL_CALLS_OPEN);
+      if (tag >= 0) {
+        end = tag;
+      } else {
+        for (let size = Math.min(TOOL_CALLS_OPEN.length - 1, text.length); size > 0; size -= 1) {
+          if (text.endsWith(TOOL_CALLS_OPEN.slice(0, size))) {
+            end = text.length - size;
+            break;
+          }
+        }
+      }
+    }
+    const tail = text.slice(Math.max(0, end - 64), end);
+    end -= tail.length - tail.replace(TRAILING_FENCE, "").length;
+    if (end <= sent) return "";
+    const delta = text.slice(sent, end);
+    sent = end;
+    return delta;
+  };
+}
+
+/** Parse a plain-text answer (see `buildTextTranscript`) into the shape `parseAgyOutput` returns. */
+export function parseTextCompletion(raw, request, options = {}) {
+  const idGenerator =
+    typeof options.idGenerator === "function" ? options.idGenerator : () => randomUUID();
+  const text = String(raw ?? "").trim();
+  const finishReason = options.truncated ? "length" : "stop";
+
+  if (request.useToolSchema) {
+    const start = text.indexOf(TOOL_CALLS_OPEN);
+    const content = start < 0 ? text : text.slice(0, start).replace(TRAILING_FENCE, "");
+    let toolCalls = [];
+    try {
+      let calls = [];
+      if (start >= 0) {
+        const body = text.slice(start + TOOL_CALLS_OPEN.length);
+        const close = body.lastIndexOf(TOOL_CALLS_CLOSE);
+        try {
+          calls = JSON.parse(stripMarkdownFences(close < 0 ? body : body.slice(0, close)));
+        } catch (error) {
+          throw new BridgeUpstreamError(`The block is not valid JSON (${error.message}).`);
+        }
+        if (isPlainObject(calls)) calls = [calls];
+        if (!Array.isArray(calls)) throw new BridgeUpstreamError("The block is not a JSON array.");
+      }
+      toolCalls = validateToolCalls(
+        calls.map((call) =>
+          isPlainObject(call)
+            ? {
+                name: call.name,
+                arguments_json:
+                  typeof call.arguments === "string"
+                    ? call.arguments
+                    : JSON.stringify(call.arguments ?? {}),
+              }
+            : call,
+        ),
+        request,
+        idGenerator,
+      );
+    } catch (error) {
+      error.code = "bad_tool_calls";
+      error.content = content;
+      throw error;
+    }
+    if (toolCalls.length > 0) {
+      return { content: content || null, toolCalls, finishReason: "tool_calls" };
+    }
+    if (!content) throw new BridgeUpstreamError("agy returned an empty response.");
+    return { content, toolCalls, finishReason };
+  }
+
+  if (!text) throw new BridgeUpstreamError("agy returned an empty response.");
+  const answerType = request.responseFormat?.type;
+  if (answerType === "json_object" || answerType === "json_schema") {
+    let value;
+    try {
+      value = JSON.parse(stripMarkdownFences(text));
+    } catch {
+      throw new BridgeUpstreamError(`agy returned invalid JSON for response_format ${answerType}.`);
+    }
+    if (answerType === "json_object" && !isPlainObject(value)) {
+      throw new BridgeUpstreamError("response_format json_object requires a JSON object response.");
+    }
+    return { content: JSON.stringify(value), toolCalls: [], finishReason };
+  }
+  return { content: text, toolCalls: [], finishReason };
+}
+
 /**
  * Parse `agy --output-format json` stdout and validate against the parsed request contract.
  */
@@ -693,59 +876,7 @@ export function parseAgyOutput(stdout, request, options = {}) {
       throw new BridgeUpstreamError("agy structured output tool_calls must be an array.");
     }
 
-    const declaredNames = new Set(request.tools.map((tool) => tool.name));
-    const forcedName =
-      isPlainObject(request.toolChoice) && request.toolChoice.type === "function"
-        ? request.toolChoice.function.name
-        : null;
-
-    const toolCalls = [];
-    for (const call of payload.tool_calls) {
-      if (!isPlainObject(call)) {
-        throw new BridgeUpstreamError("Each returned tool call must be an object.");
-      }
-      if (typeof call.name !== "string" || !declaredNames.has(call.name)) {
-        throw new BridgeUpstreamError(
-          `Model returned undeclared tool "${String(call.name ?? "")}".`,
-        );
-      }
-      if (forcedName && call.name !== forcedName) {
-        throw new BridgeUpstreamError(
-          `Model returned tool "${call.name}" instead of required tool "${forcedName}".`,
-        );
-      }
-      if (typeof call.arguments_json !== "string") {
-        throw new BridgeUpstreamError(
-          `Tool "${call.name}" returned non-string arguments_json.`,
-        );
-      }
-      let parsedArgs;
-      try {
-        parsedArgs = JSON.parse(call.arguments_json);
-      } catch {
-        throw new BridgeUpstreamError(
-          `Tool "${call.name}" returned invalid JSON in arguments_json.`,
-        );
-      }
-      if (!isPlainObject(parsedArgs)) {
-        throw new BridgeUpstreamError(
-          `Tool "${call.name}" arguments_json must decode to a JSON object.`,
-        );
-      }
-
-      toolCalls.push({
-        id: makeCallId(idGenerator),
-        type: "function",
-        function: {
-          name: call.name,
-          arguments: JSON.stringify(parsedArgs),
-        },
-      });
-    }
-
-    if ((request.toolChoice === "required" || forcedName) && toolCalls.length === 0) {
-      throw new BridgeUpstreamError("Model did not return a required tool call.");
-    }
+    const toolCalls = validateToolCalls(payload.tool_calls, request, idGenerator);
 
     const assistantText = typeof payload.assistant_text === "string" ? payload.assistant_text : "";
     const finishReason = toolCalls.length > 0 ? "tool_calls" : "stop";
@@ -871,6 +1002,8 @@ export function toChatCompletionStreamFrames(model, parsed, options = {}) {
     ? options.created
     : Math.floor(Date.now() / 1000);
   const includeUsage = Boolean(options.includeUsage);
+  // Text the client already received as it was written: only the rest goes out here.
+  const streamedText = options.streamedText ?? "";
 
   const base = {
     id,
@@ -879,8 +1012,9 @@ export function toChatCompletionStreamFrames(model, parsed, options = {}) {
     model,
   };
 
-  const frames = [
-    {
+  const frames = [];
+  if (!streamedText) {
+    frames.push({
       ...base,
       choices: [
         {
@@ -889,16 +1023,17 @@ export function toChatCompletionStreamFrames(model, parsed, options = {}) {
           finish_reason: null,
         },
       ],
-    },
-  ];
+    });
+  }
 
-  if (typeof parsed.content === "string" && parsed.content.length > 0) {
+  const rest = (parsed.content ?? "").slice(streamedText.length);
+  if (rest.length > 0) {
     frames.push({
       ...base,
       choices: [
         {
           index: 0,
-          delta: { content: parsed.content },
+          delta: { content: rest },
           finish_reason: null,
         },
       ],
@@ -951,6 +1086,23 @@ export function toChatCompletionStreamFrames(model, parsed, options = {}) {
   }
 
   return frames;
+}
+
+/** The frame for text that arrives while the model still writes; the first one names the role. */
+export function toChatCompletionTextFrame(model, text, { id, created, first }) {
+  return {
+    id,
+    object: "chat.completion.chunk",
+    created,
+    model,
+    choices: [
+      {
+        index: 0,
+        delta: first ? { role: "assistant", content: text } : { content: text },
+        finish_reason: null,
+      },
+    ],
+  };
 }
 
 export function formatSSEStream(frames) {

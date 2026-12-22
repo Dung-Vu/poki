@@ -3,12 +3,13 @@
  * OpenAI-compatible HTTP bridge for Poki iOS Custom Endpoint and Poki Agent CLI,
  * backed by the local Antigravity CLI (`agy`).
  */
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createAcpEngine } from "./lib/acp.mjs";
 import { createModelRegistry, DEFAULT_MODELS_TTL_MS } from "./lib/models.mjs";
 import {
   BridgeRequestError,
@@ -21,12 +22,13 @@ import {
   redactSecrets,
   toChatCompletionResponse,
   toChatCompletionStreamFrames,
+  toChatCompletionTextFrame,
 } from "./lib/protocol.mjs";
 import { createAgyRunner, DEFAULT_TIMEOUT_MS } from "./lib/runner.mjs";
 
 export const DEFAULT_HOST = "127.0.0.1";
 export const DEFAULT_PORT = 8792;
-export const DEFAULT_CONCURRENCY = 2;
+export const DEFAULT_CONCURRENCY = 4;
 export const DEFAULT_MAX_BODY_BYTES = 40 * 1024 * 1024;
 /** How often a streaming response sends an SSE comment while agy works. */
 export const DEFAULT_KEEP_ALIVE_MS = 10_000;
@@ -166,19 +168,31 @@ export function createBridgeServer(options = {}) {
   const limit = createLimiter(concurrency);
 
   const ownsRunner = typeof options.runner !== "function";
-  const runnerInstance = ownsRunner
-    ? createAgyRunner({
-        agyBin,
-        workdir,
-        timeoutMs,
-        effort,
-        secrets,
-        logger,
-        enablePeriodicSweep: options.enablePeriodicSweep,
-        staleTempMs: options.staleTempMs,
-        sweepIntervalMs: options.sweepIntervalMs,
-      })
-    : null;
+  // "acp" keeps one agy process running. "cli" starts agy for every request, as AGY_EFFORT needs; that
+  // agy loads the owner's own MCP servers and tools.
+  const engine = options.engine || (effort ? "cli" : "acp");
+  if (engine !== "acp" && engine !== "cli") {
+    throw new Error(`Invalid AGY_BRIDGE_ENGINE "${engine}". Expected acp or cli.`);
+  }
+  if (engine === "acp" && effort) {
+    throw new Error("AGY_EFFORT needs AGY_BRIDGE_ENGINE=cli; with acp, pick the effort in the model ID.");
+  }
+  let runnerInstance = null;
+  if (ownsRunner && engine === "acp") {
+    runnerInstance = createAcpEngine({ agyBin, workdir, timeoutMs, secrets, logger, ...options.acp });
+  } else if (ownsRunner) {
+    runnerInstance = createAgyRunner({
+      agyBin,
+      workdir,
+      timeoutMs,
+      effort,
+      secrets,
+      logger,
+      enablePeriodicSweep: options.enablePeriodicSweep,
+      staleTempMs: options.staleTempMs,
+      sweepIntervalMs: options.sweepIntervalMs,
+    });
+  }
   const runRequest = ownsRunner ? (req, runOpts) => runnerInstance.run(req, runOpts) : options.runner;
 
   const modelRegistry =
@@ -319,11 +333,29 @@ export function createBridgeServer(options = {}) {
       keepAlive.unref?.();
     }
 
+    const streamId = `chatcmpl-${randomUUID().replace(/-/g, "").slice(0, 24)}`;
+    const created = Math.floor(startedAt / 1000);
+    let streamedText = "";
+    let firstTextMs = null;
+    const onText = (delta) => {
+      firstTextMs ??= Date.now() - startedAt;
+      if (!parsedRequest.stream || res.writableEnded || res.destroyed) return;
+      const frame = toChatCompletionTextFrame(parsedRequest.model, delta, {
+        id: streamId,
+        created,
+        first: streamedText === "",
+      });
+      streamedText += delta;
+      res.write(`data: ${JSON.stringify(frame)}\n\n`);
+    };
+
     try {
       const parsedOutput = await limit(async () => {
         const rawOutput = await runRequest(parsedRequest, {
           signal: abortController.signal,
+          onText,
         });
+        if (Array.isArray(rawOutput?.toolCalls)) return rawOutput;
         const stdout = typeof rawOutput === "string" ? rawOutput : rawOutput?.stdout;
         return parseAgyOutput(stdout, parsedRequest);
       });
@@ -334,13 +366,17 @@ export function createBridgeServer(options = {}) {
       if (typeof logger?.info === "function") {
         logger.info(
           `${new Date().toISOString()} ok model=${parsedRequest.model} stream=${parsedRequest.stream} ` +
-            `tools=${parsedOutput.toolCalls.length} ${elapsedMs}ms in=${parsedOutput.usage.prompt_tokens} out=${parsedOutput.usage.completion_tokens}`,
+            `tools=${parsedOutput.toolCalls.length} images=${parsedRequest.images.length} ` +
+            `${elapsedMs}ms first=${firstTextMs ?? elapsedMs}ms in=${parsedOutput.usage.prompt_tokens} out=${parsedOutput.usage.completion_tokens}`,
         );
       }
 
       if (parsedRequest.stream) {
         const frames = toChatCompletionStreamFrames(parsedRequest.model, parsedOutput, {
           includeUsage: parsedRequest.includeUsage,
+          id: streamId,
+          created,
+          streamedText,
         });
         res.end(formatSSEStream(frames));
         return;
@@ -383,11 +419,17 @@ export function createBridgeServer(options = {}) {
   const cleanup = () => {
     if (cleanedUp) return;
     cleanedUp = true;
-    runnerInstance?.stop();
+    return runnerInstance?.stop();
   };
   server.on("close", cleanup);
 
   function listen(listenPort = port, listenHost = host) {
+    // Start agy now, so the first request does not wait for it.
+    runnerInstance?.warm?.()?.catch((error) => {
+      logger?.error?.(
+        `${new Date().toISOString()} agy did not start: ${redactSecrets(error.message, secrets)}`,
+      );
+    });
     return new Promise((resolveListen, rejectListen) => {
       const onError = (error) => {
         server.off("listening", onListening);
@@ -414,13 +456,13 @@ export function createBridgeServer(options = {}) {
   }
 
   function close() {
-    cleanup();
+    const stopped = cleanup();
     return new Promise((resolveClose) => {
       if (!server.listening) {
-        resolveClose();
+        resolveClose(stopped);
         return;
       }
-      server.close(() => resolveClose());
+      server.close(() => resolveClose(stopped));
       if (typeof server.closeIdleConnections === "function") {
         server.closeIdleConnections();
       }
@@ -449,6 +491,7 @@ export function configFromEnv(env = process.env) {
     workdir: env.AGY_BRIDGE_WORKDIR || join(tmpdir(), "poki-agy-bridge"),
     maxImages: parseNonNegativeInt(env.AGY_BRIDGE_MAX_IMAGES, MAX_BRIDGE_IMAGES),
     effort: env.AGY_EFFORT || null,
+    engine: env.AGY_BRIDGE_ENGINE || null,
     keepAliveMs: parsePositiveInt(env.AGY_BRIDGE_KEEPALIVE_MS, DEFAULT_KEEP_ALIVE_MS),
   };
 }
