@@ -43,6 +43,38 @@ enum SpokenLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+/// Phrases the on-device recognizer is told to expect: the commands Fast Voice takes and the names of the
+/// owner's apps, which are not in its Vietnamese vocabulary ("Mở Zalo" was heard as "Nói Zalo").
+enum SpokenHints {
+    /// Apple's limit for one request.
+    static let limit = 100
+    private static let commands = [
+        "mở", "vào", "tìm", "tìm kiếm", "bấm vào", "phát video", "quay lại", "trang trước",
+        "cuộn xuống", "cuộn lên", "dừng lại", "về màn hình chính",
+    ]
+
+    /// `installed`: the Home Screen names of the owner's apps; empty until the phone's list was read.
+    static func phrases(for locale: Locale, installed: [String] = DynamicApps.userApps.map(\.name)) -> [String] {
+        let vietnamese = locale.language.languageCode?.identifier == "vi"
+        let onPhone = Set(installed.map { $0.lowercased() })
+        // Apps Poki knows come first: they are the everyday ones.
+        let known = (KnownApps.vietnam + KnownApps.english).map(\.english)
+            .filter { onPhone.isEmpty || onPhone.contains($0.lowercased()) }
+        // Long names ("Shopee: Mua Sắm Online") are never said whole.
+        let names = (known + installed).filter { $0.count > 1 && $0.split(separator: " ").count <= 3 }
+        var seen: Set<String> = [], out: [String] = []
+        func add(_ phrase: String) {
+            if out.count < limit, seen.insert(phrase.lowercased()).inserted { out.append(phrase) }
+        }
+        if vietnamese {
+            commands.forEach(add)
+            names.prefix(30).forEach { add("mở \($0)") }
+        }
+        names.forEach(add)
+        return out
+    }
+}
+
 @MainActor
 protocol FastVoiceSpeaking: AnyObject {
     /// True while the answer plays and for a moment after, so the microphone does not hear it as a request.

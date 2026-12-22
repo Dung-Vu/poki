@@ -159,7 +159,7 @@ enum KnownApps {
     ]
 
     /// US store artwork.
-    private static let english: [KnownApp] = [
+    static let english: [KnownApp] = [
         KnownApp("com.asana.Asana", icon: "asana", "Asana", category: .system),
         KnownApp("com.tinyspeck.chatlyio", icon: "slack", "Slack", category: .social),
         KnownApp("com.ubercab.UberClient", icon: "uber", "Uber", category: .lifestyle),
@@ -198,7 +198,7 @@ enum KnownApps {
     ]
 
     /// Apps people in Vietnam use every day, checked in the App Store's Vietnamese catalog (Dec 23 2026).
-    private static let vietnam: [KnownApp] = [
+    static let vietnam: [KnownApp] = [
         KnownApp("vn.com.vng.zingalo", icon: nil, "Zalo", aliases: ["Za lo", "Za lô"], category: .social),
         KnownApp("com.mservice.com.vn.MoMoTransfer", icon: nil, "MoMo", aliases: ["Mô mô"], category: .lifestyle),
         KnownApp("com.beeasy.shopee.vn", icon: nil, "Shopee", aliases: ["Sốp pi"], category: .lifestyle),

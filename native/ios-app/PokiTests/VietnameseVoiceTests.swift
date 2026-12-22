@@ -71,6 +71,27 @@ final class VietnameseVoiceTests: XCTestCase {
         XCTAssertFalse(VoiceTaskRelationClassifier.isStopUtterance("mở ghi chú"))
     }
 
+    /// The iPhone wrote "Nói Zalo" for the owner's "Mở Zalo".
+    func testAMisheardOpenStillOpensTheNamedApp() {
+        XCTAssertEqual(FastVoiceFastPath.match("Nói Zalo"), .openApp(bundleID: "vn.com.vng.zingalo"))
+        XCTAssertEqual(FastVoiceFastPath.match("mỡ YouTube lên"), .openApp(bundleID: "com.google.ios.youtube"))
+        XCTAssertNil(FastVoiceFastPath.match("nói chuyện với tôi"))
+        XCTAssertNil(FastVoiceFastPath.match("nói Zalo là gì"))
+        XCTAssertNil(FastVoiceFastPath.match("Mà độ"))
+    }
+
+    func testTheRecognizerIsToldTheOwnersAppNames() {
+        let vietnamese = Locale(identifier: "vi-VN")
+        let hints = SpokenHints.phrases(for: vietnamese, installed: ["Zalo", "Sổ Thu Chi", "Shopee: Mua Sắm Online Giá Rẻ"])
+        for phrase in ["mở", "mở Zalo", "Zalo", "Sổ Thu Chi"] { XCTAssertTrue(hints.contains(phrase), phrase) }
+        XCTAssertFalse(hints.contains("Grab"), "Only apps on the phone, once its list is known")
+        XCTAssertFalse(hints.contains { $0.hasPrefix("Shopee:") })
+        XCTAssertTrue(SpokenHints.phrases(for: vietnamese, installed: []).contains("mở Zalo"))
+        XCTAssertFalse(SpokenHints.phrases(for: Locale(identifier: "en-US"), installed: ["Zalo"]).contains("mở"))
+        let many = (0..<200).map { "App \($0)" }
+        XCTAssertEqual(SpokenHints.phrases(for: vietnamese, installed: many).count, SpokenHints.limit)
+    }
+
     func testAnAnswerIsHandedBackToBeSpoken() async {
         let model = PiSwiftAI.Model(id: "m", name: "m", api: .openAICompletions, provider: "test",
                                     baseUrl: "https://example.invalid/v1", reasoning: false, input: [.text],

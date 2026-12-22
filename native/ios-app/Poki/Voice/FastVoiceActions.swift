@@ -87,6 +87,9 @@ enum FastVoiceFastPath {
         "mở ", "vào ", "khởi động ",
     ]
 
+    /// What the recognizer writes for a quick "mở". Taken as "open" only right before an app's exact name.
+    private static let misheardOpenPrefixes = ["nói ", "mỡ ", "mờ ", "mợ ", "mớ ", "mơ ", "mô ", "mà "]
+
     private static let openTargetLeadingFillers = [
         "一下", "一个", "一個", "下", "个", "個", "the ", "ứng dụng ", "app ",
     ]
@@ -498,6 +501,11 @@ enum FastVoiceFastPath {
                     return .openApp(bundleID: bundleID)
                 }
             }
+        }
+
+        if let misheard = misheardOpenPrefixes.first(where: { clauseLower.hasPrefix($0) }),
+           let bundleID = resolveAppBundleID(stripOpenTargetFillers(String(clause.dropFirst(misheard.count)))) {
+            return .openApp(bundleID: bundleID)
         }
 
         return matchNavigation(clauseLower)
