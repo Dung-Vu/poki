@@ -55,7 +55,7 @@ enum ModelCatalog {
         let model = (CustomProviders.parse(id)?.model ?? id).lowercased()
         let name = model.split(separator: "/").last.map(String.init) ?? model
         guard !name.contains("preview"), !name.contains("exp"), name.range(of: #"\d{4}-?\d{2}-?\d{2}"#, options: .regularExpression) == nil else { return false }
-        return ["terra", "haiku", "sonnet", "flash", "hydrogen", "carbon"].contains { name.contains($0) }
+        return ["terra", "haiku", "sonnet", "flash", "hydrogen", "carbon", "helium"].contains { name.contains($0) }
     }
 
     /// The defaults an owner's saved choice has already seen: before this list was kept, the defaults of

@@ -73,6 +73,12 @@ final class AgyBridgeLinkTests: XCTestCase {
         XCTAssertEqual(ConnectionCheck.deadline(for: .gemini), 10)
     }
 
+    func testBridgeModelFamiliesStartTickedForChat() {
+        for id in ["gemini-helium-medium", "gemini-4-hydrogen-low", "gemini-4-carbon-low"] {
+            XCTAssertTrue(ModelCatalog.recommended(id), id)
+        }
+    }
+
     func testPreferredDiscoveredModelAndDiscoveryErrorMapping() {
         XCTAssertEqual(
             CustomProviders.preferredDiscoveredModel(from: ["gemini-4-neon-high", "gemini-4-hydrogen-low", "gemini-helium-medium"]),
