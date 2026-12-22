@@ -2,7 +2,7 @@
 
 This is a personal, trimmed fork of Poki (AGPL-3.0-only). It is not synced with upstream. Chat AI goes only through AGY Bridge (`bridge/agy/`, an OpenAI-compatible bridge to the `agy` CLI on the owner's Mac), saved in the app as a Custom Endpoint. Voice uses Fast Voice (on-device speech plus the chat model) and Gemini Live (Gemini API key). The app UI ships in English; Vietnamese is planned.
 
-The iOS app targets iOS 18 and later and needs the iOS 27 SDK (Xcode 27) to build. The owner's Mac has no Xcode: the app is compiled only by `.github/workflows/fork-build-external-ipa.yml` on the `xcode-27` runner.
+The iOS app targets iOS 18 and later and needs the iOS 27 SDK (Xcode 27) to build. The owner's Mac has Xcode 27.3, so build it locally (below); `.github/workflows/fork-build-external-ipa.yml` on the `xcode-27` runner is a fallback whose hosted runner is often unavailable.
 
 ## Layout
 
@@ -29,7 +29,7 @@ POKI_SETUP_FILE_SECRETS=1 cargo test -p poki-setup-core -p poki-setup-cli --mani
 swift test --package-path desktop/mac
 ```
 
-Build the iPhone app on CI: `gh workflow run fork-build-external-ipa.yml --ref <branch>`. A Swift compile failure uploads `PokiExternal-build-log`. Generated Xcode projects, `Info.plist`, and `.entitlements` under `native/ios-app/` are gitignored; edit the `project*.yml` files instead.
+Build the iPhone app locally with the same steps as `fork-build-external-ipa.yml`: `rustup target add aarch64-apple-ios`; `CARGO_NET_GIT_FETCH_WITH_CLI=true` for `cargo build --release --locked --target aarch64-apple-ios --manifest-path native/launcher/Cargo.toml` and `native/codex-voice/build.sh build aarch64-apple-ios` (git rewrites GitHub URLs to SSH); `native/ios-app/scripts/make-assets.sh`; `xcodegen generate --spec native/ios-app/project-external.yml`; `xcodebuild build` (Release, `generic/platform=iOS`, `CODE_SIGNING_ALLOWED=NO`); `native/ios-app/scripts/package-app.sh`. Xcode also needs `xcodebuild -downloadComponent MetalToolchain` once. CI fallback: `gh workflow run fork-build-external-ipa.yml --ref <branch>`. Generated Xcode projects, `Info.plist`, and `.entitlements` under `native/ios-app/` are gitignored; edit the `project*.yml` files instead.
 
 ## Rules
 
