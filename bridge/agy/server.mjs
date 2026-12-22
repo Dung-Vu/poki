@@ -28,6 +28,8 @@ export const DEFAULT_HOST = "127.0.0.1";
 export const DEFAULT_PORT = 8792;
 export const DEFAULT_CONCURRENCY = 2;
 export const DEFAULT_MAX_BODY_BYTES = 40 * 1024 * 1024;
+/** How often a streaming response sends an SSE comment while agy works. */
+export const DEFAULT_KEEP_ALIVE_MS = 10_000;
 export const MIN_TOKEN_LENGTH = 16;
 
 function parseNonNegativeInt(value, fallback, max = Number.MAX_SAFE_INTEGER) {
@@ -156,6 +158,7 @@ export function createBridgeServer(options = {}) {
       : MAX_BRIDGE_IMAGES;
   const maxBodyBytes = parsePositiveInt(options.maxBodyBytes, DEFAULT_MAX_BODY_BYTES);
   const effort = options.effort || null;
+  const keepAliveMs = parsePositiveInt(options.keepAliveMs, DEFAULT_KEEP_ALIVE_MS);
   const logger = options.logger ?? console;
   const secrets = [token, ...(Array.isArray(options.secrets) ? options.secrets : [])];
 
@@ -289,9 +292,32 @@ export function createBridgeServer(options = {}) {
     const onClose = () => {
       if (!res.writableEnded) {
         abortController.abort();
+        if (typeof logger?.error === "function") {
+          logger.error(
+            `${new Date().toISOString()} abort client-closed model=${parsedRequest.model} ${Date.now() - startedAt}ms`,
+          );
+        }
       }
     };
     res.on("close", onClose);
+
+    // A streaming client gets its headers at once and an SSE comment every few seconds while agy works
+    // (and while the request waits for a free slot): clients drop a stream that stays silent for their
+    // idle timeout (60 s in Poki's OpenAI client), and agy on a high-effort model often takes longer.
+    let keepAlive = null;
+    if (parsedRequest.stream) {
+      res.writeHead(200, {
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive",
+        "X-Accel-Buffering": "no",
+      });
+      res.write(": keep-alive\n\n");
+      keepAlive = setInterval(() => {
+        if (!res.writableEnded && !res.destroyed) res.write(": keep-alive\n\n");
+      }, keepAliveMs);
+      keepAlive.unref?.();
+    }
 
     try {
       const parsedOutput = await limit(async () => {
@@ -316,12 +342,6 @@ export function createBridgeServer(options = {}) {
         const frames = toChatCompletionStreamFrames(parsedRequest.model, parsedOutput, {
           includeUsage: parsedRequest.includeUsage,
         });
-        res.writeHead(200, {
-          "Content-Type": "text/event-stream; charset=utf-8",
-          "Cache-Control": "no-cache, no-transform",
-          Connection: "keep-alive",
-          "X-Accel-Buffering": "no",
-        });
         res.end(formatSSEStream(frames));
         return;
       }
@@ -344,8 +364,14 @@ export function createBridgeServer(options = {}) {
           `${new Date().toISOString()} fail status=${status} model=${parsedRequest.model} ${elapsedMs}ms ${message}`,
         );
       }
+      if (res.headersSent) {
+        // The stream already started with 200: report the failure as an OpenAI-style error event.
+        res.end(`data: ${JSON.stringify({ error: { message, type, code: status } })}\n\n`);
+        return;
+      }
       return sendError(res, status, message, type);
     } finally {
+      if (keepAlive) clearInterval(keepAlive);
       res.off("close", onClose);
     }
   });
@@ -423,6 +449,7 @@ export function configFromEnv(env = process.env) {
     workdir: env.AGY_BRIDGE_WORKDIR || join(tmpdir(), "poki-agy-bridge"),
     maxImages: parseNonNegativeInt(env.AGY_BRIDGE_MAX_IMAGES, MAX_BRIDGE_IMAGES),
     effort: env.AGY_EFFORT || null,
+    keepAliveMs: parsePositiveInt(env.AGY_BRIDGE_KEEPALIVE_MS, DEFAULT_KEEP_ALIVE_MS),
   };
 }
 

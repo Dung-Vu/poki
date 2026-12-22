@@ -18,7 +18,7 @@ function parseSseBody(text) {
   let sawDone = false;
   for (const block of text.split("\n\n")) {
     const trimmed = block.trim();
-    if (!trimmed) continue;
+    if (!trimmed || trimmed.startsWith(":")) continue; // SSE comments (keep-alive) carry no event
     assert.ok(trimmed.startsWith("data: "), `Expected SSE data line, got: ${trimmed}`);
     const payload = trimmed.slice(6);
     if (payload === "[DONE]") {
@@ -410,9 +410,63 @@ describe("server.mjs HTTP contract", () => {
           tools: [{ type: "function", function: { name: "tap" } }],
         }),
       });
-      assert.equal(badToolRes.status, 502);
-      const badToolBody = await badToolRes.json();
+      // A streaming request already answered 200 with keep-alive comments, so the failure arrives as
+      // an OpenAI-style error event in the stream.
+      assert.equal(badToolRes.status, 200);
+      const badToolText = await badToolRes.text();
+      const errorLine = badToolText.split("\n\n").find((block) => block.startsWith("data: "));
+      const badToolBody = JSON.parse(errorLine.slice(6));
+      assert.equal(badToolBody.error.code, 502);
       assert.match(badToolBody.error.message, /undeclared tool/);
+    } finally {
+      await bridge.close();
+    }
+  });
+
+  it("keeps a slow streaming request alive with SSE comments before the answer", async () => {
+    let finish;
+    const bridge = createBridgeServer({
+      token: TEST_TOKEN,
+      enablePeriodicSweep: false,
+      keepAliveMs: 20,
+      logger: SILENT_LOGGER,
+      fetchModels: async () => "gemini-4-hydrogen-low\tGemini Hydrogen (Low)\n",
+      runner: () =>
+        new Promise((resolveRun) => {
+          finish = () => resolveRun({ stdout: JSON.stringify({ status: "SUCCESS", response: "Done.\n" }) });
+        }),
+    });
+    const { url } = await bridge.listen(0, "127.0.0.1");
+    try {
+      const res = await fetch(`${url}/v1/chat/completions`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${TEST_TOKEN}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "gemini-4-hydrogen-low",
+          stream: true,
+          messages: [{ role: "user", content: "Hi" }],
+        }),
+      });
+      // Headers arrive while the runner is still working.
+      assert.equal(res.status, 200);
+      assert.match(res.headers.get("content-type"), /text\/event-stream/);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let early = "";
+      while ((early.match(/: keep-alive/g) ?? []).length < 2) {
+        const { value } = await reader.read();
+        early += decoder.decode(value, { stream: true });
+      }
+      assert.ok(!early.includes("data: "), "no event before the runner finishes");
+      finish();
+      let rest = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        rest += decoder.decode(value, { stream: true });
+      }
+      const { sawDone } = parseSseBody(early + rest);
+      assert.ok(sawDone);
     } finally {
       await bridge.close();
     }
