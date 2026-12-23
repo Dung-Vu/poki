@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import PiSwiftAgent
 import PiSwiftAI
@@ -118,5 +119,17 @@ final class VietnameseVoiceTests: XCTestCase {
     func testVietnameseAnswersUseAVietnameseVoice() {
         XCTAssertEqual(SystemFastVoiceSpeaker.voiceLanguage(for: "Máy của bạn còn trống 31 GB."), "vi-VN")
         XCTAssertNotEqual(SystemFastVoiceSpeaker.voiceLanguage(for: "You have 31 GB of free space left."), "vi-VN")
+    }
+
+    /// The owner found iOS's own pace too slow.
+    func testAnswersAreReadFasterThanTheSystemPaceUntilTheOwnerPicksASpeed() {
+        let speaker = SystemFastVoiceSpeaker(storage: storage)
+        func rate() -> Float { speaker.utterance(for: "Máy của bạn còn trống 31 GB.").rate }
+        let standard = rate()
+        XCTAssertGreaterThan(standard, AVSpeechUtteranceDefaultSpeechRate)
+        SpeakingSpeed.select(.veryFast, in: storage)
+        XCTAssertGreaterThan(rate(), standard, "A new speed applies to the next answer")
+        SpeakingSpeed.select(.normal, in: storage)
+        XCTAssertEqual(rate(), AVSpeechUtteranceDefaultSpeechRate)
     }
 }

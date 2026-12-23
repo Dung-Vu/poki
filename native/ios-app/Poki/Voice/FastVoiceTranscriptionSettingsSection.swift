@@ -12,6 +12,7 @@ struct FastVoiceTranscriptionSettingsSection: View {
     @State private var workspaceID = ""
     @State private var onDeviceStatus: SystemOnDeviceSpeechAvailability = .available
     @State private var spokenLanguage: SpokenLanguage = .automatic
+    @State private var speakingSpeed: SpeakingSpeed = .fast
 
     var body: some View {
         VStack(spacing: 0) {
@@ -26,6 +27,19 @@ struct FastVoiceTranscriptionSettingsSection: View {
                 }
                 .labelsHidden().tint(Color(.secondaryLabel))
                 .accessibilityIdentifier("voice.fast.spokenLanguage")
+            }
+            VoiceRowDivider()
+            VoiceSettingsRow(title: Text("Speaking Speed"), symbol: "speedometer") {
+                Picker("Speaking Speed", selection: Binding(get: { speakingSpeed }, set: { speed in
+                    SpeakingSpeed.select(speed, in: storage)
+                    refresh()
+                })) {
+                    Text("Normal").tag(SpeakingSpeed.normal)
+                    Text("Fast").tag(SpeakingSpeed.fast)
+                    Text("Very Fast").tag(SpeakingSpeed.veryFast)
+                }
+                .labelsHidden().tint(Color(.secondaryLabel))
+                .accessibilityIdentifier("voice.fast.speakingSpeed")
             }
             VoiceRowDivider()
             Button { choosingProvider = true } label: {
@@ -146,6 +160,7 @@ struct FastVoiceTranscriptionSettingsSection: View {
         region = FastVoiceTranscriptionStore.bailianRegion(in: storage)
         workspaceID = FastVoiceTranscriptionStore.bailianWorkspaceID(in: storage)
         spokenLanguage = SpokenLanguage.selected(in: storage)
+        speakingSpeed = SpeakingSpeed.selected(in: storage)
         onDeviceStatus = checker.checkAvailability(locale: SpokenLanguage.locale(in: storage))
     }
 

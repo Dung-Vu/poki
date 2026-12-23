@@ -577,7 +577,7 @@ final class VoiceModel {
     /// Foreground-only one-line live transcript for Fast Voice; kept strictly in memory and cleared
     /// between turns and on session end. Never published to Live Activities, Lock Screen, or logs.
     private(set) var fastVoiceLiveCaption: String?
-    @ObservationIgnored var fastVoiceSpeaker: any FastVoiceSpeaking = SystemFastVoiceSpeaker()
+    @ObservationIgnored lazy var fastVoiceSpeaker: any FastVoiceSpeaking = SystemFastVoiceSpeaker(storage: storage)
     private var fastVoicePrewarmTask: Task<Void, Never>?
     private var fastVoiceSession: Int?
     private var fastVoiceTurn = 0
