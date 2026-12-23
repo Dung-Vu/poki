@@ -184,6 +184,7 @@ final class AppleFastVoiceSystemRecognizerTransport: FastVoiceSystemRecognizerTr
         request.shouldReportPartialResults = true
         // Strictly enforce on-device recognition; never fall back to cloud upload.
         request.requiresOnDeviceRecognition = true
+        request.contextualStrings = SpokenHints.phrases(for: recognizer.locale)
         self.request = request
         self.recognitionTask = Self.startTask(
             recognizer: recognizer,

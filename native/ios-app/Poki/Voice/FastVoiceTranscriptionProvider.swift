@@ -571,6 +571,7 @@ final class AppleStrictOnDeviceSpeechEngine: StrictOnDeviceSpeechEngine {
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
         request.requiresOnDeviceRecognition = requiresOnDeviceRecognition
+        request.contextualStrings = SpokenHints.phrases(for: recognizer.locale)
         self.request = request
         self.recognitionTask = Self.startRecognitionTask(
             recognizer: recognizer,

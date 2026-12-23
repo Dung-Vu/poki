@@ -87,6 +87,9 @@ enum FastVoiceFastPath {
         "mở ", "vào ", "khởi động ",
     ]
 
+    /// What the recognizer writes for a quick "mở". Taken as "open" only right before an app's exact name.
+    private static let misheardOpenPrefixes = ["nói ", "mỡ ", "mờ ", "mợ ", "mớ ", "mơ ", "mô ", "mà "]
+
     private static let openTargetLeadingFillers = [
         "一下", "一个", "一個", "下", "个", "個", "the ", "ứng dụng ", "app ",
     ]
@@ -498,6 +501,11 @@ enum FastVoiceFastPath {
                     return .openApp(bundleID: bundleID)
                 }
             }
+        }
+
+        if let misheard = misheardOpenPrefixes.first(where: { clauseLower.hasPrefix($0) }),
+           let bundleID = resolveAppBundleID(stripOpenTargetFillers(String(clause.dropFirst(misheard.count)))) {
+            return .openApp(bundleID: bundleID)
         }
 
         return matchNavigation(clauseLower)
@@ -2247,9 +2255,10 @@ final class FastVoiceActions {
         options.signal = cancel
         options.sessionId = PiLoop.sessionCacheKey(for: provider, model: model, sessionID: sessionID)
         options.headers = openCodeSessionHeaders(model: model, sessionId: sessionID, headers: options.headers)
-        if provider == .custom {
+        let endpoint = provider == .custom ? CustomEndpointClient(for: model, sessionID: sessionID) : nil
+        if let endpoint {
             options.identity = PiLoop.clientIdentity()
-            options.httpClient = CustomEndpointClient(for: model, sessionID: sessionID)
+            options.httpClient = endpoint
         }
         if provider.signsIn, model.provider == "openai-codex" {
             options.httpClient = ChatGPTAccount.ResponsesClient(
@@ -2325,7 +2334,8 @@ final class FastVoiceActions {
                         completed.withLock { $0 = true }
                         let errorText = message.errorMessage ?? "Fast Voice model error"
                         diagnosticClient.recordFallbackModelError(errorText)
-                        continuation.yield(.error(errorText))
+                        let unreachable = endpoint?.seen?.transportIssue == .noAddressAnswered
+                        continuation.yield(.error(unreachable ? CustomEndpointClient.TransportIssue.noAddressAnswered.words : errorText))
                         continuation.finish()
                         return
                     case .done(let reason, _):

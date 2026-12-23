@@ -55,6 +55,8 @@ final class VietnameseVoiceTests: XCTestCase {
         XCTAssertEqual(FastVoiceFastPath.match("Mở máy tính"), .openApp(bundleID: "com.apple.calculator"))
         XCTAssertEqual(FastVoiceFastPath.match("mở ứng dụng ghi chú lên"), .openApp(bundleID: "com.apple.mobilenotes"))
         XCTAssertEqual(FastVoiceFastPath.match("Mở cài đặt."), .openApp(bundleID: "com.apple.Preferences"))
+        XCTAssertEqual(FastVoiceFastPath.match("Mở Zalo"), .openApp(bundleID: "vn.com.vng.zingalo"))
+        XCTAssertEqual(FastVoiceFastPath.match("mở MoMo lên"), .openApp(bundleID: "com.mservice.com.vn.MoMoTransfer"))
         XCTAssertEqual(FastVoiceFastPath.match("mở cài đặt pin"), .openSettingsPage(page: "battery"))
         XCTAssertEqual(FastVoiceFastPath.match("về màn hình chính"), .goHome)
         XCTAssertEqual(FastVoiceFastPath.match("quay lại"), .back)
@@ -67,6 +69,27 @@ final class VietnameseVoiceTests: XCTestCase {
             XCTAssertTrue(VoiceTaskRelationClassifier.isStopUtterance(stop), stop)
         }
         XCTAssertFalse(VoiceTaskRelationClassifier.isStopUtterance("mở ghi chú"))
+    }
+
+    /// The iPhone wrote "Nói Zalo" for the owner's "Mở Zalo".
+    func testAMisheardOpenStillOpensTheNamedApp() {
+        XCTAssertEqual(FastVoiceFastPath.match("Nói Zalo"), .openApp(bundleID: "vn.com.vng.zingalo"))
+        XCTAssertEqual(FastVoiceFastPath.match("mỡ YouTube lên"), .openApp(bundleID: "com.google.ios.youtube"))
+        XCTAssertNil(FastVoiceFastPath.match("nói chuyện với tôi"))
+        XCTAssertNil(FastVoiceFastPath.match("nói Zalo là gì"))
+        XCTAssertNil(FastVoiceFastPath.match("Mà độ"))
+    }
+
+    func testTheRecognizerIsToldTheOwnersAppNames() {
+        let vietnamese = Locale(identifier: "vi-VN")
+        let hints = SpokenHints.phrases(for: vietnamese, installed: ["Zalo", "Sổ Thu Chi", "Shopee: Mua Sắm Online Giá Rẻ"])
+        for phrase in ["mở", "mở Zalo", "Zalo", "Sổ Thu Chi"] { XCTAssertTrue(hints.contains(phrase), phrase) }
+        XCTAssertFalse(hints.contains("Grab"), "Only apps on the phone, once its list is known")
+        XCTAssertFalse(hints.contains { $0.hasPrefix("Shopee:") })
+        XCTAssertTrue(SpokenHints.phrases(for: vietnamese, installed: []).contains("mở Zalo"))
+        XCTAssertFalse(SpokenHints.phrases(for: Locale(identifier: "en-US"), installed: ["Zalo"]).contains("mở"))
+        let many = (0..<200).map { "App \($0)" }
+        XCTAssertEqual(SpokenHints.phrases(for: vietnamese, installed: many).count, SpokenHints.limit)
     }
 
     func testAnAnswerIsHandedBackToBeSpoken() async {

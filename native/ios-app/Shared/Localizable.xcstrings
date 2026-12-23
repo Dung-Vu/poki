@@ -21418,6 +21418,16 @@
         }
       }
     },
+    "Poki can’t reach your Mac. Make sure it’s awake, and that this iPhone is on the same Wi-Fi or connected to Tailscale.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poki chưa kết nối được tới máy Mac. Hãy kiểm tra Mac đang mở, và iPhone này dùng chung Wi-Fi hoặc đã bật Tailscale."
+          }
+        }
+      }
+    },
     "Poki can’t reach this address. Check the address and the network.": {
       "localizations": {
         "en": {
