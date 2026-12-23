@@ -592,6 +592,41 @@ final class FastVoiceActionsTests: XCTestCase {
         }
     }
 
+    /// Zalo refused the first tap right after it opened, and the whole request ended there.
+    @MainActor
+    func testATapThatWasNotSentIsChosenAgainOnceOnAFreshScreen() async {
+        for refusals in [1, 2] {
+            var taps: [Int] = [], reads = 0, decisions: [String] = []
+            let actions = FastVoiceActions(
+                tool: { name, args in
+                    if name == "look" {
+                        reads += 1
+                        return PokiCore.ToolAnswer(text: "app: Zalo (vn.com.vng.zingalo)   screen: 430x932 pt\n \(reads) Other \"Lan\" [10,190,400,60]", jpeg: nil, isError: false, readApp: "vn.com.vng.zingalo")
+                    }
+                    if let ref = try? JSON.parse(args)["actions"]?.array?.first?["tap"]?.int { taps.append(ref) }
+                    if taps.count <= refusals {
+                        return PokiCore.ToolAnswer(text: "error: action 1 was not sent: the runner refused POST /wda/tap: not sent: target_display_unavailable (\"private_label\")", jpeg: nil, isError: true)
+                    }
+                    return PokiCore.ToolAnswer(text: "app: Zalo (vn.com.vng.zingalo)\ndid: tap", jpeg: nil, isError: false, readApp: "vn.com.vng.zingalo")
+                },
+                resolveModel: { FastVoiceModelSelection(provider: .openai, model: Self.makeStubModel(id: "test", reasoning: false, input: [.text]), thinkingLevel: .off, apiReasoning: nil) },
+                streamTurn: { _, _, _, _ in
+                    AsyncStream { stream in
+                        stream.yield(.textDelta("tap @\"Lan\"\ndone\n"))
+                        stream.yield(.done(.normal))
+                        stream.finish()
+                    }
+                }
+            )
+            actions.decisionLog = { decisions.append($0) }
+            let result = await actions.run("bấm vào Lan") { _ in }
+            XCTAssertEqual(taps, [1, 2], "The second choice uses the new screen, and there is no third")
+            XCTAssertEqual(reads, 2)
+            XCTAssertEqual(result, refusals == 1 ? .completed : .failed(AppLocalization.text("Poki couldn’t tap the control.")))
+            XCTAssertTrue(decisions.first?.hasSuffix("reason=not_sent code=target_display_unavailable") == true, "\(decisions)")
+        }
+    }
+
     @MainActor
     func testPublicNavigationReportsAnUnsentTapWithoutRetry() async {
         let bundle = "com.meituan.itakeaway"

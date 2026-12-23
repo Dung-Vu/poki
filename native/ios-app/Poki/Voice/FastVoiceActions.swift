@@ -858,6 +858,21 @@ final class FastVoiceActions {
         return hasNotSentMarker(text) ? "not_sent" : "tool_error"
     }
 
+    /// The code behind a refusal `decisionReason` has no name for, for the log only: codes such as
+    /// `target_display_unavailable`, never the words of the screen (those are quoted).
+    static func refusalCode(_ answer: PokiCore.ToolAnswer) -> String? {
+        guard answer.isError else { return nil }
+        let text = toolStatusText(answer.text).replacingOccurrences(of: #""[^"]*""#, with: "", options: .regularExpression)
+        if text.contains("poki itself is in front") { return "poki_in_front" }
+        return text.matches(of: /[a-z]+(?:_[a-z]+)+/).map { String($0.output) }.first { $0 != "not_sent" }
+    }
+
+    /// Refusals of a tap or text that never reached the phone because the screen was not ready or had
+    /// moved on: one more look can choose again without doing anything twice.
+    private static func canChooseAgain(_ kind: String, reason: String) -> Bool {
+        (kind == "tap" || kind == "type") && ["not_sent", "busy", "stale_ref", "not_hittable"].contains(reason)
+    }
+
     /// Per-run in-memory cache of non-sign-in API keys so multi-round Fast Voice turns do not
     /// repeat synchronous Keychain reads on rounds 2..N. Cleared at run start and on cancellation.
     private final class SessionCredentialCache: @unchecked Sendable {
@@ -1454,6 +1469,7 @@ final class FastVoiceActions {
             ? FastVoiceSafetyGuard.calculatorDisplayValue(screenText: latestScreen.text, bundleID: latestScreen.readApp)
             : nil
         var previousTurnHadNoAction = false
+        var choseAgain = false
         var roundNumber = 0
         while true {
             roundNumber += 1
@@ -1627,6 +1643,7 @@ final class FastVoiceActions {
                             .first { doAction[$0] != nil } ?? "unknown"
                         var target = doAction
                         var decision = "cancelled"
+                        var refusalCode: String?
                         let decisionScreen = latestScreen
                         let decisionScreenWasStale = dispatchedSameScreen
                         defer {
@@ -1639,7 +1656,7 @@ final class FastVoiceActions {
                                 kind,
                                 target: Self.decisionTarget(target, screen: decisionScreen),
                                 location: location,
-                                reason: decision
+                                reason: decision + (refusalCode.map { " code=\($0)" } ?? "")
                             )
                             diagnosticBuffer.append(Self.buildActionTargetDiagnostic(
                                 round: roundNumber,
@@ -1692,6 +1709,7 @@ final class FastVoiceActions {
 
                         guard isCurrentRun(generation, opCancel: opCancel) else { return .cancelled }
                         decision = Self.decisionReason(answer)
+                        if decision == "not_sent" || decision == "tool_error" { refusalCode = Self.refusalCode(answer) }
                         if let stop = terminalControlOutcome(from: answer, generation: generation, opCancel: opCancel) {
                             stopStreamNow()
                             return stop
@@ -1700,6 +1718,13 @@ final class FastVoiceActions {
                         let lostRead = Self.lostReadAfterInput(answer)
                         if answer.isError && !lostRead {
                             stopStreamNow()
+                            if !choseAgain, Self.canChooseAgain(kind, reason: decision) {
+                                choseAgain = true
+                                needsScreenRefresh = true
+                                sawDivergenceOrRejection = true
+                                turnNotes.append("the last \(kind) was not sent because the screen was not ready; choose the next action from Current screen")
+                                break
+                            }
                             return Self.actionFailure(kind)
                         }
 
