@@ -43,7 +43,7 @@ worded in the chosen language when they are listed and keep those words afterwar
 could not start is in the chosen language too; a reason the voice bridge or OpenAI sends stays in its
 own words, and the log and the model keep the English one. Fast Voice and dictation listen in Settings ›
 Voice Interaction › Spoken Language (`SpokenLanguage`): Automatic picks Vietnamese when Poki or the iPhone
-uses it. UI language does not
+uses it. Speaking Speed (`SpeakingSpeed`) below it sets how fast answers are read. UI language does not
 alter model prompts, provider routing, credentials or approval decisions.
 
 ## Adding a language

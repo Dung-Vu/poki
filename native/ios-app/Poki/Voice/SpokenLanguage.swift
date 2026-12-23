@@ -43,6 +43,35 @@ enum SpokenLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+/// How fast Fast Voice reads its answers. iOS's own pace is slow for Vietnamese, so Fast is the default.
+enum SpeakingSpeed: String, CaseIterable, Identifiable {
+    case normal, fast, veryFast
+
+    /// Under the `voice.` prefix, so SettingsVault keeps it across re-signs.
+    static let key = "voice.speakingSpeed"
+
+    var id: String { rawValue }
+
+    /// On iOS's 0...1 scale, which is not linear: the Vietnamese voice says the same sentence about 1.4 times
+    /// faster at 0.57 and 1.7 times faster at 0.62 than at the system's 0.5.
+    var rate: Float {
+        switch self {
+        case .normal: AVSpeechUtteranceDefaultSpeechRate
+        case .fast: 0.57
+        case .veryFast: 0.62
+        }
+    }
+
+    static func selected(in storage: PokiStorage = .live) -> SpeakingSpeed {
+        storage.defaults.string(forKey: key).flatMap(SpeakingSpeed.init(rawValue:)) ?? .fast
+    }
+
+    static func select(_ speed: SpeakingSpeed, in storage: PokiStorage = .live) {
+        storage.defaults.set(speed.rawValue, forKey: key)
+        if storage.defaults === UserDefaults.standard { SettingsVault.save() }
+    }
+}
+
 /// Phrases the on-device recognizer is told to expect: the commands Fast Voice takes and the names of the
 /// owner's apps, which are not in its Vietnamese vocabulary ("Mở Zalo" was heard as "Nói Zalo").
 enum SpokenHints {
@@ -93,15 +122,24 @@ final class SystemFastVoiceSpeaker: NSObject, FastVoiceSpeaking, AVSpeechSynthes
         synthesizer.delegate = self
         return synthesizer
     }()
+    private let storage: PokiStorage
     private var current: ObjectIdentifier?
     var isSpeaking: Bool { current != nil }
 
+    init(storage: PokiStorage = .live) { self.storage = storage }
+
     func speak(_ text: String) {
         stop()
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.voice = Self.voice(for: Self.voiceLanguage(for: text))
+        let utterance = utterance(for: text)
         current = ObjectIdentifier(utterance)
         synthesizer.speak(utterance)
+    }
+
+    func utterance(for text: String) -> AVSpeechUtterance {
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = Self.voice(for: Self.voiceLanguage(for: text))
+        utterance.rate = SpeakingSpeed.selected(in: storage).rate
+        return utterance
     }
 
     func stop() {
