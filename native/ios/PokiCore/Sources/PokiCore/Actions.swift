@@ -441,6 +441,15 @@ extension Computer {
                 }
             }
             if fastVoiceDirect, via == "typed", !clear {
+                // Keys sent before the tapped field takes the focus go nowhere (Zalo's message box, whose
+                // keyboard was down). A keyboard the model already saw needs no wait. An app that never
+                // shows one still gets the text.
+                if !layout(fastVoiceDirect: true).hasActiveKeyboard {
+                    let keysNeed = 1 + 0.06 * Double(text.count)
+                    _ = await waitForFocus(seconds: min(1.5, max(0.2, until - now() - keysNeed)), target: target)
+                    try Task.checkCancellation()
+                    guard !PhoneOperationCancellation.stopped else { throw CancellationError() }
+                }
                 try await sendFastVoiceKeys(text)
                 return ("type", "type (typed)")
             }

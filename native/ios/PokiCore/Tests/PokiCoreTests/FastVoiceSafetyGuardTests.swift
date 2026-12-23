@@ -455,16 +455,30 @@ final class FastVoiceSafetyGuardTests: XCTestCase {
         }
     }
 
-    func testNumberedTypeSendsKeysAfterOneTapWithoutPollingForAKeyboard() async throws {
+    /// Zalo's message box: the text went out right behind the tap and was lost.
+    func testTypingWaitsForTheKeyboardOfTheTappedField() async throws {
+        let field = Node("TextView", "Note", [54, 770, 257, 30])
+        let keyboard = Node("Keyboard", nil, [0, 590, 390, 254], [Node("Key", "Space", [80, 765, 180, 44])])
         for alreadyTapped in [false, true] {
             let (core, wda, host) = makeCore()
             host.state.value = .automationReady(revision: 1)
-            wda.tree([Node("TextView", "Note", [54, 530, 257, 30])])
+            wda.tree([field])
             let look = await core.fastVoiceTool("look", arguments: #"{"picture":false}"#)
             XCTAssertFalse(look.isError, look.text)
-            if alreadyTapped {
-                await assertDispatched(["tap": 1], by: core, to: wda, stream: true)
+            let keyboardUp = LockedBox(false), upAtKeys = LockedBox(false)
+            wda.set("POST /wda/tap") { [weak wda] _ in
+                Task {
+                    try? await Task.sleep(for: .milliseconds(250))
+                    wda?.tree([Node("TextView", "Note", [54, 530, 257, 30]), keyboard])
+                    keyboardUp.value = true
+                }
+                return (200, ["value": .null])
             }
+            wda.set("POST /wda/keys") { _ in
+                upAtKeys.value = keyboardUp.value
+                return (200, ["value": .null])
+            }
+            if alreadyTapped { await assertDispatched(["tap": 1], by: core, to: wda, stream: true) }
             let args: JSON = ["actions": [["type": "Sample", "ref": 1]], "picture": false,
                               "fast_voice_prior_tap": .bool(alreadyTapped)]
             let result = await core.fastVoiceTool("do", arguments: args.serialized())
@@ -472,12 +486,23 @@ final class FastVoiceSafetyGuardTests: XCTestCase {
             XCTAssertNotNil(result.actionFinishedUptime)
             XCTAssertEqual(wda.bodies("POST /wda/tap").count, 1)
             XCTAssertEqual(wda.bodies("POST /wda/keys").map { $0["value"]?.array?.compactMap(\.string).joined() }, ["Sample"])
-            let calls = wda.sent
-            let tap = try XCTUnwrap(calls.firstIndex(of: "POST /wda/tap"))
-            let keys = try XCTUnwrap(calls.firstIndex(of: "POST /wda/keys"))
-            XCTAssertLessThan(tap, keys)
-            XCTAssertTrue(calls[(tap + 1)..<keys].allSatisfy { $0 == "GET /wda/locked" }, calls.description)
+            XCTAssertTrue(upAtKeys.value, "Keys sent before the keyboard is up are lost")
         }
+    }
+
+    func testTypingWithTheKeyboardAlreadyUpDoesNotReadAgain() async throws {
+        let (core, wda, host) = makeCore()
+        host.state.value = .automationReady(revision: 1)
+        wda.tree([Node("TextView", "Note", [54, 530, 257, 30]), Node("Keyboard", nil, [0, 590, 390, 254])])
+        let look = await core.fastVoiceTool("look", arguments: #"{"picture":false}"#)
+        XCTAssertFalse(look.isError, look.text)
+        let result = await core.fastVoiceTool("do", arguments: #"{"actions":[{"type":"Sample","ref":1}],"picture":false}"#)
+        XCTAssertFalse(result.isError, result.text)
+        let calls = wda.sent
+        let tap = try XCTUnwrap(calls.firstIndex(of: "POST /wda/tap"))
+        let keys = try XCTUnwrap(calls.firstIndex(of: "POST /wda/keys"))
+        XCTAssertLessThan(tap, keys)
+        XCTAssertTrue(calls[(tap + 1)..<keys].allSatisfy { $0 == "GET /wda/locked" }, calls.description)
     }
 
     func testStreamedFocusRejectsOversizeTextBeforeTyping() async {
